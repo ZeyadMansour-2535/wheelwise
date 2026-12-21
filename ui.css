@@ -767,3 +767,12 @@ html[dir="rtl"] .compare-controls select {
 }
 .price-field .stepper button:hover { border-color: var(--accent-text); }
 html[data-theme="light"] .price-field .stepper button { background: #FFFFFF; color: var(--accent); }
+
+/* Desktop cards: photo leads. Placed after the phone card rules so it wins. */
+@media (min-width: 700px) {
+    .list-card { grid-template-columns: 1fr; padding: 0; overflow: hidden; }
+    .list-card .lc-photo { width: 100%; height: 168px; border-radius: 0; }
+    .list-card .lc-body { padding: 12px 14px 14px; }
+    .list-card h3 { font-size: 1.02rem; }
+}
+.price-field .stepper button { width: 22px; height: 16px; font-size: 8px; }
