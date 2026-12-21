@@ -83,7 +83,9 @@
 
     function fmtEGP(v) {
         if (v === null || v === undefined || v === "") return t("na");
-        return Number(v).toLocaleString("en-US") + " EGP";
+        var s = Number(v).toLocaleString("en-US") + " EGP";
+        // In Arabic the number must stay on the left of "EGP": isolate it as LTR.
+        return lang === "ar" ? "\u2066" + s + "\u2069" : s;
     }
 
     function fmtNum(v) {

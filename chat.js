@@ -43,14 +43,14 @@
     }
 
     function parseBudget(text) {
-        var m = text.match(/(\d[\d,\.]*)\s*(k|thousand|alf|الف|ألف)?/);
+        var m = text.match(/(\d[\d,\.]*)\s*(million|mio|m|مليون|k|thousand|alf|الف|ألف)?/);
         if (!m) return null;
-        var raw = m[1].replace(/,/g, "");
-        var v = Number(raw);
-        if (!isFinite(v) || v < 1000) {
-            if (m[2]) v = v * 1000;
-        }
-        if (!m[2] && v < 10000) v = v * 1000; // "600" means 600k in this market
+        var v = Number(m[1].replace(/,/g, ""));
+        if (!isFinite(v)) return null;
+        var unit = m[2] || "";
+        if (/million|mio|^m$|مليون/.test(unit)) v = v * 1000000;
+        else if (unit) v = v * 1000;
+        else if (v < 10000) v = v * 1000; // "600" means 600k in this market
         if (v < 100000) return null;
         var under = /under|below|less than|max|cheaper|أقل من|تحت|في حدود|بحد أقصى/.test(text);
         var around = /around|about|حوالي|حدود|تقريبا|تقريبًا/.test(text);
