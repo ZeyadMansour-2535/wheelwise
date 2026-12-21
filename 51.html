@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=20261221-10">
+    <link rel="stylesheet" href="styles.css?v=20261221-11">
     <script>
         try {
             var saved = localStorage.getItem("ww-theme");
@@ -44,6 +44,19 @@
             <h1>Compare the catalogue</h1>
             <p id="sub">Loading the catalogue…</p>
         </div>
+        <div class="compare-controls">
+            <input type="search" id="q" class="cmp-search" placeholder="Search make, model or trim…" aria-label="Search the catalogue">
+            <select id="f-body" aria-label="Body type"><option value="">Any body</option></select>
+            <select id="f-fuel" aria-label="Fuel"><option value="">Any fuel</option></select>
+            <input type="number" id="f-min" class="cmp-price" placeholder="Min EGP" aria-label="Minimum price">
+            <input type="number" id="f-max" class="cmp-price" placeholder="Max EGP" aria-label="Maximum price">
+            <select id="sort" aria-label="Sort">
+                <option value="price-asc">Price: low to high</option>
+                <option value="price-desc">Price: high to low</option>
+                <option value="name">Model A–Z</option>
+            </select>
+            <button type="button" id="reset" class="btn btn-ghost">Reset</button>
+        </div>
         <div id="output"><div class="loading">Loading…</div></div>
     </main>
 
@@ -54,8 +67,8 @@
     </footer>
 
     <script src="vendor/supabase-js.js"></script>
-    <script src="supabase-config.js?v=20261221-10"></script>
-    <script src="app.js?v=20261221-10"></script>
+    <script src="supabase-config.js?v=20261221-11"></script>
+    <script src="app.js?v=20261221-11"></script>
     <script>
         function row(car) {
             var W = window.WW;
@@ -64,7 +77,7 @@
             }).join(' · ');
             return '<tr>' +
                 '<td>' + W.photo(car) + '</td>' +
-                '<td class="name">' + W.escapeHtml(W.shortTitle(car)) + '</td>' +
+                '<td class="name">' + W.escapeHtml(W.title(car)) + '</td>' +
                 '<td class="num">' + W.formatEGP(car.price_egp) + '<span class="price-note">' + W.escapeHtml(W.PRICE_NOTE) + '</span></td>' +
                 '<td>' + W.escapeHtml(car.body_type) + '</td>' +
                 '<td>' + W.escapeHtml(car.fuel_type) + '</td>' +
@@ -76,19 +89,129 @@
                 '</tr>';
         }
 
+        var PAGE = 25;
+        var state = { q: '', body: '', fuel: '', min: null, max: null, sort: 'price-asc', page: 1 };
+        var all = [];
+
+        function bodyOf(c) { return c.body_type || ''; }
+        function fuelOf(c) { return c.fuel_type || ''; }
+
+        function matches(c) {
+            if (state.q) {
+                var hay = (c.make + ' ' + c.model + ' ' + (c.trim || '')).toLowerCase();
+                if (hay.indexOf(state.q.toLowerCase()) < 0) return false;
+            }
+            if (state.body && bodyOf(c) !== state.body) return false;
+            if (state.fuel && fuelOf(c) !== state.fuel) return false;
+            var price = Number(c.price_egp);
+            if (state.min !== null && !(price >= state.min)) return false;
+            if (state.max !== null && !(price <= state.max)) return false;
+            return true;
+        }
+
+        function sorted(rows) {
+            var copy = rows.slice();
+            if (state.sort === 'price-asc') copy.sort(function (a, b) { return (a.price_egp || 0) - (b.price_egp || 0); });
+            else if (state.sort === 'price-desc') copy.sort(function (a, b) { return (b.price_egp || 0) - (a.price_egp || 0); });
+            else copy.sort(function (a, b) { return (a.make + a.model).localeCompare(b.make + b.model); });
+            return copy;
+        }
+
+        function render() {
+            var W = window.WW;
+            var rows = sorted(all.filter(matches));
+            var pages = Math.max(1, Math.ceil(rows.length / PAGE));
+            if (state.page > pages) state.page = pages;
+            var from = (state.page - 1) * PAGE;
+            var slice = rows.slice(from, from + PAGE);
+            var sub = document.getElementById('sub');
+            sub.textContent = rows.length + ' of ' + all.length + ' trims' +
+                (rows.length === all.length ? '' : ' match your filters') +
+                ' · page ' + state.page + ' of ' + pages;
+
+            var pager = '';
+            if (pages > 1) {
+                pager = '<div class="pager">' +
+                    '<button type="button" class="btn btn-ghost" data-page="' + (state.page - 1) + '"' +
+                    (state.page === 1 ? ' disabled' : '') + '>← Previous</button>' +
+                    '<span>Page ' + state.page + ' of ' + pages + '</span>' +
+                    '<button type="button" class="btn btn-ghost" data-page="' + (state.page + 1) + '"' +
+                    (state.page === pages ? ' disabled' : '') + '>Next →</button>' +
+                    '</div>';
+            }
+
+            document.getElementById('output').innerHTML = slice.length
+                ? '<div class="table-wrap"><table><thead><tr>' +
+                  '<th>Car</th><th>Model</th><th>Price</th><th>Body</th><th>Fuel</th><th>Gearbox</th>' +
+                  '<th>Seats</th><th>Power</th><th>Best for</th><th></th>' +
+                  '</tr></thead><tbody>' + slice.map(row).join('') + '</tbody></table></div>' + pager +
+                  '<p class="foot-note">Sources: the contactcars.com price guide, read December 2026. These are guide values, not a distributor price list. ' +
+                  'Prices move often — check the source on each car page before buying.</p>'
+                : '<div class="notice"><h2>No cars match those filters</h2><p>Clear the search or widen the price range.</p></div>' + pager;
+        }
+
         document.addEventListener('DOMContentLoaded', function () {
             var W = window.WW;
             W.fetchCars().then(function (cars) {
                 if (!cars.length) throw new Error('The catalogue is empty.');
-                document.getElementById('sub').textContent =
-                    cars.length + ' models, cheapest first. Prices are price-guide values from contactcars.com; each row carries the month they were read.';
-                document.getElementById('output').innerHTML =
-                    '<div class="table-wrap"><table><thead><tr>' +
-                    '<th>Car</th><th>Model</th><th>Price</th><th>Body</th><th>Fuel</th><th>Gearbox</th>' +
-                    '<th>Seats</th><th>Power</th><th>Best for</th><th></th>' +
-                    '</tr></thead><tbody>' + cars.map(row).join('') + '</tbody></table></div>' +
-                    '<p class="foot-note">Sources: the contactcars.com price guide, read December 2026. These are guide values, not a distributor price list. ' +
-                    'Prices move often — check the source on each car page before buying.</p>';
+                all = cars;
+
+                var bodies = {}, fuels = {};
+                cars.forEach(function (c) { if (c.body_type) bodies[c.body_type] = true; if (c.fuel_type) fuels[c.fuel_type] = true; });
+                var bodySel = document.getElementById('f-body');
+                Object.keys(bodies).sort().forEach(function (b) {
+                    bodySel.insertAdjacentHTML('beforeend', '<option value="' + W.escapeHtml(b) + '">' + W.escapeHtml(b) + '</option>');
+                });
+                var fuelSel = document.getElementById('f-fuel');
+                Object.keys(fuels).sort().forEach(function (f) {
+                    fuelSel.insertAdjacentHTML('beforeend', '<option value="' + W.escapeHtml(f) + '">' + W.escapeHtml(f) + '</option>');
+                });
+
+                function read() {
+                    state.q = document.getElementById('q').value.trim();
+                    state.body = bodySel.value;
+                    state.fuel = fuelSel.value;
+                    var min = document.getElementById('f-min').value;
+                    var max = document.getElementById('f-max').value;
+                    state.min = min === '' ? null : Number(min);
+                    state.max = max === '' ? null : Number(max);
+                    state.sort = document.getElementById('sort').value;
+                    state.page = 1;
+                    render();
+                }
+
+                var timer = null;
+                document.getElementById('q').addEventListener('input', function () {
+                    clearTimeout(timer);
+                    timer = setTimeout(read, 180);
+                });
+                ['f-body', 'f-fuel', 'sort'].forEach(function (id) {
+                    document.getElementById(id).addEventListener('change', read);
+                });
+                ['f-min', 'f-max'].forEach(function (id) {
+                    document.getElementById(id).addEventListener('input', function () {
+                        clearTimeout(timer);
+                        timer = setTimeout(read, 300);
+                    });
+                });
+                document.getElementById('reset').addEventListener('click', function () {
+                    document.getElementById('q').value = '';
+                    document.getElementById('f-min').value = '';
+                    document.getElementById('f-max').value = '';
+                    bodySel.value = '';
+                    fuelSel.value = '';
+                    document.getElementById('sort').value = 'price-asc';
+                    read();
+                });
+                document.getElementById('output').addEventListener('click', function (event) {
+                    var btn = event.target.closest('[data-page]');
+                    if (!btn || btn.disabled) return;
+                    state.page = Number(btn.getAttribute('data-page'));
+                    render();
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                });
+
+                render();
             }).catch(function (err) {
                 document.getElementById('output').innerHTML =
                     '<div class="notice"><h2>Could not load the catalogue</h2><p>' + W.escapeHtml(err.message) +
