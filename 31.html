@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=20261221-1">
+    <link rel="stylesheet" href="styles.css?v=20261221-2">
     <script>
         try {
             var saved = localStorage.getItem("ww-theme");
@@ -40,7 +40,7 @@
 
     <main class="wrap">
         <div class="page-head">
-            <div class="eyebrow">Ranked from your ten answers</div>
+            <div class="eyebrow">Ranked from your fifteen answers</div>
             <h1>Your best matches</h1>
             <p id="sub">Scoring the catalogue against your answers…</p>
         </div>
@@ -54,8 +54,8 @@
     </footer>
 
     <script src="vendor/supabase-js.js"></script>
-    <script src="supabase-config.js?v=20261221-1"></script>
-    <script src="app.js?v=20261221-1"></script>
+    <script src="supabase-config.js?v=20261221-2"></script>
+    <script src="app.js?v=20261221-2"></script>
     <script>
         function card(row, index) {
             var W = window.WW, car = row.car;
@@ -89,20 +89,43 @@
                 document.getElementById('output').innerHTML =
                     '<div class="notice"><h2>No answers saved yet</h2>' +
                     '<p>We could not find any quiz answers in this browser, so there is nothing to match yet. ' +
-                    'Answer the ten questions and your ranked recommendations will show up here.</p>' +
+                    'Answer the fifteen questions and your ranked recommendations will show up here.</p>' +
                     '<a class="btn btn-primary" href="21.html">Take the quiz →</a></div>';
                 return;
             }
             W.fetchCars().then(function (cars) {
                 if (!cars.length) throw new Error('The catalogue is empty.');
-                var ranked = W.scoreCars(cars, answers);
-                document.getElementById('sub').textContent =
-                    'Ranked against ' + ranked.length + ' models. The top three are below.';
-                var colourNote = ranked.some(function (r) {
-                    return r.caveats.some(function (c) { return c.indexOf('Colour options') === 0; });
-                }) ? '<p class="foot-note">Colour options are not published for these models, so the colour answer did not change the ranking.</p>' : '';
+                var match = W.matchCars(cars, answers);
+                if (match.fits) {
+                    document.getElementById('sub').textContent =
+                        'Ranked against ' + match.total + ' cars that meet your must-haves. The top three are below.';
+                    document.getElementById('output').innerHTML =
+                        '<div class="results">' + match.top.map(card).join('') + '</div>';
+                    return;
+                }
+                document.getElementById('sub').textContent = '';
+                var rows = match.nearest.map(function (row) {
+                    var notes = row.notes.map(function (n) { return '<li class="warn">' + W.escapeHtml(n) + '</li>'; }).join('');
+                    return '<article class="result-card">' +
+                        '<div class="car-photo"><img src="' + W.escapeHtml(row.car.image_path) + '" alt="' + W.escapeHtml(W.title(row.car)) + '">' +
+                        '<span class="badge-rank">Closest</span></div>' +
+                        '<div class="car-body">' +
+                        '<h3>' + W.escapeHtml(W.shortTitle(row.car)) + '</h3>' +
+                        '<div class="car-meta">' + W.escapeHtml(row.car.model_year) + ' · ' + W.escapeHtml(row.car.body_type) + ' · ' +
+                        W.escapeHtml(row.car.transmission) + ' · ' + W.escapeHtml(row.car.fuel_type) + '</div>' +
+                        '<ul class="reasons">' + notes + '</ul>' +
+                        '<div class="car-price-row"><div><div class="car-price">' + W.formatEGP(row.car.price_egp) + '</div>' +
+                        '<div class="price-note">' + W.escapeHtml(W.PRICE_NOTE) + '</div></div></div>' +
+                        '</div>' +
+                        '<div class="card-actions"><a class="btn btn-ghost" href="car.html?slug=' + encodeURIComponent(row.car.slug) + '">View details</a></div>' +
+                        '</article>';
+                }).join('');
                 document.getElementById('output').innerHTML =
-                    '<div class="results">' + ranked.slice(0, 3).map(card).join('') + '</div>' + colourNote;
+                    '<div class="notice"><h2>Nothing in the catalogue meets all your must-haves</h2>' +
+                    '<p>None of the 53 models clears every hard requirement you set, so we are not going to name a ' +
+                    'winner that does not fit. The closest three are below, each with the requirement it breaks.</p></div>' +
+                    '<div class="results">' + rows + '</div>' +
+                    '<p class="foot-note"><a href="21.html">Loosen a must-have and run the quiz again &rarr;</a></p>';
             }).catch(function (err) {
                 document.getElementById('output').innerHTML =
                     '<div class="notice"><h2>Could not load the catalogue</h2><p>' + W.escapeHtml(err.message) +
