@@ -239,7 +239,13 @@
         box.querySelector(".welcome-later").addEventListener("click", close);
     }
 
+    function applyThemeColor() {
+        var m = document.querySelector('meta[name="theme-color"]');
+        if (m) m.setAttribute("content", currentTheme() === "light" ? "#F5F5F4" : "#08090A");
+    }
+
     function renderChrome() {
+        applyThemeColor();
         var top = document.getElementById("chrome-top");
         var bottom = document.getElementById("chrome-bottom");
         var dark = currentTheme() === "dark";
