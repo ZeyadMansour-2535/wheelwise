@@ -735,3 +735,5 @@ Object.assign(window.WW_I18N.en, {"acct_edit_details": "Edit details", "acct_pho
 Object.assign(window.WW_I18N.ar, {"acct_edit_details": "تعديل البيانات", "acct_photo_edit": "تعديل الصورة", "acct_photo_add": "إضافة صورة", "acct_photo_camera": "التقاط صورة", "acct_photo_menu": "خيارات الصورة", "acct_close": "إغلاق"});
 Object.assign(window.WW_I18N.en, {"acct_saved_no_username": "Your details are saved. The username was not changed."});
 Object.assign(window.WW_I18N.ar, {"acct_saved_no_username": "حُفظت بياناتك، ولم يتغيّر اسم المستخدم."});
+Object.assign(window.WW_I18N.en, {"about_site": "About the site", "contact_us": "Contact us"});
+Object.assign(window.WW_I18N.ar, {"about_site": "عن الموقع", "contact_us": "تواصل معنا"});

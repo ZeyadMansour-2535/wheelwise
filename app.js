@@ -272,6 +272,8 @@
                 '<li><a href="privacy.html">' + t("privacy") + "</a></li>" +
                 '<li><a href="terms.html">' + t("terms") + "</a></li>" +
                 '<li><a href="cookies.html">' + t("cookies") + "</a></li>" +
+                '<li><a href="about.html">' + t("about_site") + "</a></li>" +
+                '<li><a href="mailto:wheelwise.eg@gmail.com">' + t("contact_us") + "</a></li>" +
                 "</ul></div></div>" +
                 '<div class="footer-bottom"><span>' + t("footer_copy") + "</span>" +
                 '<span class="legal">' + t("footer_built") + "</span></div>" +
