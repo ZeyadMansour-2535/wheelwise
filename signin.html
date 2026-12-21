@@ -90,6 +90,7 @@ try { var s = localStorage.getItem("ww-theme"); document.documentElement.setAttr
 
 document.addEventListener("DOMContentLoaded", function () {
   var W = window.WW;
+  if (W.applyI18n) { try { W.applyI18n(document); } catch (e) { } }
   var emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   function $(id) { return document.getElementById(id); }
   function setErr(input, errEl, msg) {
