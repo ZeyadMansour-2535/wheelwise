@@ -241,11 +241,24 @@
         return out;
     }
 
+    function bodyLabel(value) {
+        if (value === "suv") return "SUV";
+        return value || "unknown body style";
+    }
+
+    // "an SUV", "a sedan", "a hatchback": the phrase is used inside sentences.
+    function bodyArticle(value) {
+        if (value === "suv") return "an SUV";
+        if (value === "hatchback") return "a hatchback";
+        if (value === "sedan") return "a sedan";
+        return "that shape";
+    }
+
     function breakText(car, key, a) {
         var price = num(car.price_egp);
         if (key === "budget") return "Costs " + formatEGP(price) + ", over your " + BUDGET_LABEL[a.q1] + " ceiling";
         if (key === "seats") return "Only " + (car.seats || 5) + " seats; you need seven";
-        if (key === "body") return "It is a " + car.body_type + "; you asked for a " + a.q3;
+        if (key === "body") return "It is a " + bodyLabel(car.body_type) + "; you asked for " + bodyArticle(a.q3);
         if (key === "fuel") return a.q4 === "ev" ? ("Runs on " + car.fuel_type + ", not electric") : "It is electric; you asked for petrol or hybrid";
         if (key === "gearbox") return "It is " + car.transmission + "; you asked for " + (a.q5 === "manual" ? "manual" : "automatic");
         return key;
@@ -485,7 +498,15 @@
         }).sort(function (x, y) {
             if (x.count !== y.count) return x.count - y.count;
             return (num(x.car.price_egp) || 0) - (num(y.car.price_egp) || 0);
-        }).slice(0, 3).map(function (row) {
+        });
+        var seenNearest = {}, nearestModels = [];
+        nearest.forEach(function (row) {
+            var key = (row.car.make + " " + row.car.model).toLowerCase();
+            if (seenNearest[key]) return;
+            seenNearest[key] = true;
+            nearestModels.push(row);
+        });
+        var nearest = nearestModels.slice(0, 3).map(function (row) {
             row.notes = row.broken.map(function (k) { return breakText(row.car, k, a); });
             return row;
         });
