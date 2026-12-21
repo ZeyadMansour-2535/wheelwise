@@ -2,6 +2,8 @@
 document.addEventListener("DOMContentLoaded", function () {
   var W = window.WW, c = window.WW_CAR;
   if (!W || !c) return;
+  // The shared chrome (nav and footer) is rendered by mount, as on every other page.
+  if (typeof W.mount === "function") W.mount({ render: function () { } });
 
   var s = document.getElementById("saveBtn");
   function paintSave() {
