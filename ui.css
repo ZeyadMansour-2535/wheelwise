@@ -448,3 +448,51 @@ html[data-theme="light"] textarea::placeholder {
     .photo-credit { font-size: 11px; }
     .lb-credit { inset-inline: 10px; bottom: 8px; }
 }
+
+/* ---------------- profile page ---------------- */
+.profile-wrap { padding: 28px 16px 64px; max-width: 980px; }
+.profile-head {
+    display: flex; align-items: center; gap: 18px; padding: 22px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+}
+.avatar {
+    width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--accent); color: #fff; font-family: var(--font-display); font-weight: 700; font-size: 22px;
+    flex: 0 0 auto;
+}
+.profile-id h1 { margin: 0 0 4px; font-size: 24px; }
+.profile-mail { margin: 0; color: var(--muted); font-size: 14px; }
+.profile-meta { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
+.psection { margin-top: 26px; }
+.psection h2 { font-size: 18px; margin: 0 0 12px; }
+.pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.pcard {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 14px; display: flex; flex-direction: column; gap: 10px;
+}
+.pcard-body h3 { margin: 0 0 4px; font-size: 15px; }
+.pcard-meta { margin: 0; color: var(--muted); font-size: 12.5px; }
+.pcard-price { margin: 6px 0 0; font-weight: 600; }
+.pcard-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.pcard-cta { align-self: center; justify-self: start; }
+.quiz-history { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.quiz-history li {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px;
+}
+.qh-meta { display: block; color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+.psettings { display: grid; gap: 10px; }
+.prow {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px;
+}
+.prow label, .prow > span { flex: 1 1 220px; color: var(--muted); font-size: 14px; }
+.prow input { flex: 1 1 220px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg-soft); }
+.prow.danger { border-color: rgba(196,87,79,0.45); }
+.btn-danger { background: #8B3A3A; color: #fff; border: 0; padding: 10px 16px; border-radius: 10px; cursor: pointer; font-weight: 600; }
+.btn-danger:hover { background: #702E2E; }
+@media (max-width: 480px) {
+    .profile-head { flex-direction: column; align-items: flex-start; gap: 12px; padding: 18px; }
+    .profile-id h1 { font-size: 20px; }
+    .pgrid { grid-template-columns: 1fr; }
+}
