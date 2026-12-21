@@ -727,3 +727,17 @@ select:focus-visible {
     outline-offset: 1px;
     border-color: var(--accent-text);
 }
+
+/* Keep the themed arrow from tiling when a page styles its own selects. */
+select,
+.compare-controls select,
+.compare-controls input {
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 12px 8px;
+}
+html[dir="rtl"] select,
+html[dir="rtl"] .compare-controls select {
+    background-position: left 12px center;
+}
+.compare-controls input { background-image: none; }
