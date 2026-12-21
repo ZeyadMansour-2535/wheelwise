@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Privacy – WheelWise</title>
+<meta name="description" content="What WheelWise stores, where, and what it does not.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="WheelWise">
+<meta property="og:title" content="Privacy – WheelWise">
+<meta property="og:description" content="What WheelWise stores, where, and what it does not.">
+<meta property="og:url" content="https://zeyadmansour-2535.github.io/wheelwise/privacy.html">
+<meta property="og:image" content="https://zeyadmansour-2535.github.io/wheelwise/img/renault-megane-2026.jpg">
+<meta property="og:image:width" content="1050">
+<meta property="og:image:height" content="607">
+<meta property="og:locale" content="en_EG">
+<meta property="og:locale:alternate" content="ar_EG">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Privacy – WheelWise">
+<meta name="twitter:description" content="What WheelWise stores, where, and what it does not.">
+<meta name="twitter:image" content="https://zeyadmansour-2535.github.io/wheelwise/img/renault-megane-2026.jpg">
+<meta name="theme-color" content="#08090A">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=20261221-17">
+<link rel="stylesheet" href="ui.css?v=20261221-17">
+<script>
+try { var l = localStorage.getItem("ww-lang"); if (l !== "ar" && l !== "en") { l = ((navigator.language||"").toLowerCase().indexOf("ar") === 0) ? "ar" : null; if (!l) { try { l = (Intl.DateTimeFormat().resolvedOptions().timeZone === "Africa/Cairo") ? "ar" : "en"; } catch(e) { l = "en"; } } }
+document.documentElement.setAttribute("lang", l); document.documentElement.setAttribute("dir", l === "ar" ? "rtl" : "ltr"); } catch (e) { }
+try { var s = localStorage.getItem("ww-theme"); document.documentElement.setAttribute("data-theme", s === "light" ? "light" : "dark"); } catch (e) { }
+</script>
+</head>
+<body>
+<div id="chrome-top"></div>
+
+<main class="wrap legal-page">
+<div data-lang="en">
+  <h1>Privacy</h1>
+  <p class="updated">Last updated 21 December 2026.</p>
+  <p>WheelWise is a car picker for the Egyptian market. This page says exactly what the site stores, where, and what it does not.</p>
+  <h2>If you use the site without an account</h2>
+  <ul>
+    <li>Browsing the catalogue, searching, comparing and taking the quiz all work without an account.</li>
+    <li>Your quiz answers, your saved cars and your compare list are kept in your own browser's local storage. They are not sent to us.</li>
+    <li>Nothing about you is stored on our servers, and there is no analytics, no advertising and no third-party tracking script on the site.</li>
+  </ul>
+  <h2>If you create an account</h2>
+  <ul>
+    <li>We store your email address and a password hash, handled by Supabase Auth. We never see your password.</li>
+    <li>When you finish the quiz signed in, we store your answers, your top car and the scores of the top twenty matches, tied to your account. This is what the account page shows you.</li>
+    <li>Your saved cars and compare list are stored against your account so they follow you between devices.</li>
+    <li>Row level security means each row is readable only by the account that created it.</li>
+    <li>You can delete any saved car or compare item from your account page at any time. To delete the whole account and everything in it, email the address below.</li>
+  </ul>
+  <h2>What we do not do</h2>
+  <ul>
+    <li>No selling or sharing of personal data.</li>
+    <li>No advertising identifiers, no behavioural profiling.</li>
+    <li>No collection of location, contacts or device identifiers.</li>
+  </ul>
+  <h2>Prices and data</h2>
+  <p>Prices and specifications are read from the contactcars.com price guide and are stored as published values with the date they were read. They are guide values, not offers.</p>
+  <h2>Contact</h2>
+  <p>Questions or deletion requests: zeyadmansour125@gmail.com.</p>
+</div>
+<div data-lang="ar">
+  <h1>الخصوصية</h1>
+  <p class="updated">آخر تحديث ٢١ ديسمبر ٢٠٢٦.</p>
+  <p>WheelWise موقع لاختيار العربيات في السوق المصري. الصفحة دي بتقول بالظبط الموقع بيحفظ إيه، وفين، وإيه اللي مش بيحفظه.</p>
+  <h2>لو بتستخدم الموقع من غير حساب</h2>
+  <ul>
+    <li>التصفح والبحث والمقارنة والاختبار كلهم شغالين من غير حساب.</li>
+    <li>إجابات الاختبار والعربيات المحفوظة وقائمة المقارنة بتتخزن في متصفحك إنت، ومش بتوصلنا.</li>
+    <li>مفيش أي حاجة عنك بتتخزن على سيرفراتنا، ومفيش تحليلات ولا إعلانات ولا سكربتات تتبع من طرف تالت.</li>
+  </ul>
+  <h2>لو عملت حساب</h2>
+  <ul>
+    <li>بنحفظ بريدك الإلكتروني وكلمة سر مشفرة عن طريق Supabase Auth. إحنا مش بنشوف كلمة السر.</li>
+    <li>لما تخلص الاختبار وإنت مسجل، بنحفظ إجاباتك وأول عربية وأسcores أفضل عشرين نتيجة، مربوطة بحسابك. ده اللي بيظهرلك في صفحة حسابك.</li>
+    <li>العربيات المحفوظة وقائمة المقارنة بتتخزن على حسابك عشان تفضل معاك على أي جهاز.</li>
+    <li>حماية الصفوف (Row Level Security) بتخلي كل صف مقروء من صاحب الحساب بس.</li>
+    <li>تقدر تحذف أي عربية محفوظة أو عنصر مقارنة من صفحة حسابك في أي وقت. ولمسح الحساب كله، ابعت على الإيميل اللي تحت.</li>
+  </ul>
+  <h2>اللي مش بنعمله</h2>
+  <ul>
+    <li>مفيش بيع أو مشاركة لبياناتك الشخصية.</li>
+    <li>مفيش معرّفات إعلانات ولا تحليل سلوك.</li>
+    <li>مفيش جمع للموقع الجغرافي أو جهات الاتصال أو معرّفات الجهاز.</li>
+  </ul>
+  <h2>الأسعار والبيانات</h2>
+  <p>الأسعار والمواصفات مقروءة من دليل أسعار contactcars وبتتخزن زي ما اتنشرت مع تاريخ القراءة. دي أسعار استرشادية مش عروض بيع.</p>
+  <h2>التواصل</h2>
+  <p>أي سؤال أو طلب مسح بيانات: zeyadmansour125@gmail.com.</p>
+</div>
+</main>
+<div id="chrome-bottom"></div>
+<script src="vendor/supabase-js.js"></script>
+<script src="supabase-config.js?v=20261221-17"></script>
+<script src="i18n.js?v=20261221-17"></script>
+<script src="app.js?v=20261221-17"></script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Car quiz – WheelWise</title>
+<meta name="description" content="Fourteen questions about your budget, commute and family. WheelWise ranks the Egyptian market against your answers.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="WheelWise">
+<meta property="og:title" content="Car quiz – WheelWise">
+<meta property="og:description" content="Fourteen questions about your budget, commute and family. WheelWise ranks the Egyptian market against your answers.">
+<meta property="og:url" content="https://zeyadmansour-2535.github.io/wheelwise/quiz.html">
+<meta property="og:image" content="https://zeyadmansour-2535.github.io/wheelwise/img/renault-megane-2026.jpg">
+<meta property="og:image:width" content="1050">
+<meta property="og:image:height" content="607">
+<meta property="og:locale" content="en_EG">
+<meta property="og:locale:alternate" content="ar_EG">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Car quiz – WheelWise">
+<meta name="twitter:description" content="Fourteen questions about your budget, commute and family. WheelWise ranks the Egyptian market against your answers.">
+<meta name="twitter:image" content="https://zeyadmansour-2535.github.io/wheelwise/img/renault-megane-2026.jpg">
+<meta name="theme-color" content="#08090A">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=20261221-17">
+<link rel="stylesheet" href="ui.css?v=20261221-17">
+<script>
+try { var l = localStorage.getItem("ww-lang"); if (l !== "ar" && l !== "en") { l = ((navigator.language||"").toLowerCase().indexOf("ar") === 0) ? "ar" : null; if (!l) { try { l = (Intl.DateTimeFormat().resolvedOptions().timeZone === "Africa/Cairo") ? "ar" : "en"; } catch(e) { l = "en"; } } }
+document.documentElement.setAttribute("lang", l); document.documentElement.setAttribute("dir", l === "ar" ? "rtl" : "ltr"); } catch (e) { }
+try { var s = localStorage.getItem("ww-theme"); document.documentElement.setAttribute("data-theme", s === "light" ? "light" : "dark"); } catch (e) { }
+</script>
+</head>
+<body>
+<div id="chrome-top"></div>
+
+<main class="wrap">
+  <div class="page-head">
+    <div class="eyebrow" data-i18n="quiz_eyebrow">Fourteen questions</div>
+    <h1 data-i18n="quiz_title">Find your perfect car</h1>
+    <p data-i18n="quiz_lead">We score every model in the catalogue against your answers.</p>
+  </div>
+  <div class="progress">
+    <div class="progress-label"><span id="progressText"></span><span id="progressPercent"></span></div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+  <div id="savedNote"></div>
+  <form id="carQuiz">
+<div class="question" id="q1" data-step="1"><p><span>1.</span> <span data-i18n="q1"></span></p><label><input type="radio" name="q1" value="b1" required><span data-i18n="q1_o1"></span></label><label><input type="radio" name="q1" value="b2" required><span data-i18n="q1_o2"></span></label><label><input type="radio" name="q1" value="b3" required><span data-i18n="q1_o3"></span></label><label><input type="radio" name="q1" value="b4" required><span data-i18n="q1_o4"></span></label><label><input type="radio" name="q1" value="b5" required><span data-i18n="q1_o5"></span></label><label><input type="radio" name="q1" value="b6" required><span data-i18n="q1_o6"></span></label></div>
+<div class="question" id="q2" data-step="2" style="display:none"><p><span>2.</span> <span data-i18n="q2"></span></p><label><input type="radio" name="q2" value="s5" required><span data-i18n="q2_o1"></span></label><label><input type="radio" name="q2" value="s7" required><span data-i18n="q2_o2"></span></label><button type="button" class="prev-btn" data-prev="1" data-i18n="quiz_back">Back</button></div>
+<div class="question" id="q3" data-step="3" style="display:none"><p><span>3.</span> <span data-i18n="q3"></span></p><label><input type="radio" name="q3" value="sedan" required><span data-i18n="q3_o1"></span></label><label><input type="radio" name="q3" value="suv" required><span data-i18n="q3_o2"></span></label><label><input type="radio" name="q3" value="hatchback" required><span data-i18n="q3_o3"></span></label><label><input type="radio" name="q3" value="any" required><span data-i18n="q3_o4"></span></label><button type="button" class="prev-btn" data-prev="2" data-i18n="quiz_back">Back</button></div>
+<div class="question" id="q4" data-step="4" style="display:none"><p><span>4.</span> <span data-i18n="q4"></span></p><label><input type="radio" name="q4" value="petrol" required><span data-i18n="q4_o1"></span></label><label><input type="radio" name="q4" value="ev" required><span data-i18n="q4_o2"></span></label><label><input type="radio" name="q4" value="any" required><span data-i18n="q4_o3"></span></label><button type="button" class="prev-btn" data-prev="3" data-i18n="quiz_back">Back</button></div>
+<div class="question" id="q5" data-step="5" style="display:none"><p><span>5.</span> <span data-i18n="q5"></span></p><label><input type="radio" name="q5" value="auto" required><span data-i18n="q5_o1"></span></label><label><input type="radio" name="q5" value="manual" required><span data-i18n="q5_o2"></span></label><label><input type="radio" name="q5" value="any" required><span data-i18n="q5_o3"></span></label><button type="button" class="prev-btn" data-prev="4" data-i18n="quiz_back">Back</button></div>
+<div class="question" id="q6" data-step="6" style="display:none"><p><span>6.</span> <span data-i18n="q6"></span></p><label><input type="radio" name="q6" value="city" required><span data-i18n="q6_o1"></span></label><label><input type="radio" name="q6" value="mixed" required><span data-i18n="q6_o2"></span></label><label><input type="radio" name="q6" value="highway" required><span data-i18n="q6_o3"></span></label><button type="button" class="prev-btn" data-prev="5" data-i18n="quiz_back">Back</button></div>
+<div class="question" id="q7" data-step="7" style="display:none"><p><span>7.</span> <span data-i18n="q7"></span></p><label><input type="radio" name="q7" value="low" required><span data-i18n="q7_o1"></span></label><label><input type="radio" name="q7" value="mid" required><span data-i18n="q7_o2"></span></label><label><input type="radio" name="q7" value="high" required><span data-i18n="q7_o3"></span></label><button type="button" class="prev-btn" data-prev="6" data-i18n="quiz_back">Back</button></div>
+<div class="question" id="q8" data-step="8" style="display:none"><p><span>8.</span> <span data-i18n="q8"></span></p><label><input type="radio" name="q8" value="cost" required><span data-i18n="q8_o1"></span></label><label><input type="radio" name="q8" value="balance" required><span data-i18n="q8_o2"></span></label><label><input type="radio" name="q8" value="performance" required><span data-i18n="q8_o3"></span></label><button type="button" class="prev-btn" data-prev="7" data-i18n="quiz_back">Back</button></div>
+<div class="question" id="q9" data-step="9" style="display:none"><p><span>9.</span> <span data-i18n="q9"></span></p><label><input type="radio" name="q9" value="low" required><span data-i18n="q9_o1"></span></label><label><input type="radio" name="q9" value="mid" required><span data-i18n="q9_o2"></span></label><label><input type="radio" name="q9" value="high" required><span data-i18n="q9_o3"></span></label><button type="button" class="prev-btn" data-prev="8" data-i18n="quiz_back">Back</button></div>
+<div class="question" id="q10" data-step="10" style="display:none"><p><span>10.</span> <span data-i18n="q10"></span></p><label><input type="radio" name="q10" value="practical" required><span data-i18n="q10_o1"></span></label><label><input type="radio" name="q10" value="sporty" required><span data-i18n="q10_o2"></span></label><label><input type="radio" name="q10" value="luxury" required><span data-i18n="q10_o3"></span></label><label><input type="radio" name="q10" value="any" required><span data-i18n="q10_o4"></span></label><button type="button" class="prev-btn" data-prev="9" data-i18n="quiz_back">Back</button></div>
+<div class="question" id="q11" data-step="11" style="display:none"><p><span>11.</span> <span data-i18n="q11"></span></p><label><input type="radio" name="q11" value="never" required><span data-i18n="q11_o1"></span></label><label><input type="radio" name="q11" value="sometimes" required><span data-i18n="q11_o2"></span></label><label><input type="radio" name="q11" value="often" required><span data-i18n="q11_o3"></span></label><button type="button" class="prev-btn" data-prev="10" data-i18n="quiz_back">Back</button></div>
+<div class="question" id="q12" data-step="12" style="display:none"><p><span>12.</span> <span data-i18n="q12"></span></p><label><input type="radio" name="q12" value="small" required><span data-i18n="q12_o1"></span></label><label><input type="radio" name="q12" value="medium" required><span data-i18n="q12_o2"></span></label><label><input type="radio" name="q12" value="large" required><span data-i18n="q12_o3"></span></label><button type="button" class="prev-btn" data-prev="11" data-i18n="quiz_back">Back</button></div>
+<div class="question" id="q13" data-step="13" style="display:none"><p><span>13.</span> <span data-i18n="q13"></span></p><label><input type="radio" name="q13" value="tight" required><span data-i18n="q13_o1"></span></label><label><input type="radio" name="q13" value="open" required><span data-i18n="q13_o2"></span></label><button type="button" class="prev-btn" data-prev="12" data-i18n="quiz_back">Back</button></div>
+<div class="question" id="q14" data-step="14" style="display:none"><p><span>14.</span> <span data-i18n="q14"></span></p><label><input type="radio" name="q14" value="latest" required><span data-i18n="q14_o1"></span></label><label><input type="radio" name="q14" value="any" required><span data-i18n="q14_o2"></span></label><button type="button" class="prev-btn" data-prev="13" data-i18n="quiz_back">Back</button></div>
+    <button type="button" id="submitBtn" style="display:none" data-i18n="quiz_submit">See my matches</button>
+  </form>
+</main>
+<div id="chrome-bottom"></div>
+<script src="vendor/supabase-js.js"></script>
+<script src="supabase-config.js?v=20261221-17"></script>
+<script src="i18n.js?v=20261221-17"></script>
+<script src="app.js?v=20261221-17"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  var W = window.WW;
+  var questions = [].slice.call(document.querySelectorAll(".question"));
+  var TOTAL = questions.length;
+  var saved = null;
+  try { saved = JSON.parse(localStorage.getItem("quizAnswers") || "null"); } catch (e) { saved = null; }
+  var step = 1;
+  function update(i) {
+    step = i;
+    document.getElementById("progressText").textContent = W.t("quiz_progress", { i: i, n: TOTAL });
+    var pct = Math.round((i / TOTAL) * 100);
+    document.getElementById("progressPercent").textContent = pct + "%";
+    document.getElementById("progressFill").style.width = pct + "%";
+  }
+  function show(i) {
+    questions.forEach(function (q, idx) { q.style.display = (idx + 1 === i) ? "block" : "none"; });
+    document.getElementById("submitBtn").style.display = (i === TOTAL) ? "inline-flex" : "none";
+    update(i);
+  }
+  function prefill() {
+    if (!saved) return false;
+    var any = false;
+    Object.keys(saved).forEach(function (k) {
+      var el = document.querySelector('input[name="' + k + '"][value="' + saved[k] + '"]');
+      if (el) { el.checked = true; any = true; }
+    });
+    return any;
+  }
+  questions.forEach(function (q, idx) {
+    q.querySelectorAll('input[type="radio"]').forEach(function (input) {
+      input.addEventListener("change", function () {
+        if (idx + 1 < questions.length) show(idx + 2);
+        else { document.getElementById("submitBtn").style.display = "inline-flex"; update(TOTAL); }
+      });
+    });
+  });
+  document.getElementById("carQuiz").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-prev]");
+    if (b) show(Number(b.getAttribute("data-prev")));
+  });
+  document.getElementById("submitBtn").addEventListener("click", function () {
+    var answers = {};
+    new FormData(document.getElementById("carQuiz")).forEach(function (v, k) { answers[k] = v; });
+    try { localStorage.setItem("quizAnswers", JSON.stringify(answers)); } catch (e) { }
+    this.disabled = true;
+    location.href = "results.html";
+  });
+  var had = prefill();
+  if (had) {
+    document.getElementById("savedNote").innerHTML = '<div class="notice"><p>' + W.t("quiz_saved") + ' <a href="results.html">' + W.t("quiz_continue") + ' <span class="arrow">→</span></a></p></div>';
+    show(TOTAL);
+  } else {
+    show(1);
+  }
+  W.mount({ render: function () { update(step); } });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign in – WheelWise</title>
+<meta name="description" content="Sign in or create an account to keep your quiz results, saved cars and compare list.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="WheelWise">
+<meta property="og:title" content="Sign in – WheelWise">
+<meta property="og:description" content="Sign in or create an account to keep your quiz results, saved cars and compare list.">
+<meta property="og:url" content="https://zeyadmansour-2535.github.io/wheelwise/signin.html">
+<meta property="og:image" content="https://zeyadmansour-2535.github.io/wheelwise/img/renault-megane-2026.jpg">
+<meta property="og:image:width" content="1050">
+<meta property="og:image:height" content="607">
+<meta property="og:locale" content="en_EG">
+<meta property="og:locale:alternate" content="ar_EG">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Sign in – WheelWise">
+<meta name="twitter:description" content="Sign in or create an account to keep your quiz results, saved cars and compare list.">
+<meta name="twitter:image" content="https://zeyadmansour-2535.github.io/wheelwise/img/renault-megane-2026.jpg">
+<meta name="theme-color" content="#08090A">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=20261221-17">
+<link rel="stylesheet" href="ui.css?v=20261221-17">
+<script>
+try { var l = localStorage.getItem("ww-lang"); if (l !== "ar" && l !== "en") { l = ((navigator.language||"").toLowerCase().indexOf("ar") === 0) ? "ar" : null; if (!l) { try { l = (Intl.DateTimeFormat().resolvedOptions().timeZone === "Africa/Cairo") ? "ar" : "en"; } catch(e) { l = "en"; } } }
+document.documentElement.setAttribute("lang", l); document.documentElement.setAttribute("dir", l === "ar" ? "rtl" : "ltr"); } catch (e) { }
+try { var s = localStorage.getItem("ww-theme"); document.documentElement.setAttribute("data-theme", s === "light" ? "light" : "dark"); } catch (e) { }
+</script>
+</head>
+<body>
+<div id="chrome-top"></div>
+
+<main class="wrap">
+  <div class="auth-card">
+    <h1 id="authTitle" data-i18n="signin_title">Sign in</h1>
+    <p class="lead" data-i18n="signin_lead">An account keeps your quiz results, your saved cars and your compare list.</p>
+    <div class="auth-tabs">
+      <button type="button" id="tabIn" class="on" data-i18n="signin_tab_in">Sign in</button>
+      <button type="button" id="tabUp" data-i18n="signin_tab_up">Create account</button>
+    </div>
+    <form id="authForm">
+      <div class="field"><label for="email" data-i18n="signin_email">Email</label><input type="email" id="email" autocomplete="email" required></div>
+      <div class="field"><label for="password" data-i18n="signin_password">Password</label><input type="password" id="password" autocomplete="current-password" minlength="6" required></div>
+      <button class="btn btn-primary" type="submit" id="authSubmit" style="width:100%" data-i18n="signin_submit">Sign in</button>
+      <div class="form-msg" id="authMsg"></div>
+    </form>
+  </div>
+</main>
+<div id="chrome-bottom"></div>
+<script src="vendor/supabase-js.js"></script>
+<script src="supabase-config.js?v=20261221-17"></script>
+<script src="i18n.js?v=20261221-17"></script>
+<script src="app.js?v=20261221-17"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  var W = window.WW, mode = "in";
+  function setMode(m) {
+    mode = m;
+    document.getElementById("tabIn").classList.toggle("on", m === "in");
+    document.getElementById("tabUp").classList.toggle("on", m === "up");
+    document.getElementById("authTitle").textContent = W.t(m === "in" ? "signin_title" : "signup_title");
+    document.getElementById("authSubmit").textContent = W.t(m === "in" ? "signin_submit" : "signup_submit");
+    document.getElementById("authMsg").textContent = "";
+  }
+  document.getElementById("tabIn").addEventListener("click", function () { setMode("in"); });
+  document.getElementById("tabUp").addEventListener("click", function () { setMode("up"); });
+  document.getElementById("authForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var email = document.getElementById("email").value.trim();
+    var pw = document.getElementById("password").value;
+    var msg = document.getElementById("authMsg");
+    msg.className = "form-msg";
+    msg.textContent = W.t("signin_working");
+    var p = mode === "in" ? W.signIn(email, pw) : W.signUp(email, pw);
+    p.then(function (res) {
+      if (res.error) { msg.className = "form-msg err"; msg.textContent = res.error.message; return; }
+      if (mode === "up") {
+        if (res.data && res.data.session) { location.href = "account.html"; return; }
+        msg.className = "form-msg ok";
+        msg.textContent = W.t("signin_check_email");
+        return;
+      }
+      location.href = "account.html";
+    }).catch(function (err) { msg.className = "form-msg err"; msg.textContent = err.message; });
+  });
+  W.mount({ render: function () { setMode(mode); } });
+});
+</script>
+</body>
+</html>

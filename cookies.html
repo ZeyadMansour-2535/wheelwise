@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cookies – WheelWise</title>
+<meta name="description" content="The browser storage WheelWise uses.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="WheelWise">
+<meta property="og:title" content="Cookies – WheelWise">
+<meta property="og:description" content="The browser storage WheelWise uses.">
+<meta property="og:url" content="https://zeyadmansour-2535.github.io/wheelwise/cookies.html">
+<meta property="og:image" content="https://zeyadmansour-2535.github.io/wheelwise/img/renault-megane-2026.jpg">
+<meta property="og:image:width" content="1050">
+<meta property="og:image:height" content="607">
+<meta property="og:locale" content="en_EG">
+<meta property="og:locale:alternate" content="ar_EG">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Cookies – WheelWise">
+<meta name="twitter:description" content="The browser storage WheelWise uses.">
+<meta name="twitter:image" content="https://zeyadmansour-2535.github.io/wheelwise/img/renault-megane-2026.jpg">
+<meta name="theme-color" content="#08090A">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=20261221-17">
+<link rel="stylesheet" href="ui.css?v=20261221-17">
+<script>
+try { var l = localStorage.getItem("ww-lang"); if (l !== "ar" && l !== "en") { l = ((navigator.language||"").toLowerCase().indexOf("ar") === 0) ? "ar" : null; if (!l) { try { l = (Intl.DateTimeFormat().resolvedOptions().timeZone === "Africa/Cairo") ? "ar" : "en"; } catch(e) { l = "en"; } } }
+document.documentElement.setAttribute("lang", l); document.documentElement.setAttribute("dir", l === "ar" ? "rtl" : "ltr"); } catch (e) { }
+try { var s = localStorage.getItem("ww-theme"); document.documentElement.setAttribute("data-theme", s === "light" ? "light" : "dark"); } catch (e) { }
+</script>
+</head>
+<body>
+<div id="chrome-top"></div>
+
+<main class="wrap legal-page">
+<div data-lang="en">
+  <h1>Cookies</h1>
+  <p class="updated">Last updated 21 December 2026.</p>
+  <p>WheelWise sets no advertising or analytics cookies. What it does use is browser storage on your own device:</p>
+  <ul>
+    <li><strong>Your language choice</strong> and <strong>your theme choice</strong> (dark or light).</li>
+    <li><strong>Your quiz answers</strong>, so the results page can rank cars after you finish.</li>
+    <li><strong>Your saved cars and compare list</strong>, so they survive a page reload.</li>
+    <li><strong>A short-lived catalogue cache</strong>, so moving between pages does not re-download the car list.</li>
+  </ul>
+  <p>If you sign in, Supabase stores a session token in your browser so the site knows you are signed in. You can clear all of it at any time from your browser settings, and the site keeps working without an account.</p>
+</div>
+<div data-lang="ar">
+  <h1>الكوكيز</h1>
+  <p class="updated">آخر تحديث ٢١ ديسمبر ٢٠٢٦.</p>
+  <p>WheelWise مش بيحط كوكيز إعلانات ولا تحليلات. اللي بيستخدمه هو تخزين في متصفحك إنت:</p>
+  <ul>
+    <li><strong>اختيار اللغة</strong> و<strong>اختيار الوضع</strong> (غامق أو فاتح).</li>
+    <li><strong>إجابات الاختبار</strong>، عشان صفحة النتائج ترتب العربيات بعد ما تخلص.</li>
+    <li><strong>العربيات المحفوظة وقائمة المقارنة</strong>، عشان تفضل بعد ما تعمل تحديث للصفحة.</li>
+    <li><strong>كاش قصير للكتالوج</strong>، عشان التنقل بين الصفحات مش يعيد تحميل قائمة العربيات.</li>
+  </ul>
+  <p>لو سجلت دخول، Supabase بيحفظ توكن الجلسة في متصفحك عشان الموقع يعرف إنك مسجل. تقدر تمسح كل ده من إعدادات المتصفح في أي وقت، والموقع هيفضل شغال من غير حساب.</p>
+</div>
+</main>
+<div id="chrome-bottom"></div>
+<script src="vendor/supabase-js.js"></script>
+<script src="supabase-config.js?v=20261221-17"></script>
+<script src="i18n.js?v=20261221-17"></script>
+<script src="app.js?v=20261221-17"></script>
+</body>
+</html>

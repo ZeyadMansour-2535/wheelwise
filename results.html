@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your matches – WheelWise</title>
+<meta name="description" content="Every car that meets your must-haves, ranked against your fourteen answers, with the reason each one made the list.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="WheelWise">
+<meta property="og:title" content="Your matches – WheelWise">
+<meta property="og:description" content="Every car that meets your must-haves, ranked against your fourteen answers, with the reason each one made the list.">
+<meta property="og:url" content="https://zeyadmansour-2535.github.io/wheelwise/results.html">
+<meta property="og:image" content="https://zeyadmansour-2535.github.io/wheelwise/img/renault-megane-2026.jpg">
+<meta property="og:image:width" content="1050">
+<meta property="og:image:height" content="607">
+<meta property="og:locale" content="en_EG">
+<meta property="og:locale:alternate" content="ar_EG">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Your matches – WheelWise">
+<meta name="twitter:description" content="Every car that meets your must-haves, ranked against your fourteen answers, with the reason each one made the list.">
+<meta name="twitter:image" content="https://zeyadmansour-2535.github.io/wheelwise/img/renault-megane-2026.jpg">
+<meta name="theme-color" content="#08090A">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=20261221-17">
+<link rel="stylesheet" href="ui.css?v=20261221-17">
+<script>
+try { var l = localStorage.getItem("ww-lang"); if (l !== "ar" && l !== "en") { l = ((navigator.language||"").toLowerCase().indexOf("ar") === 0) ? "ar" : null; if (!l) { try { l = (Intl.DateTimeFormat().resolvedOptions().timeZone === "Africa/Cairo") ? "ar" : "en"; } catch(e) { l = "en"; } } }
+document.documentElement.setAttribute("lang", l); document.documentElement.setAttribute("dir", l === "ar" ? "rtl" : "ltr"); } catch (e) { }
+try { var s = localStorage.getItem("ww-theme"); document.documentElement.setAttribute("data-theme", s === "light" ? "light" : "dark"); } catch (e) { }
+</script>
+</head>
+<body>
+<div id="chrome-top"></div>
+
+<main class="wrap">
+  <div class="page-head">
+    <div class="eyebrow" data-i18n="res_eyebrow">Ranked from your fourteen answers</div>
+    <h1 data-i18n="res_title">Your best matches</h1>
+    <p id="sub"></p>
+  </div>
+  <div id="output"><div class="loading">…</div></div>
+  <section class="chat" id="chat">
+    <h2 data-i18n="home_chat_title">Ask about any car</h2>
+    <p class="chat-sub" data-i18n="home_chat_sub">Type what you need and I will answer from the catalogue.</p>
+    <form class="chat-form" id="chatForm">
+      <input type="search" id="chatInput" data-i18n-ph="chat_placeholder" placeholder="e.g. SUV under 1.2 million" aria-label="Ask about a car">
+      <button class="btn btn-primary" type="submit" data-i18n="chat_send">Ask</button>
+    </form>
+    <div class="chat-log" id="chatLog"></div>
+  </section>
+</main>
+<div id="chrome-bottom"></div>
+<script src="vendor/supabase-js.js"></script>
+<script src="supabase-config.js?v=20261221-17"></script>
+<script src="i18n.js?v=20261221-17"></script>
+<script src="app.js?v=20261221-17"></script>
+<script src="quiz.js?v=20261221-17"></script>
+<script src="chat.js?v=20261221-17"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  var W = window.WW, cars = [], answers = null, shownAll = false;
+  function card(row, index) {
+    var car = row.car;
+    var reasons = row.reasons.map(function (r) { return "<li>" + W.escapeHtml(r) + "</li>"; }).join("");
+    var caveats = row.caveats.map(function (c) { return '<li class="warn">' + W.escapeHtml(c) + "</li>"; }).join("");
+    return '<article class="result-card' + (index === 0 ? " top" : "") + '">' +
+      '<div class="car-photo">' + W.photo(car) + '<span class="badge-rank">' + (index === 0 ? W.t("best_match") : "#" + (index + 1)) + "</span></div>" +
+      '<div class="car-body"><h3>' + W.escapeHtml(W.title(car)) + "</h3>" +
+      '<div class="car-meta">' + W.escapeHtml(W.metaLine([String(car.model_year), W.bodyLabel(car.body_type), W.gearboxLabel(car.transmission), W.fuelLabel(car.fuel_type)])) + "</div>" +
+      '<div class="match-bar"><span>' + row.percent.toFixed(1) + "%</span><span class="track"><span class="fill" style="width:' + row.percent + '%"></span></span></div>' +
+      '<ul class="reasons">' + reasons + caveats + "</ul>" +
+      '<div class="car-price-row"><div><div class="car-price">' + W.fmtEGP(car.price_egp) + "</div>" +
+      '<div class="price-note">' + W.escapeHtml(W.t("chat_cars_note")) + "</div></div></div></div>" +
+      '<div class="card-actions"><a class="btn btn-ghost" href="car.html?slug=' + encodeURIComponent(car.slug) + '">' + W.t("cars_view") + '</a>' +
+      '<button type="button" class="pill-btn" data-cmp="' + W.escapeHtml(car.slug) + '">' + W.t("cars_add_compare") + '</button></div></article>';
+  }
+  function rowHtml(row, i) {
+    var car = row.car;
+    return '<div class="res-row"><div class="rr-photo">' + W.photo(car, { small: true }) + "</div><div>" +
+      '<div class="rr-name">' + W.escapeHtml(W.title(car)) + "</div>" +
+      '<div class="rr-meta">' + W.escapeHtml(W.metaLine([String(car.model_year), W.bodyLabel(car.body_type), W.gearboxLabel(car.transmission), W.fuelLabel(car.fuel_type), car.seats ? car.seats + " " + W.t("seats_word") : null])) + "</div>" +
+      '<div class="rr-why">' + W.escapeHtml(row.reasons[0] || "") + "</div></div>" +
+      '<div><div class="rr-price">' + W.fmtEGP(car.price_egp) + "</div>" +
+      '<div class="rr-actions"><a class="btn btn-ghost" href="car.html?slug=' + encodeURIComponent(car.slug) + '">' + W.t("cars_view") + "</a>" +
+      '<button type="button" class="pill-btn" data-cmp="' + W.escapeHtml(car.slug) + '">' + W.t("cars_add_compare") + "</button></div></div></div>";
+  }
+  function renderFits(match) {
+    var banner = budgetBanner();
+    var all = match.all;
+    var head = '<div class="results">' + match.top.map(card).join("") + "</div>";
+    var rest = all.slice(3);
+    var toggle = rest.length
+      ? '<div class="center" style="margin:8px 0 22px"><button type="button" class="btn btn-ghost" id="seeAll">' + (shownAll ? W.t("res_hide_all") : W.t("res_see_all", { n: all.length })) + '</button></div>'
+      : "";
+    var list = (shownAll && rest.length) ? '<div class="results-list">' + all.map(rowHtml).join("") + "</div>" : "";
+    document.getElementById("sub").textContent = W.t("res_total", { n: match.total });
+    document.getElementById("output").innerHTML = banner + head + toggle + list +
+      '<p class="foot-note"><a href="quiz.html">' + W.t("res_adjust") + ' <span class="arrow">→</span></a></p>';
+    var sa = document.getElementById("seeAll");
+    if (sa) sa.addEventListener("click", function () { shownAll = !shownAll; renderFits(match); });
+  }
+  function budgetBanner() {
+    var picked = window.WWQ.budgetPicked();
+    if (!picked || picked === answers.q1) return "";
+    return '<div class="notice"><h2>' + W.t("res_budget_changed_title") + "</h2><p>" +
+      W.t("res_budget_changed", { picked: window.WWQ.budgetLabel(picked), used: window.WWQ.budgetLabel(answers.q1) }) +
+      ' <a href="#" id="backBudget">' + W.t("res_back_to", { label: window.WWQ.budgetLabel(picked) }) + "</a></p></div>";
+  }
+  function renderNoFit(match) {
+    var rows = match.nearest.map(function (row) {
+      var notes = row.notes.map(function (n) { return '<li class="warn">' + W.escapeHtml(n) + "</li>"; }).join("");
+      return '<article class="result-card"><div class="car-photo">' + W.photo(row.car) + '<span class="badge-rank">' + W.t("closest") + "</span></div>" +
+        '<div class="car-body"><h3>' + W.escapeHtml(W.shortTitle(row.car)) + "</h3>" +
+        '<div class="car-meta">' + W.escapeHtml(W.metaLine([String(row.car.model_year), W.bodyLabel(row.car.body_type), W.gearboxLabel(row.car.transmission), W.fuelLabel(row.car.fuel_type)])) + "</div>" +
+        '<ul class="reasons">' + notes + "</ul>" +
+        '<div class="car-price-row"><div><div class="car-price">' + W.fmtEGP(row.car.price_egp) + "</div>" +
+        '<div class="price-note">' + W.escapeHtml(W.t("chat_cars_note")) + "</div></div></div></div>" +
+        '<div class="card-actions"><a class="btn btn-ghost" href="car.html?slug=' + encodeURIComponent(row.car.slug) + '">' + W.t("cars_view") + "</a></div></article>";
+    }).join("");
+    var blocker = match.blockers && match.blockers.length ? match.blockers[0] : null;
+    var blockerLine = blocker ? '<p class="foot-note">' + W.t("res_blocker", { label: blocker.label, count: blocker.count, total: match.total }) + "</p>" : "";
+    var ceilingNum = window.WWQ.CEILING[answers.q1];
+    var floorLine = "";
+    if (match.floor) {
+      var over = ceilingNum ? match.floor.price - ceilingNum : 0;
+      floorLine = '<p class="foot-note">' + W.t("res_floor", {
+        ceiling: window.WWQ.budgetLabel(answers.q1), car: W.title(match.floor.car), price: W.fmtEGP(match.floor.price),
+        over: over > 0 ? W.t("res_over", { over: W.fmtEGP(over) }) : ""
+      }) + "</p>";
+    } else {
+      floorLine = '<p class="foot-note">' + W.t("res_floor_none") + "</p>";
+    }
+    var nextLine = "";
+    if (match.nextBand) {
+      nextLine = '<div class="notice"><h3>' + W.t("res_next_title") + "</h3><p>" +
+        W.t("res_next", { label: match.nextBand.label, cars: W.carsWord(match.nextBand.cars), models: W.modelsWord(match.nextBand.models) }) + "</p>" +
+        '<p class="foot-note">' + W.t("res_next_note", { label: match.nextBand.label, ceiling: window.WWQ.budgetLabel(answers.q1) }) + "</p>" +
+        '<button type="button" class="btn btn-primary" id="raiseBtn">' + W.t("res_show_me", { label: match.nextBand.label }) + ' <span class="arrow">→</span></button></div>';
+    }
+    var unknown = window.WWQ.unknownCandidates(cars, answers);
+    var unknownLine = unknown ? '<p class="foot-note">' + W.t("res_unknown", { n: unknown }) + "</p>" : "";
+    document.getElementById("sub").textContent = "";
+    document.getElementById("output").innerHTML = budgetBanner() +
+      '<div class="notice"><h2>' + W.t("res_none_title") + "</h2><p>" + W.t("res_none_lead", { total: match.total }) + "</p>" +
+      blockerLine + floorLine + unknownLine + "</div>" + nextLine +
+      '<div class="results">' + rows + "</div>" +
+      '<p class="foot-note"><a href="quiz.html">' + W.t("res_loosen") + ' <span class="arrow">→</span></a></p>';
+    var rb = document.getElementById("raiseBtn");
+    if (rb) rb.addEventListener("click", function () { if (window.WWQ.raiseBudget(match.nextBand.key)) location.reload(); });
+  }
+  function saveResult(match) {
+    if (!W.user()) return;
+    var scores = (match.all || []).slice(0, 20).map(function (r) { return { slug: r.car.slug, score: Math.round(r.percent * 10) / 10 }; });
+    W.db().from("quiz_results").insert({
+      user_id: W.user().id, answers: answers,
+      top_car_slug: match.all && match.all.length ? match.all[0].car.slug : null, scores: scores
+    }).then(function (res) { if (res.error) console.warn("quiz save failed", res.error.message); });
+  }
+  function render() {
+    answers = window.WWQ.readAnswers();
+    if (!answers) {
+      document.getElementById("sub").textContent = "";
+      document.getElementById("output").innerHTML = '<div class="notice"><h2>' + W.t("res_no_answers_title") + "</h2><p>" + W.t("res_no_answers_lead") + "</p>" +
+        '<a class="btn btn-primary" href="quiz.html">' + W.t("res_take_quiz") + ' <span class="arrow">→</span></a></div>';
+      return;
+    }
+    W.fetchCars().then(function (rows) {
+      cars = rows;
+      var match = window.WWQ.matchCars(cars, answers);
+      if (match.fits) { renderFits(match); saveResult(match); }
+      else renderNoFit(match);
+      var bb = document.getElementById("backBudget");
+      if (bb) bb.addEventListener("click", function (e) { e.preventDefault(); window.WWQ.resetBudget(); location.reload(); });
+    }).catch(function (err) {
+      document.getElementById("output").innerHTML = '<div class="notice"><h2>' + W.t("load_failed") + "</h2><p>" + W.escapeHtml(err.message) + "</p></div>";
+    });
+  }
+  render();
+  document.addEventListener("click", function (e) {
+    var cb = e.target.closest("[data-cmp]");
+    if (cb) {
+      var r = W.compareToggle(cb.getAttribute("data-cmp"));
+      if (!r.ok && r.full) { alert(W.t("cmp_full")); return; }
+      cb.textContent = r.added ? W.t("cars_in_compare") : W.t("cars_add_compare");
+    }
+  });
+  W.mount({ render: function () { render(); } });
+});
+</script>
+</body>
+</html>

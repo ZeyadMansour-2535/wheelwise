@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>All cars – WheelWise</title>
+<meta name="description" content="Search every trim in the Egyptian market by make, body, fuel, seats and price. Prices from the contactcars.com price guide.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="WheelWise">
+<meta property="og:title" content="All cars – WheelWise">
+<meta property="og:description" content="Search every trim in the Egyptian market by make, body, fuel, seats and price. Prices from the contactcars.com price guide.">
+<meta property="og:url" content="https://zeyadmansour-2535.github.io/wheelwise/cars.html">
+<meta property="og:image" content="https://zeyadmansour-2535.github.io/wheelwise/img/renault-megane-2026.jpg">
+<meta property="og:image:width" content="1050">
+<meta property="og:image:height" content="607">
+<meta property="og:locale" content="en_EG">
+<meta property="og:locale:alternate" content="ar_EG">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="All cars – WheelWise">
+<meta name="twitter:description" content="Search every trim in the Egyptian market by make, body, fuel, seats and price. Prices from the contactcars.com price guide.">
+<meta name="twitter:image" content="https://zeyadmansour-2535.github.io/wheelwise/img/renault-megane-2026.jpg">
+<meta name="theme-color" content="#08090A">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=20261221-17">
+<link rel="stylesheet" href="ui.css?v=20261221-17">
+<script>
+try { var l = localStorage.getItem("ww-lang"); if (l !== "ar" && l !== "en") { l = ((navigator.language||"").toLowerCase().indexOf("ar") === 0) ? "ar" : null; if (!l) { try { l = (Intl.DateTimeFormat().resolvedOptions().timeZone === "Africa/Cairo") ? "ar" : "en"; } catch(e) { l = "en"; } } }
+document.documentElement.setAttribute("lang", l); document.documentElement.setAttribute("dir", l === "ar" ? "rtl" : "ltr"); } catch (e) { }
+try { var s = localStorage.getItem("ww-theme"); document.documentElement.setAttribute("data-theme", s === "light" ? "light" : "dark"); } catch (e) { }
+</script>
+</head>
+<body>
+<div id="chrome-top"></div>
+
+<main class="wrap">
+  <div class="page-head">
+    <div class="eyebrow" data-i18n="cars_eyebrow">Every trim, searchable</div>
+    <h1 data-i18n="cars_title">All cars</h1>
+    <p id="sub"></p>
+  </div>
+  <div class="compare-controls">
+    <input type="search" id="q" class="cmp-search" data-i18n-ph="cars_search_ph" placeholder="Search make, model or trim" aria-label="Search the catalogue">
+    <select id="f-make" aria-label="Make"><option value="" data-i18n="cars_any_make">Any make</option></select>
+    <select id="f-body" aria-label="Body type"><option value="" data-i18n="cars_any_body">Any body</option></select>
+    <select id="f-fuel" aria-label="Fuel"><option value="" data-i18n="cars_any_fuel">Any fuel</option></select>
+    <select id="f-seats" aria-label="Seats">
+      <option value="" data-i18n="cars_any_seats">Any seats</option>
+      <option value="7" data-i18n="cars_seats7">Seven or more</option>
+    </select>
+    <input type="number" id="f-min" class="cmp-price" data-i18n-ph="cars_min" placeholder="Min EGP" aria-label="Minimum price">
+    <input type="number" id="f-max" class="cmp-price" data-i18n-ph="cars_max" placeholder="Max EGP" aria-label="Maximum price">
+    <select id="sort" aria-label="Sort">
+      <option value="price-asc" data-i18n="cars_sort_price_asc">Price: low to high</option>
+      <option value="price-desc" data-i18n="cars_sort_price_desc">Price: high to low</option>
+      <option value="name" data-i18n="cars_sort_name">Model A-Z</option>
+    </select>
+    <button type="button" id="reset" class="btn btn-ghost" data-i18n="cars_reset">Reset</button>
+  </div>
+  <div id="output"><div class="loading">…</div></div>
+  <div id="cmpBar"></div>
+  <p class="foot-note" data-i18n="cars_note">Sources: the contactcars.com price guide, read December 2026. These are guide values, not a distributor price list.</p>
+</main>
+<div id="chrome-bottom"></div>
+<script src="vendor/supabase-js.js"></script>
+<script src="supabase-config.js?v=20261221-17"></script>
+<script src="i18n.js?v=20261221-17"></script>
+<script src="app.js?v=20261221-17"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  var W = window.WW;
+  var PAGE = 25;
+  var state = { q: "", make: "", body: "", fuel: "", seats: "", min: null, max: null, sort: "price-asc", page: 1 };
+  var all = [];
+
+  function matches(c) {
+    if (state.q) {
+      var hay = (c.make + " " + c.model + " " + (c.trim || "")).toLowerCase();
+      if (hay.indexOf(state.q.toLowerCase()) < 0) return false;
+    }
+    if (state.make && c.make !== state.make) return false;
+    if (state.body && c.body_type !== state.body) return false;
+    if (state.fuel && c.fuel_type !== state.fuel) return false;
+    if (state.seats && Number(c.seats || 0) < Number(state.seats)) return false;
+    var p = Number(c.price_egp);
+    if (state.min !== null && !(p >= state.min)) return false;
+    if (state.max !== null && !(p <= state.max)) return false;
+    return true;
+  }
+  function sorted(rows) {
+    var c = rows.slice();
+    if (state.sort === "price-asc") c.sort(function (a, b) { return (a.price_egp || 0) - (b.price_egp || 0); });
+    else if (state.sort === "price-desc") c.sort(function (a, b) { return (b.price_egp || 0) - (a.price_egp || 0); });
+    else c.sort(function (a, b) { return (a.make + a.model).localeCompare(b.make + b.model); });
+    return c;
+  }
+  function cmpBtn(slug) {
+    var on = W.compareHas(slug);
+    return '<button type="button" class="pill-btn" data-cmp="' + W.escapeHtml(slug) + '" aria-pressed="' + (on ? "true" : "false") + '">' + (on ? W.t("cars_in_compare") : W.t("cars_add_compare")) + '</button>';
+  }
+  function rowHtml(car) {
+    return '<tr>' +
+      '<td>' + W.photo(car, { small: true }) + '</td>' +
+      '<td class="name">' + W.escapeHtml(W.title(car)) + '</td>' +
+      '<td class="num">' + W.fmtEGP(car.price_egp) + '</td>' +
+      '<td>' + W.escapeHtml(W.bodyLabel(car.body_type) || W.t("na")) + '</td>' +
+      '<td>' + W.escapeHtml(W.fuelLabel(car.fuel_type) || W.t("na")) + '</td>' +
+      '<td>' + W.escapeHtml(W.gearboxLabel(car.transmission) || W.t("na")) + '</td>' +
+      '<td class="num">' + W.escapeHtml(car.seats === null || car.seats === undefined ? W.t("na") : car.seats) + '</td>' +
+      '<td>' + W.escapeHtml(W.usesLabel(car.use_cases) || W.t("na")) + '</td>' +
+      '<td class="row-actions"><a class="btn btn-ghost" href="car.html?slug=' + encodeURIComponent(car.slug) + '">' + W.t("cars_view") + '</a>' + cmpBtn(car.slug) + '</td>' +
+      '</tr>';
+  }
+  function cardHtml(car) {
+    return '<article class="list-card"><div class="lc-photo">' + W.photo(car, { small: true }) + '</div><div>' +
+      '<h3>' + W.escapeHtml(W.title(car)) + '</h3>' +
+      '<div class="lc-price">' + W.fmtEGP(car.price_egp) + '</div>' +
+      '<div class="lc-meta">' + W.escapeHtml(W.metaLine([String(car.model_year), W.bodyLabel(car.body_type), W.fuelLabel(car.fuel_type), W.gearboxLabel(car.transmission), car.seats ? car.seats + " " + W.t("seats_word") : null])) + '</div>' +
+      '<div class="lc-actions"><a class="btn btn-ghost" href="car.html?slug=' + encodeURIComponent(car.slug) + '">' + W.t("cars_view") + '</a>' + cmpBtn(car.slug) + '</div>' +
+      '</div></article>';
+  }
+  function renderBar() {
+    var list = W.compareList();
+    var bar = document.getElementById("cmpBar");
+    if (!list.length) { bar.innerHTML = ""; return; }
+    bar.innerHTML = '<div class="cmp-bar"><div class="cmp-chips">' + list.map(function (s) {
+      return '<span class="cmp-chip">' + W.escapeHtml(s.replace(/-/g, " ")) + '<button type="button" data-rm="' + W.escapeHtml(s) + '" aria-label="remove">×</button></span>';
+    }).join("") + '</div><a class="btn btn-primary" href="compare.html">' + W.t("nav_compare") + ' (' + list.length + ') <span class="arrow">→</span></a></div>';
+  }
+  function render() {
+    var rows = sorted(all.filter(matches));
+    var pages = Math.max(1, Math.ceil(rows.length / PAGE));
+    if (state.page > pages) state.page = pages;
+    var from = (state.page - 1) * PAGE;
+    var slice = rows.slice(from, from + PAGE);
+    document.getElementById("sub").textContent = W.t("cars_count", { shown: rows.length, total: all.length }) + " · " + W.t("cars_page", { i: state.page, n: pages });
+    var pager = pages > 1 ? '<div class="pager"><button type="button" class="btn btn-ghost" data-page="' + (state.page - 1) + '"' + (state.page === 1 ? " disabled" : "") + '>← ' + W.t("cars_prev") + '</button><span>' + state.page + " / " + pages + '</span><button type="button" class="btn btn-ghost" data-page="' + (state.page + 1) + '"' + (state.page === pages ? " disabled" : "") + '>' + W.t("cars_next") + ' →</button></div>' : "";
+    document.getElementById("output").innerHTML = slice.length
+      ? '<div class="table-wrap"><table><thead><tr>' +
+        '<th></th><th>' + W.t("col_model") + '</th><th>' + W.t("col_price") + '</th><th>' + W.t("col_body") + '</th><th>' + W.t("col_fuel") + '</th><th>' + W.t("col_gearbox") + '</th><th>' + W.t("col_seats") + '</th><th>' + W.t("col_best") + '</th><th></th>' +
+        '</tr></thead><tbody>' + slice.map(rowHtml).join("") + '</tbody></table></div>' +
+        '<div class="list-cards">' + slice.map(cardHtml).join("") + '</div>' + pager
+      : '<div class="notice"><h2>' + W.t("cars_empty_title") + '</h2><p>' + W.t("cars_empty_lead") + '</p></div>' + pager;
+    renderBar();
+  }
+  function read() {
+    state.q = document.getElementById("q").value.trim();
+    state.make = document.getElementById("f-make").value;
+    state.body = document.getElementById("f-body").value;
+    state.fuel = document.getElementById("f-fuel").value;
+    state.seats = document.getElementById("f-seats").value;
+    var mn = document.getElementById("f-min").value, mx = document.getElementById("f-max").value;
+    state.min = mn === "" ? null : Number(mn);
+    state.max = mx === "" ? null : Number(mx);
+    state.sort = document.getElementById("sort").value;
+    state.page = 1;
+    render();
+  }
+  function fillSelects() {
+    var makes = {}, bodies = {}, fuels = {};
+    all.forEach(function (c) { if (c.make) makes[c.make] = true; if (c.body_type) bodies[c.body_type] = true; if (c.fuel_type) fuels[c.fuel_type] = true; });
+    var mk = document.getElementById("f-make"), bd = document.getElementById("f-body"), fl = document.getElementById("f-fuel");
+    mk.innerHTML = '<option value="">' + W.t("cars_any_make") + '</option>' + Object.keys(makes).sort().map(function (m) { return '<option value="' + W.escapeHtml(m) + '">' + W.escapeHtml(m) + '</option>'; }).join("");
+    bd.innerHTML = '<option value="">' + W.t("cars_any_body") + '</option>' + Object.keys(bodies).sort().map(function (m) { return '<option value="' + W.escapeHtml(m) + '">' + W.escapeHtml(W.bodyLabel(m)) + '</option>'; }).join("");
+    fl.innerHTML = '<option value="">' + W.t("cars_any_fuel") + '</option>' + Object.keys(fuels).sort().map(function (m) { return '<option value="' + W.escapeHtml(m) + '">' + W.escapeHtml(W.fuelLabel(m)) + '</option>'; }).join("");
+  }
+  var timer = null;
+  function bind() {
+    document.getElementById("q").addEventListener("input", function () { clearTimeout(timer); timer = setTimeout(read, 160); });
+    ["f-make", "f-body", "f-fuel", "f-seats", "sort"].forEach(function (id) { document.getElementById(id).addEventListener("change", read); });
+    ["f-min", "f-max"].forEach(function (id) { document.getElementById(id).addEventListener("input", function () { clearTimeout(timer); timer = setTimeout(read, 260); }); });
+    document.getElementById("reset").addEventListener("click", function () {
+      ["q", "f-min", "f-max"].forEach(function (id) { document.getElementById(id).value = ""; });
+      ["f-make", "f-body", "f-fuel", "f-seats"].forEach(function (id) { document.getElementById(id).value = ""; });
+      document.getElementById("sort").value = "price-asc";
+      read();
+    });
+    document.getElementById("output").addEventListener("click", function (e) {
+      var pg = e.target.closest("[data-page]");
+      if (pg && !pg.disabled) { state.page = Number(pg.getAttribute("data-page")); render(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+      var cb = e.target.closest("[data-cmp]");
+      if (cb) {
+        var r = W.compareToggle(cb.getAttribute("data-cmp"));
+        if (!r.ok && r.full) { alert(W.t("cmp_full")); return; }
+        render();
+      }
+    });
+    document.getElementById("cmpBar").addEventListener("click", function (e) {
+      var rm = e.target.closest("[data-rm]");
+      if (rm) { W.compareToggle(rm.getAttribute("data-rm")); render(); }
+    });
+  }
+  W.fetchCars().then(function (rows) {
+    all = rows;
+    fillSelects();
+    bind();
+    render();
+  }).catch(function (err) {
+    document.getElementById("output").innerHTML = '<div class="notice"><h2>' + W.t("load_failed") + '</h2><p>' + W.escapeHtml(err.message) + '</p></div>';
+  });
+  W.mount({ render: function () { if (all.length) { fillSelects(); render(); } } });
+});
+</script>
+</body>
+</html>

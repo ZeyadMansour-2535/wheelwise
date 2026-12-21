@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Compare cars – WheelWise</title>
+<meta name="description" content="Two or three cars side by side: price, official list price, body, fuel, gearbox, seats, tech level and best use.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="WheelWise">
+<meta property="og:title" content="Compare cars – WheelWise">
+<meta property="og:description" content="Two or three cars side by side: price, official list price, body, fuel, gearbox, seats, tech level and best use.">
+<meta property="og:url" content="https://zeyadmansour-2535.github.io/wheelwise/compare.html">
+<meta property="og:image" content="https://zeyadmansour-2535.github.io/wheelwise/img/renault-megane-2026.jpg">
+<meta property="og:image:width" content="1050">
+<meta property="og:image:height" content="607">
+<meta property="og:locale" content="en_EG">
+<meta property="og:locale:alternate" content="ar_EG">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Compare cars – WheelWise">
+<meta name="twitter:description" content="Two or three cars side by side: price, official list price, body, fuel, gearbox, seats, tech level and best use.">
+<meta name="twitter:image" content="https://zeyadmansour-2535.github.io/wheelwise/img/renault-megane-2026.jpg">
+<meta name="theme-color" content="#08090A">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=20261221-17">
+<link rel="stylesheet" href="ui.css?v=20261221-17">
+<script>
+try { var l = localStorage.getItem("ww-lang"); if (l !== "ar" && l !== "en") { l = ((navigator.language||"").toLowerCase().indexOf("ar") === 0) ? "ar" : null; if (!l) { try { l = (Intl.DateTimeFormat().resolvedOptions().timeZone === "Africa/Cairo") ? "ar" : "en"; } catch(e) { l = "en"; } } }
+document.documentElement.setAttribute("lang", l); document.documentElement.setAttribute("dir", l === "ar" ? "rtl" : "ltr"); } catch (e) { }
+try { var s = localStorage.getItem("ww-theme"); document.documentElement.setAttribute("data-theme", s === "light" ? "light" : "dark"); } catch (e) { }
+</script>
+</head>
+<body>
+<div id="chrome-top"></div>
+
+<main class="wrap">
+  <div class="page-head">
+    <div class="eyebrow" data-i18n="cmp_eyebrow">Two or three cars, side by side</div>
+    <h1 data-i18n="cmp_title">Compare</h1>
+    <p id="sub"></p>
+  </div>
+  <div id="output"><div class="loading">…</div></div>
+</main>
+<div id="chrome-bottom"></div>
+<script src="vendor/supabase-js.js"></script>
+<script src="supabase-config.js?v=20261221-17"></script>
+<script src="i18n.js?v=20261221-17"></script>
+<script src="app.js?v=20261221-17"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  var W = window.WW;
+  function render() {
+    var slugs = W.compareList();
+    var sub = document.getElementById("sub");
+    var out = document.getElementById("output");
+    if (!slugs.length) {
+      sub.textContent = "";
+      out.innerHTML = '<div class="notice"><h2>' + W.t("cmp_empty_title") + "</h2><p>" + W.t("cmp_empty_lead") + "</p>" +
+        '<a class="btn btn-primary" href="cars.html">' + W.t("home_cta_browse") + ' <span class="arrow">→</span></a></div>';
+      return;
+    }
+    W.fetchCarsBySlugs(slugs).then(function (cars) {
+      sub.textContent = cars.length === 1 ? W.t("cmp_one_more") : W.t("cmp_ready", { n: cars.length });
+      var rows = [
+        ["", function (c) { return '<div class="cmp-photo">' + W.photo(c, { small: true }) + '</div><div class="cmp-name">' + W.escapeHtml(W.title(c)) + '</div><div class="cmp-price">' + W.fmtEGP(c.price_egp) + "</div>"; }],
+        [W.t("col_price"), function (c) { return W.fmtEGP(c.price_egp); }],
+        [W.t("official_list_price"), function (c) { return c.price_official_egp ? W.fmtEGP(c.price_official_egp) : W.t("na"); }],
+        [W.t("col_body"), function (c) { return W.bodyLabel(c.body_type) || W.t("na"); }],
+        [W.t("col_fuel"), function (c) { return W.fuelLabel(c.fuel_type) || W.t("na"); }],
+        [W.t("col_gearbox"), function (c) { return W.gearboxLabel(c.transmission) || W.t("na"); }],
+        [W.t("col_seats"), function (c) { return c.seats || W.t("na"); }],
+        [W.t("sp_tech"), function (c) { return c.tech_level ? c.tech_level + " / 5" : W.t("na"); }],
+        [W.t("col_best"), function (c) { return W.usesLabel(c.use_cases) || W.t("na"); }],
+        [W.t("sp_year"), function (c) { return c.model_year; }],
+        ["", function (c) { return '<a class="btn btn-ghost" href="car.html?slug=' + encodeURIComponent(c.slug) + '">' + W.t("cars_view") + "</a>"; }]
+      ];
+      var head = '<tr><th></th>' + cars.map(function (c) { return "<th>" + W.escapeHtml(W.shortTitle(c)) + "</th>"; }).join("") + "</tr>";
+      var body = rows.map(function (r) {
+        return "<tr><th>" + W.escapeHtml(r[0]) + "</th>" + cars.map(function (c) { return "<td>" + r[1](c) + "</td>"; }).join("") + "</tr>";
+      }).join("");
+      out.innerHTML = '<div class="cmp-scroll"><table class="cmp-table"><thead>' + head + "</thead><tbody>" + body + "</tbody></table></div>" +
+        '<div class="center" style="margin-bottom:40px"><button type="button" class="btn btn-ghost" id="clearCmp">' + W.t("cmp_clear") + "</button> " +
+        '<a class="btn btn-ghost" href="cars.html">' + W.t("cmp_add_more") + "</a></div>" +
+        '<p class="foot-note">' + W.t("cmp_note") + "</p>";
+      document.getElementById("clearCmp").addEventListener("click", function () { W.compareClear(); render(); });
+    }).catch(function (err) {
+      out.innerHTML = '<div class="notice"><h2>' + W.t("load_failed") + "</h2><p>" + W.escapeHtml(err.message) + "</p></div>";
+    });
+  }
+  render();
+  W.mount({ render: render });
+});
+</script>
+</body>
+</html>

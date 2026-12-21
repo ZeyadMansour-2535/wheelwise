@@ -1,12 +1,138 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="UTF-8">
-<title>WheelWise</title>
-<meta http-equiv="refresh" content="0; url=11.html">
-<script>location.replace('11.html');</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WheelWise – the right car, ranked for how you drive</title>
+<meta name="description" content="An Egyptian car picker: 520 trims from the contactcars.com price guide, ranked against your budget, your commute and your family.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="WheelWise">
+<meta property="og:title" content="WheelWise – the right car, ranked for how you drive">
+<meta property="og:description" content="An Egyptian car picker: 520 trims from the contactcars.com price guide, ranked against your budget, your commute and your family.">
+<meta property="og:url" content="https://zeyadmansour-2535.github.io/wheelwise/index.html">
+<meta property="og:image" content="https://zeyadmansour-2535.github.io/wheelwise/img/renault-megane-2026.jpg">
+<meta property="og:image:width" content="1050">
+<meta property="og:image:height" content="607">
+<meta property="og:locale" content="en_EG">
+<meta property="og:locale:alternate" content="ar_EG">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="WheelWise – the right car, ranked for how you drive">
+<meta name="twitter:description" content="An Egyptian car picker: 520 trims from the contactcars.com price guide, ranked against your budget, your commute and your family.">
+<meta name="twitter:image" content="https://zeyadmansour-2535.github.io/wheelwise/img/renault-megane-2026.jpg">
+<meta name="theme-color" content="#08090A">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=20261221-17">
+<link rel="stylesheet" href="ui.css?v=20261221-17">
+<script>
+try { var l = localStorage.getItem("ww-lang"); if (l !== "ar" && l !== "en") { l = ((navigator.language||"").toLowerCase().indexOf("ar") === 0) ? "ar" : null; if (!l) { try { l = (Intl.DateTimeFormat().resolvedOptions().timeZone === "Africa/Cairo") ? "ar" : "en"; } catch(e) { l = "en"; } } }
+document.documentElement.setAttribute("lang", l); document.documentElement.setAttribute("dir", l === "ar" ? "rtl" : "ltr"); } catch (e) { }
+try { var s = localStorage.getItem("ww-theme"); document.documentElement.setAttribute("data-theme", s === "light" ? "light" : "dark"); } catch (e) { }
+</script>
 </head>
-<body style="background:#08090A;color:#F4F4F5;font-family:system-ui;padding:40px">
-<a href="11.html" style="color:#C9A464">Open WheelWise</a>
+<body>
+<div id="chrome-top"></div>
+
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <div class="eyebrow" data-i18n="home_eyebrow">Egyptian market · price-guide values</div>
+      <h1 data-i18n="home_h1">The right car, ranked for how you drive.</h1>
+      <p data-i18n="home_lead">Answer fourteen questions and WheelWise sorts every car in the catalogue against your budget, your commute and your family, priced in EGP with the total on the card.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="quiz.html"><span data-i18n="home_cta_quiz">Start the quiz</span> <span class="arrow">→</span></a>
+        <a class="btn btn-ghost" href="cars.html" data-i18n="home_cta_browse">Browse all cars</a>
+      </div>
+      <div class="hero-meta">
+        <span data-i18n="home_meta1">Prices in EGP</span>
+        <span data-i18n="home_meta2">Price-guide values</span>
+        <span data-i18n="home_meta3">Read December 2026</span>
+      </div>
+    </div>
+    <div class="feature" id="feature"><div class="loading">…</div></div>
+  </section>
+
+  <section class="section" id="showroom">
+    <div class="section-head">
+      <div>
+        <h2 data-i18n="showroom_title">In the showroom</h2>
+        <p id="showroom-sub"></p>
+      </div>
+      <a class="link-arrow" href="cars.html"><span data-i18n="home_cta_browse">Browse all cars</span> <span class="arrow">→</span></a>
+    </div>
+    <div class="grid" id="grid"><div class="loading">…</div></div>
+  </section>
+
+  <section class="chat" id="chat">
+    <h2 data-i18n="home_chat_title">Ask about any car</h2>
+    <p class="chat-sub" data-i18n="home_chat_sub">Type what you need and I will answer from the catalogue.</p>
+    <form class="chat-form" id="chatForm">
+      <input type="search" id="chatInput" data-i18n-ph="chat_placeholder" placeholder="e.g. SUV under 1.2 million that seats seven" aria-label="Ask about a car">
+      <button class="btn btn-primary" type="submit" data-i18n="chat_send">Ask</button>
+    </form>
+    <div class="chat-hints" id="chatHints">
+      <button type="button" data-i18n="chat_hint1">Automatic sedan under 900,000</button>
+      <button type="button" data-i18n="chat_hint2">Seven seats, cheapest</button>
+      <button type="button" data-i18n="chat_hint3">Electric SUV</button>
+    </div>
+    <div class="chat-log" id="chatLog"></div>
+  </section>
+
+  <section class="band">
+    <div>
+      <h2 data-i18n="home_chat_title">Ask about any car</h2>
+      <p data-i18n="home_lead">Answer fourteen questions and WheelWise sorts every car in the catalogue against your budget, your commute and your family.</p>
+    </div>
+    <a class="btn btn-primary" href="quiz.html"><span data-i18n="home_cta_quiz">Start the quiz</span> <span class="arrow">→</span></a>
+  </section>
+</main>
+<div id="chrome-bottom"></div>
+<script src="vendor/supabase-js.js"></script>
+<script src="supabase-config.js?v=20261221-17"></script>
+<script src="i18n.js?v=20261221-17"></script>
+<script src="app.js?v=20261221-17"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  var W = window.WW, cars = [];
+  function renderHome() {
+    W.fetchCars().then(function (rows) {
+      cars = rows;
+      var groups = W.groupModels(rows);
+      var brands = {}; rows.forEach(function (c) { brands[c.make] = true; });
+      document.getElementById("showroom-sub").textContent = W.t("showroom_sub", { models: W.modelsWord(groups.length), trims: W.trimsWord(rows.length) });
+      // Cars we can show first, so the landing page never opens on empty photo boxes.
+      var withPhoto = groups.filter(function (g) { return g.image_path; });
+      var withoutPhoto = groups.filter(function (g) { return !g.image_path; });
+      var ordered = withPhoto.concat(withoutPhoto);
+      var feature = withPhoto[Math.floor(withPhoto.length / 2)] || groups[0];
+      var f = feature.rep;
+      document.getElementById("feature").innerHTML = W.photo(f) +
+        '<span class="feature-badge">' + W.t("featured_this_week") + '</span>' +
+        '<div class="feature-caption"><div><h3><a href="car.html?slug=' + encodeURIComponent(f.slug) + '">' + W.escapeHtml(W.title(f)) + '</a></h3>' +
+        '<div class="meta">' + W.escapeHtml(W.metaLine([String(f.model_year), W.gearboxLabel(f.transmission), W.fuelLabel(f.fuel_type), W.trimsWord(feature.trimCount)])) + '</div></div>' +
+        '<div class="price">' + W.fmtEGP(feature.minPrice) + '</div></div>';
+      var CAP = 12;
+      var shown = ordered.slice(0, CAP);
+      var cards = shown.map(function (g) {
+        return '<article class="car-card"><div class="car-photo">' + W.photo(g) +
+          '<a class="pill" href="car.html?slug=' + encodeURIComponent(g.slug) + '">' + W.t("cars_view") + '</a></div>' +
+          '<div class="car-body"><h3>' + W.escapeHtml(g.make + " " + g.model + " " + g.model_year) + '</h3>' +
+          '<div class="car-meta">' + W.escapeHtml(W.metaLine([String(g.model_year), W.bodyLabel(g.body_type), W.gearboxLabel(g.transmission), W.fuelLabel(g.fuel_type)])) + '</div>' +
+          '<div class="car-price-row"><div><div class="car-price">' + W.escapeHtml(W.priceRange(g)) + '</div>' +
+          (W.listPriceLine(g) ? '<div class="price-note">' + W.escapeHtml(W.listPriceLine(g)) + '</div>' : '') +
+          '<div class="price-note">' + W.escapeHtml(W.trimsWord(g.trimCount)) + '</div></div></div></div></article>';
+      }).join("");
+      var more = groups.length > CAP ? '<div class="grid-more"><a class="btn btn-ghost" href="cars.html">' + W.t("view_all_cars", { n: groups.length }) + ' <span class="arrow">→</span></a></div>' : "";
+      document.getElementById("grid").innerHTML = cards + more;
+    }).catch(function (err) {
+      document.getElementById("grid").innerHTML = '<div class="notice"><h2>' + W.t("load_failed") + '</h2><p>' + W.escapeHtml(err.message) + '</p></div>';
+    });
+  }
+  renderHome();
+  W.mount({ render: function () { if (cars.length) renderHome(); else renderHome(); } });
+});
+</script>
 </body>
 </html>

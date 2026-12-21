@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your account – WheelWise</title>
+<meta name="description" content="Your email, your saved cars, your compare list and every quiz you have taken.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="WheelWise">
+<meta property="og:title" content="Your account – WheelWise">
+<meta property="og:description" content="Your email, your saved cars, your compare list and every quiz you have taken.">
+<meta property="og:url" content="https://zeyadmansour-2535.github.io/wheelwise/account.html">
+<meta property="og:image" content="https://zeyadmansour-2535.github.io/wheelwise/img/renault-megane-2026.jpg">
+<meta property="og:image:width" content="1050">
+<meta property="og:image:height" content="607">
+<meta property="og:locale" content="en_EG">
+<meta property="og:locale:alternate" content="ar_EG">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Your account – WheelWise">
+<meta name="twitter:description" content="Your email, your saved cars, your compare list and every quiz you have taken.">
+<meta name="twitter:image" content="https://zeyadmansour-2535.github.io/wheelwise/img/renault-megane-2026.jpg">
+<meta name="theme-color" content="#08090A">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=20261221-17">
+<link rel="stylesheet" href="ui.css?v=20261221-17">
+<script>
+try { var l = localStorage.getItem("ww-lang"); if (l !== "ar" && l !== "en") { l = ((navigator.language||"").toLowerCase().indexOf("ar") === 0) ? "ar" : null; if (!l) { try { l = (Intl.DateTimeFormat().resolvedOptions().timeZone === "Africa/Cairo") ? "ar" : "en"; } catch(e) { l = "en"; } } }
+document.documentElement.setAttribute("lang", l); document.documentElement.setAttribute("dir", l === "ar" ? "rtl" : "ltr"); } catch (e) { }
+try { var s = localStorage.getItem("ww-theme"); document.documentElement.setAttribute("data-theme", s === "light" ? "light" : "dark"); } catch (e) { }
+</script>
+</head>
+<body>
+<div id="chrome-top"></div>
+
+<main class="wrap">
+  <div class="page-head acct-head">
+    <div>
+      <div class="eyebrow" data-i18n="acct_eyebrow">Your account</div>
+      <h1 id="acctEmail">…</h1>
+      <p id="acctSub"></p>
+    </div>
+    <div><button type="button" class="btn btn-ghost" id="signOutBtn" data-i18n="acct_signout">Sign out</button></div>
+  </div>
+  <div id="output"></div>
+</main>
+<div id="chrome-bottom"></div>
+<script src="vendor/supabase-js.js"></script>
+<script src="supabase-config.js?v=20261221-17"></script>
+<script src="i18n.js?v=20261221-17"></script>
+<script src="app.js?v=20261221-17"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  var W = window.WW;
+  function item(c, extra) {
+    return '<div class="acct-item"><h3>' + W.escapeHtml(W.shortTitle(c)) + "</h3>" +
+      '<div class="meta">' + W.escapeHtml(W.metaLine([String(c.model_year), W.bodyLabel(c.body_type), W.fuelLabel(c.fuel_type)])) + " · " + W.fmtEGP(c.price_egp) + "</div>" +
+      '<div class="row"><a class="btn btn-ghost" href="car.html?slug=' + encodeURIComponent(c.slug) + '">' + W.t("cars_view") + "</a>" + (extra || "") + "</div></div>";
+  }
+  function render() {
+    var user = W.user();
+    if (!user) {
+      document.getElementById("acctEmail").textContent = W.t("acct_guest_title");
+      document.getElementById("acctSub").textContent = W.t("acct_guest_lead");
+      document.getElementById("signOutBtn").style.display = "none";
+      document.getElementById("output").innerHTML = '<div class="notice"><p>' + W.t("acct_guest_note") + "</p>" +
+        '<a class="btn btn-primary" href="signin.html">' + W.t("nav_signin") + ' <span class="arrow">→</span></a></div>';
+      return;
+    }
+    document.getElementById("acctEmail").textContent = user.email;
+    document.getElementById("acctSub").textContent = W.t("acct_lead");
+    document.getElementById("signOutBtn").style.display = "inline-flex";
+    var saved = W.savedList(), cmp = W.compareList();
+    var parts = [];
+    parts.push('<h2 class="section-gap">' + W.t("acct_saved") + "</h2><div class="acct-grid" id="savedGrid"></div>");
+    parts.push('<h2 class="section-gap">' + W.t("acct_compare") + "</h2><div class="acct-grid" id="cmpGrid"></div>");
+    parts.push('<h2 class="section-gap">' + W.t("acct_quizzes") + "</h2><div id="quizList"><div class="loading">…</div></div>");
+    document.getElementById("output").innerHTML = parts.join("");
+    var wanted = saved.concat(cmp);
+    if (!wanted.length) {
+      document.getElementById("savedGrid").innerHTML = '<p class="muted">' + W.t("acct_saved_empty") + "</p>";
+      document.getElementById("cmpGrid").innerHTML = '<p class="muted">' + W.t("acct_compare_empty") + "</p>";
+    } else {
+      W.fetchCarsBySlugs(Array.from(new Set(wanted))).then(function (cars) {
+        var by = {}; cars.forEach(function (c) { by[c.slug] = c; });
+        document.getElementById("savedGrid").innerHTML = saved.length
+          ? saved.map(function (s) { return by[s] ? item(by[s], '<button class="pill-btn" data-unsave="' + W.escapeHtml(s) + '">' + W.t("acct_remove") + "</button>") : ""; }).join("")
+          : '<p class="muted">' + W.t("acct_saved_empty") + "</p>";
+        document.getElementById("cmpGrid").innerHTML = cmp.length
+          ? cmp.map(function (s) { return by[s] ? item(by[s]) : ""; }).join("") + '<div class="acct-item"><a class="btn btn-primary" href="compare.html">' + W.t("cmp_title") + ' <span class="arrow">→</span></a></div>'
+          : '<p class="muted">' + W.t("acct_compare_empty") + "</p>";
+      });
+    }
+    W.db().from("quiz_results").select("id,created_at,answers,top_car_slug,scores").eq("user_id", user.id).order("created_at", { ascending: false }).limit(20)
+      .then(function (res) {
+        var box = document.getElementById("quizList");
+        if (!box) return;
+        if (res.error) { box.innerHTML = '<p class="muted">' + W.escapeHtml(res.error.message) + "</p>"; return; }
+        if (!res.data || !res.data.length) { box.innerHTML = '<p class="muted">' + W.t("acct_quizzes_empty") + "</p>"; return; }
+        box.innerHTML = '<div class="acct-grid">' + res.data.map(function (r) {
+          var budget = r.answers && r.answers.q1 ? window.WWQ.budgetLabel(r.answers.q1) : W.t("na");
+          return '<div class="acct-item"><h3>' + W.escapeHtml(budget) + "</h3>" +
+            '<div class="meta">' + W.fmtDate(String(r.created_at).slice(0, 10)) + " · " + (r.top_car_slug ? W.escapeHtml(r.top_car_slug.replace(/-/g, " ")) : W.t("na")) + "</div>" +
+            '<div class="row"><a class="btn btn-ghost" href="results.html">' + W.t("res_title") + "</a></div></div>";
+        }).join("") + "</div>";
+      });
+  }
+  document.getElementById("signOutBtn").addEventListener("click", function () {
+    W.signOut().then(function () { location.href = "index.html"; });
+  });
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-unsave]");
+    if (b) { W.savedToggle(b.getAttribute("data-unsave")); render(); }
+  });
+  W.authReady().then(render);
+  W.mount({ render: render });
+});
+</script>
+</body>
+</html>
