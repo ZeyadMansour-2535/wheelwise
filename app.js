@@ -120,6 +120,59 @@
         return car.make + " " + car.model + " " + car.model_year;
     }
 
+
+    // One card per model on the home grid: trims collapse to a price range and a count.
+    function groupModels(cars) {
+        var order = [], map = {};
+        cars.forEach(function (car) {
+            var key = (car.make + " " + car.model + " " + car.model_year).toLowerCase();
+            if (!map[key]) {
+                map[key] = { key: key, make: car.make, model: car.model, model_year: car.model_year, trims: [] };
+                order.push(key);
+            }
+            map[key].trims.push(car);
+        });
+        return order.map(function (k) {
+            var g = map[k];
+            g.trims.sort(function (a, b) { return (num(a.price_egp) || 0) - (num(b.price_egp) || 0); });
+            var prices = g.trims.map(function (t) { return num(t.price_egp); }).filter(function (v) { return v !== null; });
+            g.minPrice = prices.length ? Math.min.apply(null, prices) : null;
+            g.maxPrice = prices.length ? Math.max.apply(null, prices) : null;
+            g.trimCount = g.trims.length;
+            g.rep = g.trims.filter(function (t) { return t.image_path; })[0] || g.trims[0];
+            g.body_type = firstOf(g.trims, "body_type");
+            g.fuel_type = firstOf(g.trims, "fuel_type");
+            g.transmission = firstOf(g.trims, "transmission");
+            g.slug = g.rep.slug;
+            g.image_path = g.rep.image_path;
+            g.price_egp = g.minPrice;
+            return g;
+        });
+    }
+
+    function firstOf(rows, field) {
+        for (var i = 0; i < rows.length; i++) {
+            if (rows[i][field]) return rows[i][field];
+        }
+        return null;
+    }
+
+    function priceRange(group) {
+        if (group.minPrice === null) return "Price on request";
+        if (group.maxPrice === null || group.maxPrice === group.minPrice) return formatEGP(group.minPrice);
+        return formatEGP(group.minPrice) + " – " + formatEGP(group.maxPrice);
+    }
+
+    // Join only the parts we actually know, so an unknown spec leaves no empty separator.
+    function metaLine(parts) {
+        return parts.filter(function (p) { return p !== null && p !== undefined && p !== ""; }).join(" · ");
+    }
+
+    function trimCountLabel(group) {
+        if (group.trimCount <= 1) return "1 trim";
+        return group.trimCount + " trims";
+    }
+
     function photo(car) {
         if (car.image_path) {
             return '<img src="' + escapeHtml(car.image_path) + '" alt="' + escapeHtml(title(car)) + '" loading="lazy">';
@@ -451,6 +504,10 @@
         shortTitle: shortTitle,
         escapeHtml: escapeHtml,
         photo: photo,
+        groupModels: groupModels,
+        priceRange: priceRange,
+        metaLine: metaLine,
+        trimCountLabel: trimCountLabel,
         queryParam: queryParam,
         readAnswers: readAnswers,
         toggleTheme: toggleTheme,

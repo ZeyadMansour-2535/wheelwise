@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=20261221-7">
+    <link rel="stylesheet" href="styles.css?v=20261221-8">
     <script>
         try {
             var saved = localStorage.getItem("ww-theme");
@@ -54,8 +54,8 @@
     </footer>
 
     <script src="vendor/supabase-js.js"></script>
-    <script src="supabase-config.js?v=20261221-7"></script>
-    <script src="app.js?v=20261221-7"></script>
+    <script src="supabase-config.js?v=20261221-8"></script>
+    <script src="app.js?v=20261221-8"></script>
     <script>
         function card(row, index) {
             var W = window.WW, car = row.car;
@@ -69,8 +69,7 @@
                 '<span class="badge-rank">' + (index === 0 ? 'Best match' : '#' + (index + 1)) + '</span></div>' +
                 '<div class="car-body">' +
                 '<h3>' + W.escapeHtml(W.title(car)) + '</h3>' +
-                '<div class="car-meta">' + W.escapeHtml(car.model_year) + ' · ' + W.escapeHtml(car.body_type) + ' · ' +
-                W.escapeHtml(car.transmission) + ' · ' + W.escapeHtml(car.fuel_type) + '</div>' +
+                '<div class="car-meta">' + W.escapeHtml(W.metaLine([String(car.model_year), car.body_type, car.transmission, car.fuel_type])) + '</div>' +
                 '<div class="match-bar"><span>' + row.percent.toFixed(1) + '% match</span><span class="track"><span class="fill" style="width:' +
                 row.percent + '%"></span></span></div>' +
                 '<ul class="reasons">' + reasons + caveats + '</ul>' +
@@ -111,8 +110,7 @@
                         '<span class="badge-rank">Closest</span></div>' +
                         '<div class="car-body">' +
                         '<h3>' + W.escapeHtml(W.shortTitle(row.car)) + '</h3>' +
-                        '<div class="car-meta">' + W.escapeHtml(row.car.model_year) + ' · ' + W.escapeHtml(row.car.body_type) + ' · ' +
-                        W.escapeHtml(row.car.transmission) + ' · ' + W.escapeHtml(row.car.fuel_type) + '</div>' +
+                        '<div class="car-meta">' + W.escapeHtml(W.metaLine([String(row.car.model_year), row.car.body_type, row.car.transmission, row.car.fuel_type])) + '</div>' +
                         '<ul class="reasons">' + notes + '</ul>' +
                         '<div class="car-price-row"><div><div class="car-price">' + W.formatEGP(row.car.price_egp) + '</div>' +
                         '<div class="price-note">' + W.escapeHtml(W.PRICE_NOTE) + '</div></div></div>' +

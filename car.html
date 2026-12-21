@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=20261221-7">
+    <link rel="stylesheet" href="styles.css?v=20261221-8">
     <script>
         try {
             var saved = localStorage.getItem("ww-theme");
@@ -42,6 +42,9 @@
         <div class="loading">Loading the car…</div>
     </main>
 
+    <div class="wrap" id="trims"></div>
+
+
     <footer class="footer">
         <div class="wrap footer-bottom" style="margin-top:0;border-top:none;">
             <span>© 2026 WheelWise. Prices are price-guide values from contactcars.com, read December 2026.</span>
@@ -49,8 +52,8 @@
     </footer>
 
     <script src="vendor/supabase-js.js"></script>
-    <script src="supabase-config.js?v=20261221-7"></script>
-    <script src="app.js?v=20261221-7"></script>
+    <script src="supabase-config.js?v=20261221-8"></script>
+    <script src="app.js?v=20261221-8"></script>
     <script>
         function row(label, value) {
             if (value === null || value === undefined || value === '') return '';
@@ -93,6 +96,31 @@
                 '</div></div>';
         }
 
+
+        function renderTrims(current) {
+            var W = window.WW;
+            var box = document.getElementById('trims');
+            if (!box) return;
+            W.fetchCars().then(function (cars) {
+                var same = cars.filter(function (c) {
+                    return c.make === current.make && c.model === current.model && String(c.model_year) === String(current.model_year);
+                }).sort(function (a, b) { return (a.price_egp || 0) - (b.price_egp || 0); });
+                if (same.length < 2) { box.innerHTML = ''; return; }
+                var rows = same.map(function (c) {
+                    var label = c.trim || 'Standard';
+                    var price = W.formatEGP(c.price_egp);
+                    var official = c.price_official_egp && c.price_market_egp && c.price_official_egp !== c.price_market_egp
+                        ? '<span class="trim-official">List price ' + W.escapeHtml(W.formatEGP(c.price_official_egp)) + '</span>' : '';
+                    var isHere = c.slug === current.slug;
+                    return '<li' + (isHere ? ' class="current"' : '') + '>' +
+                        '<a href="car.html?slug=' + encodeURIComponent(c.slug) + '">' + W.escapeHtml(label) + '</a>' +
+                        '<span class="trim-price">' + W.escapeHtml(price) + '</span>' + official + '</li>';
+                }).join('');
+                box.innerHTML = '<h2 class="trims-title">Trims of the ' + W.escapeHtml(current.make + ' ' + current.model + ' ' + current.model_year) +
+                    '</h2><ul class="trims-list">' + rows + '</ul>';
+            }).catch(function () { box.innerHTML = ''; });
+        }
+
         document.addEventListener('DOMContentLoaded', function () {
             var W = window.WW;
             var slug = W.queryParam('slug');
@@ -105,6 +133,7 @@
             W.fetchCar(slug).then(function (car) {
                 if (!car) throw new Error('That car is not in the catalogue.');
                 render(car);
+                renderTrims(car);
             }).catch(function (err) {
                 document.getElementById('output').innerHTML =
                     '<div class="notice"><h2>Could not load this car</h2><p>' + W.escapeHtml(err.message) +

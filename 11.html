@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=20261221-7">
+    <link rel="stylesheet" href="styles.css?v=20261221-8">
     <script>
         try {
             var saved = localStorage.getItem("ww-theme");
@@ -130,24 +130,23 @@
     </footer>
 
     <script src="vendor/supabase-js.js"></script>
-    <script src="supabase-config.js?v=20261221-7"></script>
-    <script src="app.js?v=20261221-7"></script>
+    <script src="supabase-config.js?v=20261221-8"></script>
+    <script src="app.js?v=20261221-8"></script>
     <script>
-        function carCard(car) {
+        function modelCard(group) {
             var W = window.WW;
+            var meta = W.metaLine([String(group.model_year), group.body_type, group.transmission, group.fuel_type]);
             return '<article class="car-card">' +
                 '<div class="car-photo">' +
-                W.photo(car) +
-                '<a class="pill" href="car.html?slug=' + encodeURIComponent(car.slug) + '">Details</a>' +
+                W.photo(group) +
+                '<a class="pill" href="car.html?slug=' + encodeURIComponent(group.slug) + '">Details</a>' +
                 '</div>' +
                 '<div class="car-body">' +
-                '<h3>' + W.escapeHtml(W.shortTitle(car)) + '</h3>' +
-                '<div class="car-meta">' + W.escapeHtml(car.model_year) + ' · ' +
-                W.escapeHtml(car.body_type) + ' · ' + W.escapeHtml(car.transmission) + ' · ' +
-                W.escapeHtml(car.fuel_type) + '</div>' +
+                '<h3>' + W.escapeHtml(group.make + ' ' + group.model + ' ' + group.model_year) + '</h3>' +
+                '<div class="car-meta">' + W.escapeHtml(meta) + '</div>' +
                 '<div class="car-price-row">' +
-                '<div><div class="car-price">' + W.formatEGP(car.price_egp) + '</div>' +
-                '<div class="price-note">' + W.escapeHtml(W.PRICE_NOTE) + '</div></div>' +
+                '<div><div class="car-price">' + W.escapeHtml(W.priceRange(group)) + '</div>' +
+                '<div class="price-note">' + W.escapeHtml(W.trimCountLabel(group)) + ' · ' + W.escapeHtml(W.PRICE_NOTE) + '</div></div>' +
                 '<div class="finance">Cash or finance</div>' +
                 '</div></div></article>';
         }
@@ -158,8 +157,7 @@
                 '<span class="feature-badge">Featured this week</span>' +
                 '<div class="feature-caption"><div>' +
                 '<h3>' + W.escapeHtml(W.title(car)) + '</h3>' +
-                '<div class="meta">' + W.escapeHtml(car.model_year) + ' · ' + W.escapeHtml(car.transmission) +
-                ' · ' + W.escapeHtml(car.fuel_type) + ' · ' + W.escapeHtml(car.budget_band) + '</div>' +
+                '<div class="meta">' + W.escapeHtml(W.metaLine([String(car.model_year), car.transmission, car.fuel_type, car.budget_band])) + '</div>' +
                 '</div><div class="price">' + W.formatEGP(car.price_egp) + '</div></div>';
         }
 
@@ -169,12 +167,20 @@
                 if (!cars.length) throw new Error('The catalogue is empty.');
                 var brands = {};
                 cars.forEach(function (c) { brands[c.make] = true; });
+                var groups = W.groupModels(cars);
                 document.getElementById('hero-count').textContent =
-                    cars.length + ' cars · ' + Object.keys(brands).length + ' brands · EGP price-guide values';
+                    groups.length + ' cars · ' + Object.keys(brands).length + ' brands · EGP price-guide values';
                 document.getElementById('showroom-sub').textContent =
-                    'Updated December 2026 — ' + cars.length + ' models, priced from the contactcars.com price guide.';
+                    'Updated December 2026 — ' + groups.length + ' models across ' + cars.length +
+                    ' trims, priced from the contactcars.com price guide.';
                 document.getElementById('feature').innerHTML = featureCard(cars[Math.floor(cars.length / 2)]);
-                document.getElementById('grid').innerHTML = cars.map(carCard).join('');
+                var CAP = 12;
+                var shown = groups.slice(0, CAP);
+                var more = groups.length > CAP
+                    ? '<div class="grid-more"><a class="btn btn-ghost" href="51.html">View all ' + groups.length +
+                      ' cars →</a></div>'
+                    : '';
+                document.getElementById('grid').innerHTML = shown.map(modelCard).join('') + more;
             }).catch(function (err) {
                 document.getElementById('grid').innerHTML =
                     '<div class="notice"><h2>Could not load the catalogue</h2><p>' +
