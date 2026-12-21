@@ -24,8 +24,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261221-57">
-<link rel="stylesheet" href="ui.css?v=20261221-57">
+<link rel="stylesheet" href="styles.css?v=20261221-58">
+<link rel="stylesheet" href="ui.css?v=20261221-58">
 <script>
 try { var l = localStorage.getItem("ww-lang"); if (l !== "ar" && l !== "en") { l = ((navigator.language||"").toLowerCase().indexOf("ar") === 0) ? "ar" : null; if (!l) { try { l = (Intl.DateTimeFormat().resolvedOptions().timeZone === "Africa/Cairo") ? "ar" : "en"; } catch(e) { l = "en"; } } }
 document.documentElement.setAttribute("lang", l); document.documentElement.setAttribute("dir", l === "ar" ? "rtl" : "ltr"); } catch (e) { }
@@ -50,8 +50,14 @@ try { var st = localStorage.getItem("ww-theme"), sys = (window.matchMedia && win
       <option value="" data-i18n="cars_any_seats">Any seats</option>
       <option value="7" data-i18n="cars_seats7">Seven or more</option>
     </select>
-    <input type="number" id="f-min" class="cmp-price" data-i18n-ph="cars_min" placeholder="Min EGP" aria-label="Minimum price">
-    <input type="number" id="f-max" class="cmp-price" data-i18n-ph="cars_max" placeholder="Max EGP" aria-label="Maximum price">
+    <div class="price-field">
+      <input type="number" id="f-min" class="cmp-price" data-i18n-ph="cars_min" placeholder="Min EGP" aria-label="Minimum price" inputmode="numeric">
+      <span class="stepper"><button type="button" data-step="10000" data-target="f-min" aria-label="raise">▲</button><button type="button" data-step="-10000" data-target="f-min" aria-label="lower">▼</button></span>
+    </div>
+    <div class="price-field">
+      <input type="number" id="f-max" class="cmp-price" data-i18n-ph="cars_max" placeholder="Max EGP" aria-label="Maximum price" inputmode="numeric">
+      <span class="stepper"><button type="button" data-step="10000" data-target="f-max" aria-label="raise">▲</button><button type="button" data-step="-10000" data-target="f-max" aria-label="lower">▼</button></span>
+    </div>
     <select id="sort" aria-label="Sort">
       <option value="price-asc" data-i18n="cars_sort_price_asc">Price: low to high</option>
       <option value="price-desc" data-i18n="cars_sort_price_desc">Price: high to low</option>
@@ -65,15 +71,67 @@ try { var st = localStorage.getItem("ww-theme"), sys = (window.matchMedia && win
 </main>
 <div id="chrome-bottom"></div>
 <script src="vendor/supabase-js.js"></script>
-<script src="supabase-config.js?v=20261221-57"></script>
-<script src="i18n.js?v=20261221-57"></script>
-<script src="app.js?v=20261221-57"></script>
+<script src="supabase-config.js?v=20261221-58"></script>
+<script src="i18n.js?v=20261221-58"></script>
+<script src="app.js?v=20261221-58"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
   var W = window.WW;
   var PAGE = 25;
   var state = { q: "", make: "", body: "", fuel: "", seats: "", min: null, max: null, sort: "price-asc", page: 1 };
   var all = [];
+  var PRICE_FLOOR = null, PRICE_CEIL = null;
+
+  // The page and the whole filter set live in the URL, so back, reload and a shared
+  // link all come back to the same rows.
+  function toParams() {
+    var p = new URLSearchParams();
+    if (state.q) p.set("q", state.q);
+    if (state.make) p.set("make", state.make);
+    if (state.body) p.set("body", state.body);
+    if (state.fuel) p.set("fuel", state.fuel);
+    if (state.seats) p.set("seats", state.seats);
+    if (state.min !== null) p.set("min", String(state.min));
+    if (state.max !== null) p.set("max", String(state.max));
+    if (state.sort && state.sort !== "price-asc") p.set("sort", state.sort);
+    if (state.page > 1) p.set("page", String(state.page));
+    return p;
+  }
+  function syncUrl() {
+    var q = toParams().toString();
+    try { history.replaceState(history.state, "", location.pathname + (q ? "?" + q : "") + location.hash); } catch (e) { }
+  }
+  function fromUrl() {
+    var p = new URLSearchParams(location.search);
+    state.q = p.get("q") || "";
+    state.make = p.get("make") || "";
+    state.body = p.get("body") || "";
+    state.fuel = p.get("fuel") || "";
+    state.seats = p.get("seats") || "";
+    var mn = p.get("min"), mx = p.get("max");
+    state.min = (mn === null || mn === "") ? null : Number(mn);
+    state.max = (mx === null || mx === "") ? null : Number(mx);
+    state.sort = p.get("sort") || "price-asc";
+    state.page = Math.max(1, Number(p.get("page") || 1) || 1);
+    document.getElementById("q").value = state.q;
+    document.getElementById("f-make").value = state.make;
+    document.getElementById("f-body").value = state.body;
+    document.getElementById("f-fuel").value = state.fuel;
+    document.getElementById("f-seats").value = state.seats;
+    document.getElementById("sort").value = state.sort;
+    document.getElementById("f-min").value = state.min === null ? "" : String(state.min);
+    document.getElementById("f-max").value = state.max === null ? "" : String(state.max);
+  }
+  // Clamp a price field to the real catalogue range.
+  function clampPrice(el) {
+    if (el.value === "") return null;
+    var v = Number(el.value);
+    if (!isFinite(v)) { el.value = ""; return null; }
+    if (PRICE_FLOOR !== null && v < PRICE_FLOOR) v = PRICE_FLOOR;
+    if (PRICE_CEIL !== null && v > PRICE_CEIL) v = PRICE_CEIL;
+    el.value = String(v);
+    return v;
+  }
 
   function matches(c) {
     if (state.q) {
@@ -115,7 +173,7 @@ document.addEventListener("DOMContentLoaded", function () {
       '</tr>';
   }
   function cardHtml(car) {
-    return '<article class="list-card"><div class="lc-photo">' + W.photo(car, { small: true }) + '</div><div>' +
+    return '<article class="list-card"><div class="lc-photo">' + W.photo(car, { small: true }) + '</div><div class="lc-body">' +
       '<h3>' + W.escapeHtml(W.title(car)) + '</h3>' +
       '<div class="lc-price">' + W.fmtEGP(car.price_egp) + '</div>' +
       '<div class="lc-meta">' + W.escapeHtml(W.metaLine([String(car.model_year), W.bodyLabel(car.body_type), W.fuelLabel(car.fuel_type), W.gearboxLabel(car.transmission), car.seats ? car.seats + " " + W.t("seats_word") : null])) + '</div>' +
@@ -139,12 +197,10 @@ document.addEventListener("DOMContentLoaded", function () {
     document.getElementById("sub").textContent = W.t("cars_count", { shown: rows.length, total: all.length }) + " · " + W.t("cars_page", { i: state.page, n: pages });
     var pager = pages > 1 ? '<div class="pager"><button type="button" class="btn btn-ghost" data-page="' + (state.page - 1) + '"' + (state.page === 1 ? " disabled" : "") + '>← ' + W.t("cars_prev") + '</button><span>' + state.page + " / " + pages + '</span><button type="button" class="btn btn-ghost" data-page="' + (state.page + 1) + '"' + (state.page === pages ? " disabled" : "") + '>' + W.t("cars_next") + ' →</button></div>' : "";
     document.getElementById("output").innerHTML = slice.length
-      ? '<div class="table-wrap"><table><thead><tr>' +
-        '<th></th><th>' + W.t("col_model") + '</th><th>' + W.t("col_price") + '</th><th>' + W.t("col_body") + '</th><th>' + W.t("col_fuel") + '</th><th>' + W.t("col_gearbox") + '</th><th>' + W.t("col_seats") + '</th><th>' + W.t("col_best") + '</th><th></th>' +
-        '</tr></thead><tbody>' + slice.map(rowHtml).join("") + '</tbody></table></div>' +
-        '<div class="list-cards">' + slice.map(cardHtml).join("") + '</div>' + pager
+      ? '<div class="list-cards">' + slice.map(cardHtml).join("") + '</div>' + pager
       : '<div class="notice"><h2>' + W.t("cars_empty_title") + '</h2><p>' + W.t("cars_empty_lead") + '</p></div>' + pager;
     renderBar();
+    syncUrl();
   }
   function read() {
     state.q = document.getElementById("q").value.trim();
@@ -152,9 +208,8 @@ document.addEventListener("DOMContentLoaded", function () {
     state.body = document.getElementById("f-body").value;
     state.fuel = document.getElementById("f-fuel").value;
     state.seats = document.getElementById("f-seats").value;
-    var mn = document.getElementById("f-min").value, mx = document.getElementById("f-max").value;
-    state.min = mn === "" ? null : Number(mn);
-    state.max = mx === "" ? null : Number(mx);
+    state.min = clampPrice(document.getElementById("f-min"));
+    state.max = clampPrice(document.getElementById("f-max"));
     state.sort = document.getElementById("sort").value;
     state.page = 1;
     render();
@@ -188,6 +243,15 @@ document.addEventListener("DOMContentLoaded", function () {
         render();
       }
     });
+    document.querySelector(".compare-controls").addEventListener("click", function (e) {
+      var st = e.target.closest("[data-step]");
+      if (!st) return;
+      var el = document.getElementById(st.getAttribute("data-target"));
+      var base = el.value === "" ? (PRICE_FLOOR || 0) : Number(el.value);
+      el.value = String(base + Number(st.getAttribute("data-step")));
+      clampPrice(el);
+      read();
+    });
     document.getElementById("cmpBar").addEventListener("click", function (e) {
       var rm = e.target.closest("[data-rm]");
       if (rm) { W.compareToggle(rm.getAttribute("data-rm")); render(); }
@@ -195,13 +259,24 @@ document.addEventListener("DOMContentLoaded", function () {
   }
   W.fetchCars().then(function (rows) {
     all = rows;
+    var prices = rows.map(function (c) { return Number(c.price_egp); }).filter(function (v) { return isFinite(v) && v > 0; });
+    if (prices.length) {
+      PRICE_FLOOR = Math.min.apply(null, prices);
+      PRICE_CEIL = Math.max.apply(null, prices);
+    }
+    var mnEl = document.getElementById("f-min"), mxEl = document.getElementById("f-max");
+    if (PRICE_FLOOR !== null) {
+      [mnEl, mxEl].forEach(function (el) { el.min = String(PRICE_FLOOR); el.max = String(PRICE_CEIL); el.step = "10000"; });
+    }
     fillSelects();
+    fromUrl();
     bind();
     render();
   }).catch(function (err) {
     document.getElementById("output").innerHTML = '<div class="notice"><h2>' + W.t("load_failed") + '</h2><p>' + W.escapeHtml(err.message) + '</p></div>';
   });
-  W.mount({ render: function () { if (all.length) { fillSelects(); render(); } } });
+  window.addEventListener("popstate", function () { if (!all.length) return; fromUrl(); render(); });
+  W.mount({ render: function () { if (all.length) { fillSelects(); fromUrl(); render(); } } });
 });
 </script>
 </body>
