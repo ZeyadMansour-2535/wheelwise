@@ -511,7 +511,7 @@
         if (url) {
             return fetch(url, {
                 method: "POST",
-                headers: { "Content-Type": "application/json", apikey: window.WW_CONFIG.supabaseAnonKey, Authorization: "Bearer " + window.WW_CONFIG.supabaseAnonKey },
+                headers: { "Content-Type": "application/json", apikey: window.WW_CONFIG.supabaseAnonKey },
                 body: JSON.stringify(payload)
             }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
               .then(function (out) { if (out && out.ok) return out; return loginLookupDirect(payload); });
@@ -536,8 +536,7 @@
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
-                apikey: window.WW_CONFIG.supabaseAnonKey,
-                Authorization: "Bearer " + window.WW_CONFIG.supabaseAnonKey
+                apikey: window.WW_CONFIG.supabaseAnonKey
             },
             body: JSON.stringify({ identifier: String(identifier || "").trim(), password: String(password || "") })
         }).then(function (r) {
