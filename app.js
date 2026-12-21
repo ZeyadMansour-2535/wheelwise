@@ -138,6 +138,9 @@
             var prices = g.trims.map(function (t) { return num(t.price_egp); }).filter(function (v) { return v !== null; });
             g.minPrice = prices.length ? Math.min.apply(null, prices) : null;
             g.maxPrice = prices.length ? Math.max.apply(null, prices) : null;
+            var official = g.trims.map(function (t) { return num(t.price_official_egp); }).filter(function (v) { return v !== null; });
+            g.officialMin = official.length ? Math.min.apply(null, official) : null;
+            g.officialMax = official.length ? Math.max.apply(null, official) : null;
             g.trimCount = g.trims.length;
             g.rep = g.trims.filter(function (t) { return t.image_path; })[0] || g.trims[0];
             g.body_type = firstOf(g.trims, "body_type");
@@ -166,6 +169,17 @@
     // Join only the parts we actually know, so an unknown spec leaves no empty separator.
     function metaLine(parts) {
         return parts.filter(function (p) { return p !== null && p !== undefined && p !== ""; }).join(" · ");
+    }
+
+
+    // The official list price, shown beside the market price only when the two differ.
+    function listPriceLine(group) {
+        if (group.officialMin === null || group.officialMin === undefined) return null;
+        if (group.officialMin === group.minPrice && (group.officialMax === null || group.officialMax === group.maxPrice)) return null;
+        var text = group.officialMax && group.officialMax !== group.officialMin
+            ? formatEGP(group.officialMin) + " – " + formatEGP(group.officialMax)
+            : formatEGP(group.officialMin);
+        return "List price " + text;
     }
 
     function trimCountLabel(group) {
@@ -528,6 +542,7 @@
         unknownCandidates: unknownCandidates,
         groupModels: groupModels,
         priceRange: priceRange,
+        listPriceLine: listPriceLine,
         metaLine: metaLine,
         trimCountLabel: trimCountLabel,
         queryParam: queryParam,
