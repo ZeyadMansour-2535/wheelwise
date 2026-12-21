@@ -24,8 +24,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261221-25">
-<link rel="stylesheet" href="ui.css?v=20261221-25">
+<link rel="stylesheet" href="styles.css?v=20261221-26">
+<link rel="stylesheet" href="ui.css?v=20261221-26">
 <script>
 try { var l = localStorage.getItem("ww-lang"); if (l !== "ar" && l !== "en") { l = ((navigator.language||"").toLowerCase().indexOf("ar") === 0) ? "ar" : null; if (!l) { try { l = (Intl.DateTimeFormat().resolvedOptions().timeZone === "Africa/Cairo") ? "ar" : "en"; } catch(e) { l = "en"; } } }
 document.documentElement.setAttribute("lang", l); document.documentElement.setAttribute("dir", l === "ar" ? "rtl" : "ltr"); } catch (e) { }
@@ -65,9 +65,9 @@ try { var s = localStorage.getItem("ww-theme"); document.documentElement.setAttr
 </main>
 <div id="chrome-bottom"></div>
 <script src="vendor/supabase-js.js"></script>
-<script src="supabase-config.js?v=20261221-25"></script>
-<script src="i18n.js?v=20261221-25"></script>
-<script src="app.js?v=20261221-25"></script>
+<script src="supabase-config.js?v=20261221-26"></script>
+<script src="i18n.js?v=20261221-26"></script>
+<script src="app.js?v=20261221-26"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
   var W = window.WW;
@@ -81,7 +81,8 @@ document.addEventListener("DOMContentLoaded", function () {
       if (hay.indexOf(state.q.toLowerCase()) < 0) return false;
     }
     if (state.make && c.make !== state.make) return false;
-    if (state.body && c.body_type !== state.body) return false;
+    if (state.body === "crossover") { if (!W.isCrossover(c)) return false; }
+    else if (state.body && c.body_type !== state.body) return false;
     if (state.fuel && c.fuel_type !== state.fuel) return false;
     if (state.seats && Number(c.seats || 0) < Number(state.seats)) return false;
     var p = Number(c.price_egp);
@@ -163,7 +164,7 @@ document.addEventListener("DOMContentLoaded", function () {
     all.forEach(function (c) { if (c.make) makes[c.make] = true; if (c.body_type) bodies[c.body_type] = true; if (c.fuel_type) fuels[c.fuel_type] = true; });
     var mk = document.getElementById("f-make"), bd = document.getElementById("f-body"), fl = document.getElementById("f-fuel");
     mk.innerHTML = '<option value="">' + W.t("cars_any_make") + '</option>' + Object.keys(makes).sort().map(function (m) { return '<option value="' + W.escapeHtml(m) + '">' + W.escapeHtml(m) + '</option>'; }).join("");
-    bd.innerHTML = '<option value="">' + W.t("cars_any_body") + '</option>' + Object.keys(bodies).sort().map(function (m) { return '<option value="' + W.escapeHtml(m) + '">' + W.escapeHtml(W.bodyLabel(m)) + '</option>'; }).join("");
+    bd.innerHTML = '<option value="">' + W.t("cars_any_body") + '</option>' + '<option value="crossover">' + W.escapeHtml(W.t("body_crossover")) + '</option>' + Object.keys(bodies).sort().map(function (m) { return '<option value="' + W.escapeHtml(m) + '">' + W.escapeHtml(W.bodyLabel(m)) + '</option>'; }).join("");
     fl.innerHTML = '<option value="">' + W.t("cars_any_fuel") + '</option>' + Object.keys(fuels).sort().map(function (m) { return '<option value="' + W.escapeHtml(m) + '">' + W.escapeHtml(W.fuelLabel(m)) + '</option>'; }).join("");
   }
   var timer = null;

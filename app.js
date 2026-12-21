@@ -507,6 +507,23 @@
         return v === key ? band : v;
     }
 
+
+    // Derived classification: the price guide stores every high-riding car as "suv",
+    // so crossovers are matched by model name. This is ours, not the source's.
+    var CROSSOVER_MODELS = [
+        "tiggo 4", "tiggo 4 pro", "seltos", "venue", "jolion", "x70", "cityray", "coolray",
+        "kicks", "magnite", "juke", "urban cruiser", "kardian", "duster", "2008", "cs35",
+        "js4", "500x", "captiva", "emzoom", "t5 evo", "zs", "ev3", "c5 aircross", "puma", "t-roc"
+    ];
+    function isCrossover(car) {
+        if (!car) return false;
+        var m = (String(car.model || "") + " " + String(car.trim || "")).toLowerCase();
+        for (var i = 0; i < CROSSOVER_MODELS.length; i++) {
+            if (m.indexOf(CROSSOVER_MODELS[i]) >= 0) return true;
+        }
+        return false;
+    }
+
     function bodyLabel(v) {
         if (!v) return null;
         var key = "body_" + v;
@@ -561,7 +578,7 @@
         carsWord: carsWord, trimsWord: trimsWord, modelsWord: modelsWord,
         title: title, shortTitle: shortTitle, photo: photo, groupModels: groupModels,
         priceRange: priceRange, listPriceLine: listPriceLine, bandLabel: bandLabel,
-        bodyLabel: bodyLabel, fuelLabel: fuelLabel, gearboxLabel: gearboxLabel, usesLabel: usesLabel,
+        bodyLabel: bodyLabel, isCrossover: isCrossover, fuelLabel: fuelLabel, gearboxLabel: gearboxLabel, usesLabel: usesLabel,
         db: db, fetchCars: fetchCars, fetchCar: fetchCar, fetchCarsBySlugs: fetchCarsBySlugs, fetchImages: fetchImages, sourceUrl: sourceUrl,
         authReady: authReady, signUp: signUp, signIn: signIn, signOut: signOut,
         user: function () { return state.user; }, requireAccount: requireAccount,

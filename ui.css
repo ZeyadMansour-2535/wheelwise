@@ -321,3 +321,45 @@ html[dir="rtl"] .chev { transform: scaleX(-1); }
 .lb-next { inset-inline-end: 16px; }
 .lb-close { position: absolute; top: 14px; inset-inline-end: 16px; transform: none; }
 html[dir="rtl"] .lb-prev, html[dir="rtl"] .lb-next { transform: translateY(-50%) scaleX(-1); }
+
+/* ---------------- burgundy text in every field ----------------
+   The accent (#8B3A3A) is 2.36:1 on the dark input background, so typed text
+   uses the site's existing --accent-text (#C4746F, 5.20:1 on #15171A) and the
+   light theme uses the accent itself (#8B3A3A, 7.60:1 on white). Placeholders
+   are the same hue dimmed: 4.09:1 in both themes. */
+input[type="text"],
+input[type="search"],
+input[type="number"],
+input[type="email"],
+input[type="password"],
+input[type="tel"],
+input[type="url"],
+input:not([type]),
+textarea,
+select {
+    color: var(--accent-text);
+    caret-color: var(--accent-text);
+}
+input::placeholder,
+textarea::placeholder {
+    color: rgba(196, 116, 111, 0.85);
+    opacity: 1;
+}
+html[data-theme="light"] input[type="text"],
+html[data-theme="light"] input[type="search"],
+html[data-theme="light"] input[type="number"],
+html[data-theme="light"] input[type="email"],
+html[data-theme="light"] input[type="password"],
+html[data-theme="light"] input[type="tel"],
+html[data-theme="light"] input[type="url"],
+html[data-theme="light"] input:not([type]),
+html[data-theme="light"] textarea,
+html[data-theme="light"] select {
+    color: var(--accent);
+    caret-color: var(--accent);
+}
+html[data-theme="light"] input::placeholder,
+html[data-theme="light"] textarea::placeholder {
+    color: rgba(139, 58, 58, 0.75);
+    opacity: 1;
+}
