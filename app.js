@@ -120,6 +120,15 @@
         return car.make + " " + car.model + " " + car.model_year;
     }
 
+    function photo(car) {
+        if (car.image_path) {
+            return '<img src="' + escapeHtml(car.image_path) + '" alt="' + escapeHtml(title(car)) + '" loading="lazy">';
+        }
+        return '<div class="photo-empty" role="img" aria-label="No photo yet for ' + escapeHtml(shortTitle(car)) + '">' +
+            '<span>' + escapeHtml(car.make) + '</span><span class="photo-empty-model">' + escapeHtml(car.model) + '</span>' +
+            '<span class="photo-empty-note">Photo not published yet</span></div>';
+    }
+
     function escapeHtml(value) {
         return String(value === null || value === undefined ? "" : value)
             .replace(/&/g, "&amp;")
@@ -159,9 +168,9 @@
         if (a.q2 === "s7" && Number(car.seats || 0) < 7) out.push("seats");
         if (a.q3 && a.q3 !== "any" && car.body_type !== a.q3) out.push("body");
         if (a.q4 === "ev" && car.fuel_type !== "electric") out.push("fuel");
-        if (a.q4 === "petrol" && car.fuel_type === "electric") out.push("fuel");
+        if (a.q4 === "petrol" && (car.fuel_type !== "petrol" && car.fuel_type !== "hybrid")) out.push("fuel");
         if (a.q5 === "manual" && car.transmission !== "manual") out.push("gearbox");
-        if (a.q5 === "auto" && car.transmission === "manual") out.push("gearbox");
+        if (a.q5 === "auto" && !(car.transmission === "automatic" || car.transmission === "dct" || car.transmission === "cvt")) out.push("gearbox");
         return out;
     }
 
@@ -187,7 +196,8 @@
         var price = num(car.price_egp) || 0;
         var ceiling = CEILING[a.q1] || null;
         var uc = car.use_cases || [];
-        var city = uc.indexOf("city") >= 0, longDrive = uc.indexOf("longdrive") >= 0, offroad = uc.indexOf("offroad") >= 0;
+        var known = uc.length > 0;
+        var city = known && uc.indexOf("city") >= 0, longDrive = known && uc.indexOf("longdrive") >= 0, offroad = known && uc.indexOf("offroad") >= 0;
         var power = num(car.power_hp);
         var tech = num(car.tech_level);
         var seats = Number(car.seats || 0);
@@ -208,16 +218,20 @@
         if (a.q6 === "city") usePts = city ? 16 : (longDrive ? 6 : 3);
         else if (a.q6 === "highway") usePts = longDrive ? 16 : (city ? 6 : 3);
         else usePts = (city && longDrive) ? 16 : ((city || longDrive) ? 10 : 4);
-        award(usePts, 16,
-            usePts >= 14 ? (a.q6 === "city" ? "Rated for city driving, your main use" : a.q6 === "highway" ? "Rated for long highway runs, your main use" : "Rated for city and highway, your mix") : null,
-            usePts <= 6 ? ("Not rated for " + (a.q6 === "highway" ? "highway" : "city") + " driving") : null);
+        if (!known) {
+            award(0, 16, null, null);
+        } else {
+            award(usePts, 16,
+                usePts >= 14 ? (a.q6 === "city" ? "Rated for city driving, your main use" : a.q6 === "highway" ? "Rated for long highway runs, your main use" : "Rated for city and highway, your mix") : null,
+                usePts <= 6 ? ("Not rated for " + (a.q6 === "highway" ? "highway" : "city") + " driving") : null);
+        }
 
         // 3. Running cost, weighted by how much the buyer cares.
         var costWeight = (a.q8 === "cost" ? 18 : a.q8 === "performance" ? 6 : 12) + (a.q7 === "high" ? 4 : (a.q7 === "low" ? -2 : 0));
         var costRaw = 0;
         if (car.fuel_type === "electric") costRaw += 10;
         else if (car.fuel_type === "hybrid") costRaw += 8;
-        else costRaw += 4;
+        else if (car.fuel_type === "petrol") costRaw += 4;
         if (price <= 1000000) costRaw += 5;
         else if (price <= 1600000) costRaw += 3;
         else costRaw += 1;
@@ -232,7 +246,7 @@
         var perfWeight = a.q13 === "quick" ? 16 : (a.q13 === "relaxed" ? 6 : 11);
         var perfPts;
         if (power === null) {
-            perfPts = Math.round(perfWeight * 0.5);
+            perfPts = 0;
         } else {
             var norm = Math.min(1, Math.max(0, (power - 70) / 311));
             perfPts = a.q13 === "relaxed" ? Math.round(perfWeight * (1 - norm)) : Math.round(perfWeight * norm);
@@ -243,17 +257,17 @@
 
         // 5. Tech and safety priority.
         var techWeight = a.q9 === "high" ? 18 : (a.q9 === "mid" ? 11 : 6);
-        var techPts = tech === null ? Math.round(techWeight * 0.5) : Math.round(techWeight * (tech / 5));
+        var techPts = tech === null ? 0 : Math.round(techWeight * (tech / 5));
         award(techPts, techWeight,
             (tech !== null && a.q9 === "high" && tech >= 4) ? ("Tech level " + tech + "/5, ahead of what you asked for") : null,
             (tech !== null && a.q9 === "high" && tech <= 2) ? ("Tech level " + tech + "/5 is below the tech and safety you asked for") : null);
 
         // 6. Brand character.
         var brandWeight = (a.q10 && a.q10 !== "any") ? 14 : 6;
-        var brandPts = 5, brandReason = null, brandCaveat = null;
-        if (a.q10 && a.q10 !== "any") {
+        var brandPts = 0, brandReason = null, brandCaveat = null;
+        if (a.q10 && a.q10 !== "any" && car.brand_style) {
             if (car.brand_style === a.q10) { brandPts = 14; brandReason = "A " + a.q10 + " brand, as you asked"; }
-            else { brandPts = 2; brandCaveat = "A " + (car.brand_style || "practical") + " brand, not " + a.q10; }
+            else { brandPts = 2; brandCaveat = "A " + car.brand_style + " brand, not " + a.q10; }
         }
         award(brandPts, brandWeight, brandReason, brandCaveat);
 
@@ -265,7 +279,9 @@
 
         // 8. Space.
         var spacePts, spaceReason = null, spaceCaveat = null;
-        if (a.q12 === "large") {
+        if (!car.body_type) {
+            spacePts = 0;
+        } else if (a.q12 === "large") {
             spacePts = seats >= 7 ? 10 : ((car.body_type === "suv" || car.body_type === "van") ? 7 : 3);
             if (seats >= 7) spaceReason = "Seven seats, the room you asked for";
             if (seats < 7 && car.body_type === "sedan") spaceCaveat = "A sedan may be tight for the room you want";
@@ -279,7 +295,7 @@
 
         // 9. Parking in tight streets.
         var tight = a.q14 === "tight";
-        var sizePts = tight ? (car.body_type === "hatchback" ? 6 : (car.body_type === "suv" ? 2 : 4)) : 4;
+        var sizePts = !car.body_type ? 0 : (tight ? (car.body_type === "hatchback" ? 6 : (car.body_type === "suv" ? 2 : 4)) : 4);
         award(sizePts, 6,
             (tight && car.body_type === "hatchback") ? "Small enough for tight city parking" : null,
             (tight && car.body_type === "suv") ? "An SUV is a handful in narrow streets" : null);
@@ -434,6 +450,7 @@
         title: title,
         shortTitle: shortTitle,
         escapeHtml: escapeHtml,
+        photo: photo,
         queryParam: queryParam,
         readAnswers: readAnswers,
         toggleTheme: toggleTheme,

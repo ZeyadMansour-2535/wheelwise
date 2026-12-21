@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=20261221-6">
+    <link rel="stylesheet" href="styles.css?v=20261221-7">
     <script>
         try {
             var saved = localStorage.getItem("ww-theme");
@@ -54,8 +54,8 @@
     </footer>
 
     <script src="vendor/supabase-js.js"></script>
-    <script src="supabase-config.js?v=20261221-6"></script>
-    <script src="app.js?v=20261221-6"></script>
+    <script src="supabase-config.js?v=20261221-7"></script>
+    <script src="app.js?v=20261221-7"></script>
     <script>
         function row(car) {
             var W = window.WW;
@@ -63,7 +63,7 @@
                 return { city: 'City', offroad: 'Off-road', longdrive: 'Long drives' }[u] || u;
             }).join(' · ');
             return '<tr>' +
-                '<td><img src="' + W.escapeHtml(car.image_path) + '" alt="' + W.escapeHtml(W.title(car)) + '" loading="lazy"></td>' +
+                '<td>' + W.photo(car) + '</td>' +
                 '<td class="name">' + W.escapeHtml(W.shortTitle(car)) + '</td>' +
                 '<td class="num">' + W.formatEGP(car.price_egp) + '<span class="price-note">' + W.escapeHtml(W.PRICE_NOTE) + '</span></td>' +
                 '<td>' + W.escapeHtml(car.body_type) + '</td>' +

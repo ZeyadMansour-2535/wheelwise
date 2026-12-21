@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=20261221-6">
+    <link rel="stylesheet" href="styles.css?v=20261221-7">
     <script>
         try {
             var saved = localStorage.getItem("ww-theme");
@@ -49,8 +49,8 @@
     </footer>
 
     <script src="vendor/supabase-js.js"></script>
-    <script src="supabase-config.js?v=20261221-6"></script>
-    <script src="app.js?v=20261221-6"></script>
+    <script src="supabase-config.js?v=20261221-7"></script>
+    <script src="app.js?v=20261221-7"></script>
     <script>
         function row(label, value) {
             if (value === null || value === undefined || value === '') return '';
@@ -66,8 +66,7 @@
             document.title = W.title(car) + ' – WheelWise';
             document.getElementById('output').innerHTML =
                 '<div class="detail">' +
-                '<div class="detail-photo"><img src="' + W.escapeHtml(car.image_path) + '" alt="' +
-                W.escapeHtml(W.title(car)) + '"></div>' +
+                '<div class="detail-photo">' + W.photo(car) + '</div>' +
                 '<div>' +
                 '<div class="eyebrow">' + W.escapeHtml(car.budget_band) + ' · ' + W.escapeHtml(car.model_year) + '</div>' +
                 '<h1>' + W.escapeHtml(W.title(car)) + '</h1>' +

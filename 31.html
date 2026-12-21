@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=20261221-6">
+    <link rel="stylesheet" href="styles.css?v=20261221-7">
     <script>
         try {
             var saved = localStorage.getItem("ww-theme");
@@ -54,8 +54,8 @@
     </footer>
 
     <script src="vendor/supabase-js.js"></script>
-    <script src="supabase-config.js?v=20261221-6"></script>
-    <script src="app.js?v=20261221-6"></script>
+    <script src="supabase-config.js?v=20261221-7"></script>
+    <script src="app.js?v=20261221-7"></script>
     <script>
         function card(row, index) {
             var W = window.WW, car = row.car;
@@ -65,7 +65,7 @@
                 .map(function (c) { return '<li class="warn">' + W.escapeHtml(c) + '</li>'; }).join('');
 
             return '<article class="result-card' + (index === 0 ? ' top' : '') + '">' +
-                '<div class="car-photo"><img src="' + W.escapeHtml(car.image_path) + '" alt="' + W.escapeHtml(W.title(car)) + '">' +
+                '<div class="car-photo">' + W.photo(car) +
                 '<span class="badge-rank">' + (index === 0 ? 'Best match' : '#' + (index + 1)) + '</span></div>' +
                 '<div class="car-body">' +
                 '<h3>' + W.escapeHtml(W.title(car)) + '</h3>' +
@@ -107,7 +107,7 @@
                 var rows = match.nearest.map(function (row) {
                     var notes = row.notes.map(function (n) { return '<li class="warn">' + W.escapeHtml(n) + '</li>'; }).join('');
                     return '<article class="result-card">' +
-                        '<div class="car-photo"><img src="' + W.escapeHtml(row.car.image_path) + '" alt="' + W.escapeHtml(W.title(row.car)) + '">' +
+                        '<div class="car-photo">' + W.photo(row.car) +
                         '<span class="badge-rank">Closest</span></div>' +
                         '<div class="car-body">' +
                         '<h3>' + W.escapeHtml(W.shortTitle(row.car)) + '</h3>' +
