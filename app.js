@@ -4,7 +4,7 @@
 
     var LANG_KEY = "ww-lang";
     var THEME_KEY = "ww-theme";
-    var CARS_KEY = "ww-cars-cache-v3";
+    var CARS_KEY = "ww-cars-cache-v4";
     var CARS_TTL = 30 * 60 * 1000;
 
     /* ---------------- language ---------------- */
