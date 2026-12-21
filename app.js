@@ -253,7 +253,7 @@
     }
 
     // Only the columns a list view needs: the table carries long text fields we do not use here.
-    var LIST_COLS = "slug,make,model,model_year,trim,price_egp,price_official_egp,price_market_egp,body_type,fuel_type,transmission,seats,image_path,use_cases,tech_level,budget_band,power_hp,summary";
+    var LIST_COLS = "id,slug,make,model,model_year,trim,price_egp,price_official_egp,price_market_egp,body_type,fuel_type,transmission,seats,image_path,use_cases,tech_level,budget_band,power_hp,summary";
 
     function cachedCars() {
         try {
@@ -272,9 +272,25 @@
             .then(function (res) {
                 if (res.error) throw new Error(res.error.message);
                 var rows = res.data || [];
-                try { sessionStorage.setItem(CARS_KEY, JSON.stringify({ at: Date.now(), rows: rows })); } catch (e) { }
-                return rows;
+                return attachHeroes(rows).then(function (withHeroes) {
+                    try { sessionStorage.setItem(CARS_KEY, JSON.stringify({ at: Date.now(), rows: withHeroes })); } catch (e) { }
+                    return withHeroes;
+                });
             });
+    }
+
+    // The importer stores each car's photos in car_images (position 1 is the source's hero shot).
+    // One extra query fills the cards that have no image_path of their own.
+    function attachHeroes(rows) {
+        var need = (rows || []).filter(function (r) { return !r.image_path && r.id; }).map(function (r) { return r.id; });
+        if (!need.length) return Promise.resolve(rows);
+        return db().from("car_images").select("car_id,public_url,storage_path,position").eq("position", 1).in("car_id", need)
+            .then(function (res) {
+                var map = {};
+                (res.data || []).forEach(function (r) { map[r.car_id] = r.public_url || r.storage_path; });
+                rows.forEach(function (r) { if (!r.image_path && map[r.id]) r.hero_url = map[r.id]; });
+                return rows;
+            }).catch(function () { return rows; });
     }
 
 
@@ -438,8 +454,9 @@
 
     function photo(car, opts) {
         opts = opts || {};
-        if (car.image_path) {
-            return '<img src="' + escapeHtml(car.image_path) + '" alt="' + escapeHtml(title(car)) + '" loading="lazy">';
+        var src = car.image_path || car.hero_url;
+        if (src) {
+            return '<img src="' + escapeHtml(src) + '" alt="' + escapeHtml(title(car)) + '" loading="lazy">';
         }
         var initial = (car.make || "?").charAt(0).toUpperCase();
         return '<div class="photo-empty' + (opts.small ? " small" : "") + '" role="img" aria-label="' + escapeHtml(t("no_photo_aria", { car: shortTitle(car) })) + '">' +
