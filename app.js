@@ -519,13 +519,40 @@
         return loginLookupDirect(payload);
     }
 
+    // Username availability only: a boolean, never an address.
     function loginLookupDirect(payload) {
-        var fn = payload.mode === "check" ? "login_available" : "login_resolve";
-        return db().rpc(fn, { ident: String(payload.identifier || "").toLowerCase() }).then(function (r) {
+        return db().rpc("login_available", { ident: String(payload.identifier || "").toLowerCase() }).then(function (r) {
             if (r && r.error) return { ok: false, error: "db" };
-            if (payload.mode === "check") return { ok: true, available: !!r.data };
-            return r.data ? { ok: true, found: true, email: r.data } : { ok: true, found: false };
+            return { ok: true, available: !!r.data };
         }).catch(function () { return { ok: false, error: "db" }; });
+    }
+
+    // Signs in with a username or phone without the address ever reaching the browser:
+    // the server resolves the identifier and performs the password grant itself.
+    function signInWithIdentifier(identifier, password) {
+        var url = loginEndpoint();
+        if (!url) return Promise.resolve({ error: { message: "no endpoint" } });
+        return fetch(url, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                apikey: window.WW_CONFIG.supabaseAnonKey,
+                Authorization: "Bearer " + window.WW_CONFIG.supabaseAnonKey
+            },
+            body: JSON.stringify({ identifier: String(identifier || "").trim(), password: String(password || "") })
+        }).then(function (r) {
+            return r.json().catch(function () { return {}; }).then(function (out) {
+                if (!r.ok || !out || !out.session) return { error: { message: "invalid" } };
+                return db().auth.setSession({
+                    access_token: out.session.access_token,
+                    refresh_token: out.session.refresh_token
+                }).then(function (res) {
+                    if (res && res.error) return { error: res.error };
+                    state.user = (res.data && res.data.session && res.data.session.user) || null;
+                    return { data: res.data };
+                });
+            });
+        }).catch(function () { return { error: { message: "network" } }; });
     }
 
     function signIn(email, password) {
@@ -779,7 +806,7 @@
         authReady: authReady, signUp: signUp, signIn: signIn, signOut: signOut, resetPassword: resetPassword,
         normalizePhone: normalizePhone, googleEnabled: googleEnabled, signInWithGoogle: signInWithGoogle, displayNameOf: displayNameOf,
         nameParts: nameParts, avatarOf: avatarOf, updateProfile: updateProfile, uploadAvatar: uploadAvatar,
-        verifyPassword: verifyPassword, updatePassword: updatePassword, sendResetCode: sendResetCode, verifyResetCode: verifyResetCode, loginLookup: loginLookup,
+        verifyPassword: verifyPassword, updatePassword: updatePassword, sendResetCode: sendResetCode, verifyResetCode: verifyResetCode, loginLookup: loginLookup, signInWithIdentifier: signInWithIdentifier,
         user: function () { return state.user; }, requireAccount: requireAccount,
         compareList: compareList, compareCount: compareCount, compareHas: compareHas,
         compareToggle: compareToggle, compareClear: compareClear,
