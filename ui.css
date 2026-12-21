@@ -620,6 +620,7 @@ button.set-avatar:hover { border-color: var(--accent-text); }
     text-align: start; background: none; border: 0; border-radius: 9px; padding: 10px 12px;
     font: inherit; font-size: 13.5px; color: var(--text); cursor: pointer;
 }
+.avatar-menu[hidden] { display: none; }
 .avatar-menu button:hover { background: var(--bg-soft); }
 .set-edit {
     margin-inline-start: auto; align-self: flex-start;

@@ -24,8 +24,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261221-47">
-<link rel="stylesheet" href="ui.css?v=20261221-47">
+<link rel="stylesheet" href="styles.css?v=20261221-48">
+<link rel="stylesheet" href="ui.css?v=20261221-48">
 <script>
 try { var l = localStorage.getItem("ww-lang"); if (l !== "ar" && l !== "en") { l = ((navigator.language||"").toLowerCase().indexOf("ar") === 0) ? "ar" : null; if (!l) { try { l = (Intl.DateTimeFormat().resolvedOptions().timeZone === "Africa/Cairo") ? "ar" : "en"; } catch(e) { l = "en"; } } }
 document.documentElement.setAttribute("lang", l); document.documentElement.setAttribute("dir", l === "ar" ? "rtl" : "ltr"); } catch (e) { }
@@ -162,9 +162,9 @@ try { var s = localStorage.getItem("ww-theme"); document.documentElement.setAttr
 <div id="chrome-bottom"></div>
 
 <script src="vendor/supabase-js.js"></script>
-<script src="supabase-config.js?v=20261221-47"></script>
-<script src="i18n.js?v=20261221-47"></script>
-<script src="app.js?v=20261221-47"></script>
+<script src="supabase-config.js?v=20261221-48"></script>
+<script src="i18n.js?v=20261221-48"></script>
+<script src="app.js?v=20261221-48"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
   var W = window.WW;
@@ -264,24 +264,33 @@ document.addEventListener("DOMContentLoaded", function () {
     var first = $("fn").value.trim(), middle = $("mn").value.trim(), family = $("ln").value.trim();
     var msg = $("nameMsg");
     msg.className = "form-msg";
+    msg.textContent = "";
+    $("errUn").textContent = "";
     if (!first || !family) { msg.className = "form-msg err"; msg.textContent = W.t("acct_err_name"); return; }
     var full = [first, middle, family].filter(Boolean).join(" ");
     var uv = $("un").value.trim().toLowerCase();
-    if (uv && !/^[a-z0-9_]{3,20}$/.test(uv)) { $("errUn").textContent = W.t("auth_err_username"); return; }
-    $("errUn").textContent = "";
-    var gate = (uv && uv !== currentUname) ? W.loginLookup({ mode: "check", identifier: uv }) : Promise.resolve({ ok: true, available: true });
+    // A username problem must never stop the name and phone from saving.
+    var unameOk = !uv || /^[a-z0-9_]{3,20}$/.test(uv);
+    if (!unameOk) $("errUn").textContent = W.t("auth_err_username");
+    var gate = (unameOk && uv && uv !== currentUname) ? W.loginLookup({ mode: "check", identifier: uv }) : Promise.resolve({ ok: true, available: true });
     msg.textContent = W.t("acct_saving");
     gate.then(function (chk) {
-      if (chk && chk.ok && chk.available === false) {
+      if (unameOk && chk && chk.ok && chk.available === false) {
+        unameOk = false;
         $("errUn").textContent = W.t("auth_username_taken");
-        msg.textContent = "";
-        return null;
       }
-      return W.updateProfile({ first_name: first, middle_name: middle, family_name: family, display_name: full, username: uv, phone: W.normalizePhone($("ph").value) })
+      var data = { first_name: first, middle_name: middle, family_name: family, display_name: full, phone: W.normalizePhone($("ph").value) };
+      if (unameOk) data.username = uv;
+      return W.updateProfile(data)
       .then(function (r) {
         if (r && r.error) { msg.className = "form-msg err"; msg.textContent = W.t("auth_err_generic"); return; }
-        msg.className = "form-msg ok"; msg.textContent = W.t("acct_saved_ok");
-        currentUname = uv;
+        if (unameOk) {
+          msg.className = "form-msg ok"; msg.textContent = W.t("acct_saved_ok");
+          currentUname = uv;
+          $("un").value = uv;
+        } else {
+          msg.className = "form-msg err"; msg.textContent = W.t("acct_saved_no_username");
+        }
         $("profileName").textContent = full;
         if (!W.avatarOf(W.user() || {})) { $("avatarInitials").textContent = initials(full); }
       });
