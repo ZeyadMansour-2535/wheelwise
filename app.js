@@ -373,6 +373,27 @@
         };
     }
 
+
+    // Cars whose specs we do not have, that could still have satisfied the answers.
+    // They are invisible to the hard constraints, so a no-fit result has to say so.
+    function unknownCandidates(cars, a) {
+        a = a || {};
+        var ceiling = CEILING[a.q1];
+        return cars.filter(function (car) {
+            var price = num(car.price_egp);
+            if (ceiling && (price === null || price > ceiling)) return false;
+            var missing = !car.body_type || !car.fuel_type || !car.transmission || car.seats === null || car.seats === undefined;
+            if (!missing) return false;
+            if (a.q3 && a.q3 !== "any" && car.body_type && car.body_type !== a.q3) return false;
+            if (a.q4 === "ev" && car.fuel_type && car.fuel_type !== "electric") return false;
+            if (a.q4 === "petrol" && car.fuel_type && car.fuel_type !== "petrol" && car.fuel_type !== "hybrid") return false;
+            if (a.q5 === "manual" && car.transmission && car.transmission !== "manual") return false;
+            if (a.q5 === "auto" && car.transmission && car.transmission !== "automatic" && car.transmission !== "dct" && car.transmission !== "cvt") return false;
+            if (a.q2 === "s7" && car.seats !== null && car.seats !== undefined && Number(car.seats) < 7) return false;
+            return true;
+        }).length;
+    }
+
     function mustsText(a) {
         var parts = [];
         if (CEILING[a.q1]) parts.push("under " + BUDGET_LABEL[a.q1]);
@@ -504,6 +525,7 @@
         shortTitle: shortTitle,
         escapeHtml: escapeHtml,
         photo: photo,
+        unknownCandidates: unknownCandidates,
         groupModels: groupModels,
         priceRange: priceRange,
         metaLine: metaLine,
