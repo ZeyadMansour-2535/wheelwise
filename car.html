@@ -24,8 +24,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261221-28">
-<link rel="stylesheet" href="ui.css?v=20261221-28">
+<link rel="stylesheet" href="styles.css?v=20261221-29">
+<link rel="stylesheet" href="ui.css?v=20261221-29">
 <script>
 try { var l = localStorage.getItem("ww-lang"); if (l !== "ar" && l !== "en") { l = ((navigator.language||"").toLowerCase().indexOf("ar") === 0) ? "ar" : null; if (!l) { try { l = (Intl.DateTimeFormat().resolvedOptions().timeZone === "Africa/Cairo") ? "ar" : "en"; } catch(e) { l = "en"; } } }
 document.documentElement.setAttribute("lang", l); document.documentElement.setAttribute("dir", l === "ar" ? "rtl" : "ltr"); } catch (e) { }
@@ -39,9 +39,9 @@ try { var s = localStorage.getItem("ww-theme"); document.documentElement.setAttr
 <div class="wrap" id="trims"></div>
 <div id="chrome-bottom"></div>
 <script src="vendor/supabase-js.js"></script>
-<script src="supabase-config.js?v=20261221-28"></script>
-<script src="i18n.js?v=20261221-28"></script>
-<script src="app.js?v=20261221-28"></script>
+<script src="supabase-config.js?v=20261221-29"></script>
+<script src="i18n.js?v=20261221-29"></script>
+<script src="app.js?v=20261221-29"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
   var W = window.WW, current = null, images = [], imgIndex = 0;
@@ -67,27 +67,42 @@ document.addEventListener("DOMContentLoaded", function () {
     return '<p class="spec-note">' + W.t("not_published_line", { fields: missing.join(W.lang() === "ar" ? "، " : ", ") }) + "</p>";
   }
 
+  function imgUrl(i) { var im = images[i]; return im && im.url ? im.url : im; }
+  function creditHtml(i) {
+    var im = images[i] || {};
+    if (!im.credit) return "";
+    var lic = im.licenseUrl
+      ? ' · <a href="' + W.escapeHtml(im.licenseUrl) + '" target="_blank" rel="noopener noreferrer">' + W.escapeHtml(im.license || W.t("photo_license")) + "</a>"
+      : (im.license ? " · " + W.escapeHtml(im.license) : "");
+    return '<p class="photo-credit">' + W.escapeHtml(im.credit) + lic + "</p>";
+  }
+
   function galleryHtml(car) {
     if (!images.length) return '<div class="gallery"><div class="gallery-main no-zoom">' + W.photo(car) + "</div></div>";
     var thumbs = images.length > 1
-      ? '<div class="gallery-thumbs">' + images.map(function (src, i) {
-          return '<button type="button" class="' + (i === imgIndex ? "on" : "") + '" data-i="' + i + '" aria-label="' + (i + 1) + '"><img src="' + W.escapeHtml(src) + '" alt=""></button>';
+      ? '<div class="gallery-thumbs">' + images.map(function (im, i) {
+          return '<button type="button" class="' + (i === imgIndex ? "on" : "") + '" data-i="' + i + '" aria-label="' + (i + 1) + '"><img src="' + W.escapeHtml(imgUrl(i)) + '" alt=""></button>';
         }).join("") + "</div>"
       : "";
     return '<div class="gallery"><div class="gallery-main" id="galleryMain" role="button" tabindex="0">' +
-      '<img src="' + W.escapeHtml(images[imgIndex]) + '" alt="' + W.escapeHtml(W.title(car)) + '">' +
+      '<img src="' + W.escapeHtml(imgUrl(imgIndex)) + '" alt="' + W.escapeHtml(W.title(car)) + '">' +
       (images.length > 1 ? '<span class="gallery-count">' + (imgIndex + 1) + " / " + images.length + "</span>" : "") +
-      "</div>" + thumbs + "</div>";
+      "</div>" + creditHtml(imgIndex) + thumbs + "</div>";
   }
 
   function openLightbox() {
     if (!images.length) return;
     var box = document.createElement("div");
     box.className = "lightbox";
-    box.innerHTML = '<img src="' + W.escapeHtml(images[imgIndex]) + '" alt="">' +
-      (images.length > 1 ? '<button class="lb-btn lb-prev" type="button" aria-label="prev">‹</button><button class="lb-btn lb-next" type="button" aria-label="next">›</button>' : "") +
-      '<button class="lb-btn lb-close" type="button" aria-label="close">✕</button>';
-    function paint() { box.querySelector("img").src = images[imgIndex]; }
+    box.innerHTML = '<img src="' + W.escapeHtml(imgUrl(imgIndex)) + '" alt="">' +
+      '<div class="lb-credit">' + creditHtml(imgIndex) + "</div>" +
+      (images.length > 1 ? '<button class="lb-btn lb-prev" type="button" aria-label="prev">\u2039</button><button class="lb-btn lb-next" type="button" aria-label="next">\u203a</button>' : "") +
+      '<button class="lb-btn lb-close" type="button" aria-label="close">\u2715</button>';
+    function paint() {
+      box.querySelector("img").src = imgUrl(imgIndex);
+      var c = box.querySelector(".lb-credit");
+      if (c) c.innerHTML = creditHtml(imgIndex);
+    }
     function close() { box.remove(); document.removeEventListener("keydown", key); }
     function key(e) {
       if (e.key === "Escape") close();
@@ -130,6 +145,7 @@ document.addEventListener("DOMContentLoaded", function () {
       block(W.t("sp_running"), [
         specRow(W.t("sp_fuel"), W.fuelLabel(car.fuel_type)),
         specRow(W.t("sp_gearbox"), W.gearboxLabel(car.transmission)),
+        specRow(W.t("sp_gearbox_type"), car.transmission_source),
         specRow(W.t("sp_economy"), car.fuel_economy),
         specRow(W.t("sp_assembly"), car.assembly),
         specRow(W.t("sp_agent"), car.agent)

@@ -296,11 +296,19 @@
 
     function fetchImages(carId) {
         if (!carId) return Promise.resolve([]);
-        return db().from("car_images").select("public_url,storage_path,position,width,height").eq("car_id", carId).order("position", { ascending: true })
+        return db().from("car_images").select("public_url,storage_path,position,width,height,credit_text,credit_license,credit_license_url,source_url").eq("car_id", carId).order("position", { ascending: true })
             .then(function (res) {
                 if (res.error) return [];
                 return (res.data || []).filter(function (r) { return r.public_url || r.storage_path; })
-                    .map(function (r) { return r.public_url || r.storage_path; });
+                    .map(function (r) {
+                        return {
+                            url: r.public_url || r.storage_path,
+                            credit: r.credit_text || "",
+                            license: r.credit_license || "",
+                            licenseUrl: r.credit_license_url || "",
+                            sourceUrl: r.source_url || ""
+                        };
+                    });
             }).catch(function () { return []; });
     }
 
@@ -345,9 +353,46 @@
         });
     }
 
-    function signUp(email, password) {
+    // Egyptians type 01xxxxxxxxx, +201xxxxxxxxx or 00201xxxxxxxxx. Store E.164 (+20...).
+    function normalizePhone(raw) {
+        var s = String(raw || "").replace(/[\s\-().]/g, "");
+        if (!s) return "";
+        if (s.indexOf("+") === 0) s = s.slice(1);
+        if (s.indexOf("00") === 0) s = s.slice(2);
+        if (s.indexOf("20") === 0) return "+" + s;
+        if (s.indexOf("0") === 0) return "+20" + s.slice(1);
+        return "+20" + s;
+    }
+
+    function signUp(email, password, displayName, phone) {
         var redirect = location.origin + location.pathname.replace(/[^/]*$/, "") + "account.html";
-        return db().auth.signUp({ email: email, password: password, options: { emailRedirectTo: redirect } });
+        var meta = {};
+        var name = String(displayName || "").trim();
+        if (!name) name = String(email || "").split("@")[0];
+        if (name) meta.display_name = name;
+        var tel = normalizePhone(phone);
+        if (tel) meta.phone = tel;
+        return db().auth.signUp({ email: email, password: password, options: { emailRedirectTo: redirect, data: meta } });
+    }
+
+    function resetPassword(email) {
+        var redirect = location.origin + location.pathname.replace(/[^/]*$/, "") + "signin.html?reset=1";
+        return db().auth.resetPasswordForEmail(email, { redirectTo: redirect });
+    }
+
+    function googleEnabled() {
+        return !!(window.WW_CONFIG && window.WW_CONFIG.googleEnabled);
+    }
+
+    function signInWithGoogle() {
+        var redirect = location.origin + location.pathname.replace(/[^/]*$/, "") + "account.html";
+        return db().auth.signInWithOAuth({ provider: "google", options: { redirectTo: redirect } });
+    }
+
+    function displayNameOf(user) {
+        if (!user) return "";
+        var meta = user.user_metadata || {};
+        return meta.display_name || meta.full_name || meta.name || String(user.email || "").split("@")[0];
     }
 
     function signIn(email, password) {
@@ -597,7 +642,8 @@
         priceRange: priceRange, listPriceLine: listPriceLine, bandLabel: bandLabel,
         bodyLabel: bodyLabel, isCrossover: isCrossover, fuelLabel: fuelLabel, gearboxLabel: gearboxLabel, usesLabel: usesLabel,
         db: db, fetchCars: fetchCars, fetchCar: fetchCar, fetchCarsBySlugs: fetchCarsBySlugs, fetchImages: fetchImages, sourceUrl: sourceUrl,
-        authReady: authReady, signUp: signUp, signIn: signIn, signOut: signOut,
+        authReady: authReady, signUp: signUp, signIn: signIn, signOut: signOut, resetPassword: resetPassword,
+        normalizePhone: normalizePhone, googleEnabled: googleEnabled, signInWithGoogle: signInWithGoogle, displayNameOf: displayNameOf,
         user: function () { return state.user; }, requireAccount: requireAccount,
         compareList: compareList, compareCount: compareCount, compareHas: compareHas,
         compareToggle: compareToggle, compareClear: compareClear,

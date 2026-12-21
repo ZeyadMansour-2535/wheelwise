@@ -24,8 +24,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261221-28">
-<link rel="stylesheet" href="ui.css?v=20261221-28">
+<link rel="stylesheet" href="styles.css?v=20261221-29">
+<link rel="stylesheet" href="ui.css?v=20261221-29">
 <script>
 try { var l = localStorage.getItem("ww-lang"); if (l !== "ar" && l !== "en") { l = ((navigator.language||"").toLowerCase().indexOf("ar") === 0) ? "ar" : null; if (!l) { try { l = (Intl.DateTimeFormat().resolvedOptions().timeZone === "Africa/Cairo") ? "ar" : "en"; } catch(e) { l = "en"; } } }
 document.documentElement.setAttribute("lang", l); document.documentElement.setAttribute("dir", l === "ar" ? "rtl" : "ltr"); } catch (e) { }
@@ -34,62 +34,145 @@ try { var s = localStorage.getItem("ww-theme"); document.documentElement.setAttr
 </head>
 <body>
 <div id="chrome-top"></div>
+<main class="wrap auth-wrap">
 
-<main class="wrap">
-  <div class="auth-card">
-    <h1 id="authTitle" data-i18n="signin_title">Sign in</h1>
-    <p class="lead" data-i18n="signin_lead">An account keeps your quiz results, your saved cars and your compare list.</p>
-    <div class="auth-tabs">
-      <button type="button" id="tabIn" class="on" data-i18n="signin_tab_in">Sign in</button>
-      <button type="button" id="tabUp" data-i18n="signin_tab_up">Create account</button>
-    </div>
-    <form id="authForm">
-      <div class="field"><label for="email" data-i18n="signin_email">Email</label><input type="email" id="email" autocomplete="email" required></div>
-      <div class="field"><label for="password" data-i18n="signin_password">Password</label><input type="password" id="password" autocomplete="current-password" minlength="6" required></div>
-      <button class="btn btn-primary" type="submit" id="authSubmit" style="width:100%" data-i18n="signin_submit">Sign in</button>
-      <div class="form-msg" id="authMsg"></div>
+  <section class="auth-card">
+    <div class="auth-mark">WW</div>
+    <h1 data-i18n="auth_signin_title">Welcome back</h1>
+    <p class="lead" data-i18n="auth_signin_lead">Sign in to keep your saved cars, quiz results and compare list.</p>
+
+      <div class="auth-google-row">
+        <button type="button" class="btn btn-google" id="googleBtn">
+          <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.2 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-2.8-.4-4.1H24v7.8h12.5c-.3 2.1-1.6 5.2-4.7 7.3l7.6 5.9c4.5-4.2 6.7-10.3 6.7-16.9z"/><path fill="#FBBC05" d="M10.4 28.7A14.6 14.6 0 0 1 9.6 24c0-1.6.3-3.2.8-4.7l-7.8-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.8 2.4-8.3 2.4-6.4 0-11.7-3.7-13.6-9l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/></svg><span data-i18n="auth_google">Continue with Google</span>
+        </button>
+        <div class="auth-or"><span data-i18n="auth_or">or</span></div>
+      </div>
+
+    <form id="authForm" novalidate>
+      <div class="field">
+        <label for="email" data-i18n="auth_email">Email</label>
+        <input type="email" id="email" autocomplete="email" inputmode="email" required>
+        <p class="field-err" id="errEmail" role="alert"></p>
+      </div>
+      <div class="field">
+        <label for="password" data-i18n="auth_password">Password</label>
+        <div class="pw-wrap">
+          <input type="password" id="password" autocomplete="current-password" required>
+          <button type="button" class="pw-toggle" id="pwToggle" data-i18n="auth_show">Show</button>
+        </div>
+        <p class="field-err" id="errPassword" role="alert"></p>
+      </div>
+      <button class="btn btn-primary auth-submit" type="submit" id="authSubmit"><span data-i18n="auth_signin_cta">Sign in</span></button>
+      <p class="form-msg" id="authMsg" role="status"></p>
     </form>
-  </div>
+    <button type="button" class="link-btn" id="forgotBtn" data-i18n="auth_forgot">Forgot your password?</button>
+    <form id="forgotForm" class="auth-forgot" hidden novalidate>
+      <h2 data-i18n="auth_forgot_title">Reset your password</h2>
+      <p class="lead" data-i18n="auth_forgot_lead">We'll email you a link to set a new password.</p>
+      <div class="field">
+        <label for="resetEmail" data-i18n="auth_email">Email</label>
+        <input type="email" id="resetEmail" autocomplete="email">
+      </div>
+      <button class="btn btn-primary auth-submit" type="submit" id="resetSubmit"><span data-i18n="auth_forgot_cta">Send reset link</span></button>
+      <p class="form-msg" id="resetMsg" role="status"></p>
+    </form>
+    <p class="auth-switch"><span data-i18n="auth_no_account">New here?</span> <a href="signup.html" data-i18n="auth_signup_cta">Create account</a></p>
+    <p class="auth-fine" data-i18n="auth_terms_note">By continuing you agree to our Terms and Privacy Policy.</p>
+  </section>
+
 </main>
 <div id="chrome-bottom"></div>
 <script src="vendor/supabase-js.js"></script>
-<script src="supabase-config.js?v=20261221-28"></script>
-<script src="i18n.js?v=20261221-28"></script>
-<script src="app.js?v=20261221-28"></script>
+<script src="supabase-config.js?v=20261221-29"></script>
+<script src="i18n.js?v=20261221-29"></script>
+<script src="app.js?v=20261221-29"></script>
 <script>
+
 document.addEventListener("DOMContentLoaded", function () {
-  var W = window.WW, mode = "in";
-  function setMode(m) {
-    mode = m;
-    document.getElementById("tabIn").classList.toggle("on", m === "in");
-    document.getElementById("tabUp").classList.toggle("on", m === "up");
-    document.getElementById("authTitle").textContent = W.t(m === "in" ? "signin_title" : "signup_title");
-    document.getElementById("authSubmit").textContent = W.t(m === "in" ? "signin_submit" : "signup_submit");
-    document.getElementById("authMsg").textContent = "";
+  var W = window.WW;
+  var emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  function $(id) { return document.getElementById(id); }
+  function setErr(input, errEl, msg) {
+    if (errEl) errEl.textContent = msg || "";
+    if (input) input.setAttribute("aria-invalid", msg ? "true" : "false");
+    return !msg;
   }
-  document.getElementById("tabIn").addEventListener("click", function () { setMode("in"); });
-  document.getElementById("tabUp").addEventListener("click", function () { setMode("up"); });
-  document.getElementById("authForm").addEventListener("submit", function (e) {
-    e.preventDefault();
-    var email = document.getElementById("email").value.trim();
-    var pw = document.getElementById("password").value;
-    var msg = document.getElementById("authMsg");
-    msg.className = "form-msg";
-    msg.textContent = W.t("signin_working");
-    var p = mode === "in" ? W.signIn(email, pw) : W.signUp(email, pw);
-    p.then(function (res) {
-      if (res.error) { msg.className = "form-msg err"; msg.textContent = res.error.message; return; }
-      if (mode === "up") {
-        if (res.data && res.data.session) { location.href = "account.html"; return; }
-        msg.className = "form-msg ok";
-        msg.textContent = W.t("signin_check_email");
-        return;
-      }
-      location.href = "account.html";
-    }).catch(function (err) { msg.className = "form-msg err"; msg.textContent = err.message; });
+  function busy(btn, on, label) {
+    if (!btn) return;
+    btn.disabled = on;
+    btn.classList.toggle("is-busy", on);
+    if (label) btn.querySelector("span").textContent = on ? W.t("auth_working") : W.t(label);
+  }
+  function friendly(err) {
+    var m = (err && (err.message || err.error_description || "")) + "";
+    var c = (err && err.code) || "";
+    if (/already registered|already exists/i.test(m) || c === "user_already_exists") return W.t("auth_err_exists");
+    if (/invalid login|invalid credentials|invalid_grant/i.test(m)) return W.t("auth_err_credentials");
+    if (/email not confirmed/i.test(m)) return W.t("auth_check_email");
+    return W.t("auth_err_generic");
+  }
+  var pw = $("password"), toggle = $("pwToggle");
+  if (toggle) toggle.addEventListener("click", function () {
+    var showing = pw.type === "text";
+    pw.type = showing ? "password" : "text";
+    toggle.textContent = W.t(showing ? "auth_show" : "auth_hide");
+    toggle.setAttribute("aria-pressed", showing ? "false" : "true");
   });
-  W.mount({ render: function () { setMode(mode); } });
+  var g = $("googleBtn");
+  if (g) {
+    var on = W.googleEnabled();
+    g.disabled = !on;
+    g.title = on ? "" : W.t("auth_google_unavailable");
+    g.addEventListener("click", function () {
+      if (!on) return;
+      g.disabled = true;
+      W.signInWithGoogle().then(function (r) {
+        if (r && r.error) { g.disabled = false; $("authMsg").textContent = friendly(r.error); }
+      });
+    });
+  }
+
+  var email = $("email"), pass = $("password"), msg = $("authMsg"), submit = $("authSubmit");
+  function validEmail() { return setErr(email, $("errEmail"), emailRe.test(email.value.trim()) ? "" : W.t("auth_err_email")); }
+  function validPass() { return setErr(pass, $("errPassword"), pass.value.length >= 8 ? "" : W.t("auth_err_password")); }
+  email.addEventListener("blur", validEmail);
+  pass.addEventListener("blur", validPass);
+  $("authForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    msg.textContent = "";
+    if (!validEmail() | !validPass()) return;
+    busy(submit, true, "auth_signin_cta");
+    W.signIn(email.value.trim(), pass.value).then(function (res) {
+      busy(submit, false, "auth_signin_cta");
+      if (res && res.error) { msg.textContent = friendly(res.error); return; }
+      location.href = "account.html";
+    }).catch(function (err) {
+      busy(submit, false, "auth_signin_cta");
+      msg.textContent = friendly(err);
+    });
+  });
+  $("forgotBtn").addEventListener("click", function () {
+    var f = $("forgotForm");
+    f.hidden = !f.hidden;
+    $("forgotBtn").hidden = !f.hidden;
+    if (!f.hidden) { $("resetEmail").value = email.value.trim(); $("resetEmail").focus(); }
+  });
+  $("forgotForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var re = $("resetEmail").value.trim();
+    var rm = $("resetMsg"), rb = $("resetSubmit");
+    if (!emailRe.test(re)) { rm.textContent = W.t("auth_err_email"); return; }
+    busy(rb, true, "auth_forgot_cta");
+    W.resetPassword(re).then(function () {
+      busy(rb, false, "auth_forgot_cta");
+      rm.textContent = W.t("auth_forgot_sent");
+    }).catch(function () {
+      busy(rb, false, "auth_forgot_cta");
+      rm.textContent = W.t("auth_forgot_sent");
+    });
+  });
 });
+
 </script>
 </body>
 </html>
