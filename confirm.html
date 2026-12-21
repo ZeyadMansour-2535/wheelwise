@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Confirm your email – WheelWise</title>
+<meta name="description" content="Enter the six-digit code we emailed you to confirm your WheelWise account.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="WheelWise">
+<meta property="og:title" content="Sign in – WheelWise">
+<meta property="og:description" content="Enter the six-digit code we emailed you to confirm your WheelWise account.">
+<meta property="og:url" content="https://zeyadmansour-2535.github.io/wheelwise/confirm.html">
+<meta property="og:image" content="https://zeyadmansour-2535.github.io/wheelwise/img/renault-megane-2026.jpg">
+<meta property="og:image:width" content="1050">
+<meta property="og:image:height" content="607">
+<meta property="og:locale" content="en_EG">
+<meta property="og:locale:alternate" content="ar_EG">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Sign in – WheelWise">
+<meta name="twitter:description" content="Enter the six-digit code we emailed you to confirm your WheelWise account.">
+<meta name="twitter:image" content="https://zeyadmansour-2535.github.io/wheelwise/img/renault-megane-2026.jpg">
+<meta name="theme-color" content="#08090A">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=20261221-46">
+<link rel="stylesheet" href="ui.css?v=20261221-46">
+<script>
+try { var l = localStorage.getItem("ww-lang"); if (l !== "ar" && l !== "en") { l = ((navigator.language||"").toLowerCase().indexOf("ar") === 0) ? "ar" : null; if (!l) { try { l = (Intl.DateTimeFormat().resolvedOptions().timeZone === "Africa/Cairo") ? "ar" : "en"; } catch(e) { l = "en"; } } }
+document.documentElement.setAttribute("lang", l); document.documentElement.setAttribute("dir", l === "ar" ? "rtl" : "ltr"); } catch (e) { }
+try { var s = localStorage.getItem("ww-theme"); document.documentElement.setAttribute("data-theme", s === "light" ? "light" : "dark"); } catch (e) { }
+</script>
+</head>
+<body>
+<div id="chrome-top"></div>
+<main class="wrap auth-wrap">
+  <section class="auth-card">
+    <div class="auth-mark">WW</div>
+    <h1 data-i18n="cnf_title">Confirm your email</h1>
+    <p class="lead" id="cnfLead" data-i18n="cnf_lead">We sent a six-digit code to your email. Enter it to finish creating your account.</p>
+
+    <form id="cnfForm" novalidate>
+      <div class="field">
+        <label for="email" data-i18n="cnf_email">Email</label>
+        <input type="email" id="email" autocomplete="email" inputmode="email" required>
+        <p class="field-err" id="errEmail" role="alert"></p>
+      </div>
+      <div class="field">
+        <label for="code" data-i18n="cnf_code">Confirmation code</label>
+        <input type="text" id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456" required>
+        <p class="field-hint" data-i18n="cnf_code_hint">The six-digit code in the email.</p>
+      </div>
+      <button class="btn btn-primary auth-submit" type="submit" id="cnfBtn"><span data-i18n="cnf_submit">Confirm and sign in</span></button>
+      <p class="form-msg" id="cnfMsg" role="status"></p>
+      <button type="button" class="link-btn" id="resendBtn" data-i18n="cnf_resend">Send a new code</button>
+    </form>
+
+    <div class="auth-links">
+      <a class="link-btn" href="signin.html" data-i18n="cnf_back">Back to sign in</a>
+    </div>
+  </section>
+</main>
+<div id="chrome-bottom"></div>
+<script src="vendor/supabase-js.js"></script>
+<script src="supabase-config.js?v=20261221-46"></script>
+<script src="i18n.js?v=20261221-46"></script>
+<script src="app.js?v=20261221-46"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  var W = window.WW;
+  if (W.applyI18n) { try { W.applyI18n(document); } catch (e) { } }
+  function $(id) { return document.getElementById(id); }
+  var emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  var pending = "";
+  try { pending = sessionStorage.getItem("ww-pending-email") || ""; } catch (e) { }
+  var fromQuery = (new URLSearchParams(location.search)).get("email") || "";
+  var start = fromQuery || pending;
+  if (start) { $("email").value = start; }
+  function lead() {
+    var v = $("email").value.trim();
+    $("cnfLead").textContent = W.t("cnf_lead", { email: v || W.t("cnf_email") });
+  }
+  lead();
+  $("email").addEventListener("input", lead);
+  function busy(on) {
+    var b = $("cnfBtn");
+    b.disabled = on;
+    b.querySelector("span").textContent = on ? W.t("auth_working") : W.t("cnf_submit");
+  }
+  $("cnfForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var msg = $("cnfMsg");
+    msg.className = "form-msg";
+    var em = $("email").value.trim();
+    var code = $("code").value.replace(/\s+/g, "");
+    if (!emailRe.test(em)) { $("errEmail").textContent = W.t("auth_err_email"); return; }
+    $("errEmail").textContent = "";
+    if (!code) { msg.className = "form-msg err"; msg.textContent = W.t("cnf_err"); return; }
+    busy(true);
+    W.db().auth.verifyOtp({ email: em, token: code, type: "signup" }).then(function (r) {
+      busy(false);
+      if (r && r.error) { msg.className = "form-msg err"; msg.textContent = W.t("cnf_err"); return; }
+      msg.className = "form-msg ok"; msg.textContent = W.t("cnf_ok");
+      try { sessionStorage.removeItem("ww-pending-email"); } catch (e) { }
+      setTimeout(function () { location.href = "account.html"; }, 900);
+    }).catch(function () {
+      busy(false);
+      msg.className = "form-msg err"; msg.textContent = W.t("cnf_err");
+    });
+  });
+  $("resendBtn").addEventListener("click", function () {
+    var em = $("email").value.trim();
+    var msg = $("cnfMsg");
+    msg.className = "form-msg";
+    if (!emailRe.test(em)) { $("errEmail").textContent = W.t("auth_err_email"); return; }
+    W.db().auth.resend({ type: "signup", email: em }).then(function () {
+      msg.className = "form-msg ok"; msg.textContent = W.t("cnf_resend_sent");
+    }).catch(function () {
+      msg.className = "form-msg ok"; msg.textContent = W.t("cnf_resend_sent");
+    });
+  });
+  W.mount({});
+});
+</script>
+</body>
+</html>
