@@ -126,17 +126,23 @@
 
     function ask(question, cars) {
         // A model endpoint, when configured, answers first and falls back to the catalogue.
-        if (window.WW_CHAT_ENDPOINT) {
-            return fetch(window.WW_CHAT_ENDPOINT, {
+        var endpoint = window.WW_CHAT_ENDPOINT || (window.WW_CONFIG && window.WW_CONFIG.chatEndpoint);
+        var anonKey = window.WW_CONFIG && window.WW_CONFIG.supabaseAnonKey;
+        if (endpoint) {
+            return fetch(endpoint, {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": "Bearer " + (anonKey || ""),
+                    "apikey": anonKey || ""
+                },
                 body: JSON.stringify({ question: question, lang: W.lang() })
             }).then(function (r) {
                 if (!r.ok) throw new Error("chat " + r.status);
                 return r.json();
             }).then(function (data) {
                 if (!data || !data.answer) throw new Error("empty answer");
-                return { kind: data.source === "web" ? "web" : "catalogue", text: data.answer, cars: (data.cars || []), remote: true };
+                return { kind: (data.source === "general" || data.source === "web") ? "general" : "catalogue", text: data.answer, cars: (data.cars || []), remote: true };
             }).catch(function () { return localAnswer(question, cars); });
         }
         return Promise.resolve(localAnswer(question, cars));
@@ -167,7 +173,7 @@
             var W = window.WW;
             bubble(esc(q), "user");
             window.WWChat.ask(q, cars).then(function (res) {
-                var tag = res.kind === "web" ? W.t("chat_from_web") : W.t("chat_from_site");
+                var tag = res.kind === "web" ? W.t("chat_from_web") : (res.kind === "general" ? W.t("chat_from_general") : W.t("chat_from_site"));
                 var carsHtml = "";
                 if (res.cars && res.cars.length) {
                     carsHtml = '<div class="chat-cars">' + res.cars.map(function (c) {
