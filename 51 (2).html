@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WheelWise – Compare cars</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css?v=20261221-10">
+    <script>
+        try {
+            var saved = localStorage.getItem("ww-theme");
+            document.documentElement.setAttribute("data-theme", saved === "light" ? "light" : "dark");
+        } catch (e) { }
+    </script>
+</head>
+
+<body>
+
+    <header class="nav">
+        <div class="wrap nav-inner">
+            <a class="brand" href="11.html">
+                <span class="monogram">WW</span>
+                <span class="wordmark">WheelWise</span>
+                <span class="brand-tag">Egypt</span>
+            </a>
+            <nav class="nav-links">
+                <a href="11.html">Home</a>
+                <a href="11.html#showroom">Cars</a>
+                <a href="21.html">Quiz</a>
+                <a href="51.html" class="active">Compare</a>
+            </nav>
+            <div class="nav-actions">
+                <button class="icon-btn" data-theme-toggle type="button">☾</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="wrap">
+        <div class="page-head">
+            <div class="eyebrow">Every model, side by side</div>
+            <h1>Compare the catalogue</h1>
+            <p id="sub">Loading the catalogue…</p>
+        </div>
+        <div id="output"><div class="loading">Loading…</div></div>
+    </main>
+
+    <footer class="footer">
+        <div class="wrap footer-bottom" style="margin-top:0;border-top:none;">
+            <span>© 2026 WheelWise. Prices are price-guide values from contactcars.com, read December 2026.</span>
+        </div>
+    </footer>
+
+    <script src="vendor/supabase-js.js"></script>
+    <script src="supabase-config.js?v=20261221-10"></script>
+    <script src="app.js?v=20261221-10"></script>
+    <script>
+        function row(car) {
+            var W = window.WW;
+            var uses = (car.use_cases || []).map(function (u) {
+                return { city: 'City', offroad: 'Off-road', longdrive: 'Long drives' }[u] || u;
+            }).join(' · ');
+            return '<tr>' +
+                '<td>' + W.photo(car) + '</td>' +
+                '<td class="name">' + W.escapeHtml(W.shortTitle(car)) + '</td>' +
+                '<td class="num">' + W.formatEGP(car.price_egp) + '<span class="price-note">' + W.escapeHtml(W.PRICE_NOTE) + '</span></td>' +
+                '<td>' + W.escapeHtml(car.body_type) + '</td>' +
+                '<td>' + W.escapeHtml(car.fuel_type) + '</td>' +
+                '<td>' + W.escapeHtml(car.transmission) + '</td>' +
+                '<td class="num">' + W.escapeHtml(car.seats === null || car.seats === undefined ? '—' : car.seats) + '</td>' +
+                '<td class="num">' + W.escapeHtml(car.power_hp ? car.power_hp + ' hp' : '—') + '</td>' +
+                '<td>' + W.escapeHtml(uses) + '</td>' +
+                '<td><a class="btn btn-ghost" href="car.html?slug=' + encodeURIComponent(car.slug) + '">View</a></td>' +
+                '</tr>';
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            var W = window.WW;
+            W.fetchCars().then(function (cars) {
+                if (!cars.length) throw new Error('The catalogue is empty.');
+                document.getElementById('sub').textContent =
+                    cars.length + ' models, cheapest first. Prices are price-guide values from contactcars.com; each row carries the month they were read.';
+                document.getElementById('output').innerHTML =
+                    '<div class="table-wrap"><table><thead><tr>' +
+                    '<th>Car</th><th>Model</th><th>Price</th><th>Body</th><th>Fuel</th><th>Gearbox</th>' +
+                    '<th>Seats</th><th>Power</th><th>Best for</th><th></th>' +
+                    '</tr></thead><tbody>' + cars.map(row).join('') + '</tbody></table></div>' +
+                    '<p class="foot-note">Sources: the contactcars.com price guide, read December 2026. These are guide values, not a distributor price list. ' +
+                    'Prices move often — check the source on each car page before buying.</p>';
+            }).catch(function (err) {
+                document.getElementById('output').innerHTML =
+                    '<div class="notice"><h2>Could not load the catalogue</h2><p>' + W.escapeHtml(err.message) +
+                    '</p><a class="btn btn-ghost" href="51.html">Try again</a></div>';
+            });
+        });
+    </script>
+
+</body>
+
+</html>
