@@ -351,12 +351,22 @@
 
     function scoreCars(cars, answers) {
         var a = answers || {};
-        return cars.filter(function (car) { return breaks(car, a).length === 0; })
+        var scored = cars.filter(function (car) { return breaks(car, a).length === 0; })
             .map(function (car) { return scoreOne(car, a); })
             .sort(function (x, y) {
                 if (y.score !== x.score) return y.score - x.score;
                 return (num(x.car.price_egp) || 0) - (num(y.car.price_egp) || 0);
             });
+        // One row per trim in the catalogue, but the quiz ranks cars: keep the best
+        // fitting trim of each model so a single model cannot fill the top three.
+        var seenModel = {}, perModel = [];
+        scored.forEach(function (row) {
+            var key = (row.car.make + " " + row.car.model).toLowerCase();
+            if (seenModel[key]) return;
+            seenModel[key] = true;
+            perModel.push(row);
+        });
+        return perModel;
     }
 
     // What the results page uses: the top three when something fits, otherwise the
