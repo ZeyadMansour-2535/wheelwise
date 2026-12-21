@@ -1,127 +1,436 @@
-// WheelWise – shared behaviour: theme, database access, quiz scoring.
+// WheelWise – shared behaviour: chrome, language, data, accounts, saved cars, compare.
 (function () {
     "use strict";
 
-    /* ---------- theme (persisted in localStorage, applied before paint) ---------- */
-
+    var LANG_KEY = "ww-lang";
     var THEME_KEY = "ww-theme";
+    var CARS_KEY = "ww-cars-cache-v3";
+    var CARS_TTL = 30 * 60 * 1000;
 
-    function currentTheme() {
-        return document.documentElement.getAttribute("data-theme") || "dark";
+    /* ---------------- language ---------------- */
+
+    function detectLang() {
+        try {
+            var saved = localStorage.getItem(LANG_KEY);
+            if (saved === "en" || saved === "ar") return saved;
+        } catch (e) { }
+        try {
+            var tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+            var nav = (navigator.language || "").toLowerCase();
+            if (nav.indexOf("ar") === 0 || tz === "Africa/Cairo") return "ar";
+        } catch (e) { }
+        return "en";
     }
 
-    function syncThemeButtons() {
-        var dark = currentTheme() === "dark";
-        var buttons = document.querySelectorAll("[data-theme-toggle]");
-        for (var i = 0; i < buttons.length; i++) {
-            buttons[i].textContent = dark ? "\u263E" : "\u2600";
-            buttons[i].setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+    var lang = detectLang();
+
+    function t(key, vars) {
+        var dict = (window.WW_I18N && (window.WW_I18N[lang] || window.WW_I18N.en)) || {};
+        var s = dict[key];
+        if (s === undefined) s = (window.WW_I18N && window.WW_I18N.en[key]) || key;
+        if (vars) {
+            Object.keys(vars).forEach(function (k) {
+                s = s.replace(new RegExp("\\{" + k + "\\}", "g"), vars[k]);
+            });
+        }
+        return s;
+    }
+
+    function applyDirection() {
+        var html = document.documentElement;
+        html.setAttribute("lang", lang);
+        html.setAttribute("dir", lang === "ar" ? "rtl" : "ltr");
+    }
+
+    function applyI18n(root) {
+        root = root || document;
+        var nodes = root.querySelectorAll("[data-i18n]");
+        for (var i = 0; i < nodes.length; i++) {
+            nodes[i].textContent = t(nodes[i].getAttribute("data-i18n"));
+        }
+        var ph = root.querySelectorAll("[data-i18n-ph]");
+        for (var j = 0; j < ph.length; j++) {
+            ph[j].setAttribute("placeholder", t(ph[j].getAttribute("data-i18n-ph")));
+        }
+        var aria = root.querySelectorAll("[data-i18n-aria]");
+        for (var k = 0; k < aria.length; k++) {
+            aria[k].setAttribute("aria-label", t(aria[k].getAttribute("data-i18n-aria")));
+        }
+        var blocks = document.querySelectorAll("[data-lang]");
+        for (var b = 0; b < blocks.length; b++) {
+            blocks[b].style.display = blocks[b].getAttribute("data-lang") === lang ? "" : "none";
         }
     }
+
+    var langListeners = [];
+
+    function setLang(next) {
+        lang = next === "ar" ? "ar" : "en";
+        try { localStorage.setItem(LANG_KEY, lang); } catch (e) { }
+        applyDirection();
+        renderChrome();
+        applyI18n(document);
+        langListeners.forEach(function (fn) { try { fn(lang); } catch (e) { console.error(e); } });
+        document.dispatchEvent(new CustomEvent("ww:lang"));
+    }
+
+    function onLang(fn) { langListeners.push(fn); }
+
+    /* ---------------- formatting ---------------- */
+
+    var AR_MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+    var EN_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+    function fmtEGP(v) {
+        if (v === null || v === undefined || v === "") return t("na");
+        return Number(v).toLocaleString("en-US") + " EGP";
+    }
+
+    function fmtNum(v) {
+        if (v === null || v === undefined || v === "") return t("na");
+        return Number(v).toLocaleString("en-US");
+    }
+
+    function fmtDate(iso) {
+        if (!iso) return "";
+        var p = String(iso).slice(0, 10).split("-");
+        if (p.length !== 3) return iso;
+        var months = lang === "ar" ? AR_MONTHS : EN_MONTHS;
+        return Number(p[2]) + " " + months[Number(p[1]) - 1] + " " + p[0];
+    }
+
+    // Arabic plurals for counted nouns: 1, 2, 3-10, 11+.
+    function plural(n, one, two, few, many) {
+        if (lang !== "ar") return n === 1 ? one : few;
+        if (n === 1) return one;
+        if (n === 2) return two;
+        if (n >= 3 && n <= 10) return few;
+        return many;
+    }
+
+    function carsWord(n) {
+        if (lang === "ar") return n + " " + plural(n, "عربية", "عربيتين", "عربيات", "عربية");
+        return n + (n === 1 ? " car" : " cars");
+    }
+
+    function trimsWord(n) {
+        if (lang === "ar") return n + " " + plural(n, "فئة", "فئتين", "فئات", "فئة");
+        return n + (n === 1 ? " trim" : " trims");
+    }
+
+    function modelsWord(n) {
+        if (lang === "ar") return n + " " + plural(n, "موديل", "موديلين", "موديلات", "موديل");
+        return n + (n === 1 ? " model" : " models");
+    }
+
+    function escapeHtml(v) {
+        return String(v === null || v === undefined ? "" : v)
+            .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+    }
+
+    function metaLine(parts) {
+        return parts.filter(function (p) { return p !== null && p !== undefined && p !== ""; }).join(" · ");
+    }
+
+    /* ---------------- theme ---------------- */
+
+    function currentTheme() { return document.documentElement.getAttribute("data-theme") || "dark"; }
 
     function toggleTheme() {
         var next = currentTheme() === "dark" ? "light" : "dark";
         document.documentElement.setAttribute("data-theme", next);
         try { localStorage.setItem(THEME_KEY, next); } catch (e) { }
-        syncThemeButtons();
+        renderChrome();
     }
 
-    document.addEventListener("DOMContentLoaded", function () {
-        syncThemeButtons();
-        var buttons = document.querySelectorAll("[data-theme-toggle]");
-        for (var i = 0; i < buttons.length; i++) {
-            buttons[i].addEventListener("click", function (event) {
-                event.preventDefault();
-                toggleTheme();
-            });
-        }
-    });
+    /* ---------------- chrome (header + footer) ---------------- */
 
-    /* ---------- database ---------- */
+    function navItems() {
+        return [
+            { href: "index.html", key: "nav_home", id: "home" },
+            { href: "cars.html", key: "nav_cars", id: "cars" },
+            { href: "quiz.html", key: "nav_quiz", id: "quiz" },
+            { href: "compare.html", key: "nav_compare", id: "compare" },
+            { href: "account.html", key: "nav_account", id: "account" }
+        ];
+    }
+
+    function currentPage() {
+        var f = (location.pathname.split("/").pop() || "index.html").toLowerCase();
+        if (f === "" || f === "index.html" || f === "11.html") return "home";
+        if (f.indexOf("cars") === 0 || f === "51.html") return "cars";
+        if (f.indexOf("quiz") === 0 || f === "21.html") return "quiz";
+        if (f.indexOf("compare") === 0) return "compare";
+        if (f.indexOf("account") === 0 || f.indexOf("signin") === 0) return "account";
+        if (f.indexOf("car") === 0) return "cars";
+        return "";
+    }
+
+    function accountLabel() {
+        if (state.user && state.user.email) return state.user.email.split("@")[0];
+        return t("nav_signin");
+    }
+
+    function renderChrome() {
+        var top = document.getElementById("chrome-top");
+        var bottom = document.getElementById("chrome-bottom");
+        var dark = currentTheme() === "dark";
+        var page = currentPage();
+        var cmp = compareCount();
+        if (top) {
+            top.innerHTML =
+                '<header class="nav">' +
+                '<div class="wrap nav-inner">' +
+                '<a class="brand" href="index.html">' +
+                '<span class="monogram">WW</span>' +
+                '<span class="wordmark">WheelWise</span>' +
+                '</a>' +
+                '<button class="menu-btn" type="button" id="menuBtn" aria-expanded="false" aria-controls="navLinks" aria-label="' + t("menu") + '">' +
+                '<span></span><span></span><span></span></button>' +
+                '<nav class="nav-links" id="navLinks">' +
+                navItems().map(function (n) {
+                    var badge = (n.id === "compare" && cmp) ? '<span class="nav-badge">' + cmp + "</span>" : "";
+                    return '<a href="' + n.href + '"' + (page === n.id ? ' class="active"' : "") + ">" + t(n.key) + badge + "</a>";
+                }).join("") +
+                "</nav>" +
+                '<div class="nav-actions">' +
+                '<button class="lang-btn" type="button" id="langBtn" aria-label="' + t("switch_lang") + '">' + (lang === "ar" ? "EN" : "العربية") + "</button>" +
+                '<button class="icon-btn" type="button" id="themeBtn" aria-label="' + t(dark ? "to_light" : "to_dark") + '">' + (dark ? "\u263E" : "\u2600") + "</button>" +
+                "</div></div></header>";
+            var btn = document.getElementById("menuBtn");
+            var links = document.getElementById("navLinks");
+            if (btn && links) {
+                btn.addEventListener("click", function () {
+                    var open = links.classList.toggle("open");
+                    btn.setAttribute("aria-expanded", open ? "true" : "false");
+                });
+            }
+            var lb = document.getElementById("langBtn");
+            if (lb) lb.addEventListener("click", function () { setLang(lang === "ar" ? "en" : "ar"); });
+            var tb = document.getElementById("themeBtn");
+            if (tb) tb.addEventListener("click", function () { toggleTheme(); });
+        }
+        if (bottom) {
+            bottom.innerHTML =
+                '<footer class="footer"><div class="wrap">' +
+                '<div class="footer-grid">' +
+                '<div class="footer-brand">' +
+                '<div class="brand"><span class="monogram">WW</span><span class="wordmark">WheelWise</span></div>' +
+                "<p>" + t("footer_blurb") + "</p></div>" +
+                "<div><h4>" + t("footer_explore") + "</h4><ul>" +
+                navItems().slice(0, 4).map(function (n) { return '<li><a href="' + n.href + '">' + t(n.key) + "</a></li>"; }).join("") +
+                "</ul></div>" +
+                "<div><h4>" + t("footer_data") + "</h4><ul>" +
+                "<li>" + t("footer_prices_from") + "</li>" +
+                "<li>" + t("footer_read") + "</li>" +
+                "<li>" + t("footer_currency") + "</li>" +
+                "<li>" + t("footer_source") + "</li></ul></div>" +
+                "<div><h4>" + t("footer_legal") + "</h4><ul>" +
+                '<li><a href="privacy.html">' + t("privacy") + "</a></li>" +
+                '<li><a href="terms.html">' + t("terms") + "</a></li>" +
+                '<li><a href="cookies.html">' + t("cookies") + "</a></li>" +
+                "</ul></div></div>" +
+                '<div class="footer-bottom"><span>' + t("footer_copy") + "</span>" +
+                '<span class="legal">' + t("footer_built") + "</span></div>" +
+                "</div></footer>";
+        }
+    }
+
+    /* ---------------- database ---------------- */
 
     var client = null;
+    var state = { user: null, ready: null };
 
     function db() {
         if (!client) {
-            if (!window.supabase || !window.supabase.createClient) {
-                throw new Error("Supabase library failed to load.");
-            }
-            client = window.supabase.createClient(
-                window.WW_CONFIG.supabaseUrl,
-                window.WW_CONFIG.supabaseAnonKey
-            );
+            if (!window.supabase || !window.supabase.createClient) throw new Error("Supabase library failed to load.");
+            client = window.supabase.createClient(window.WW_CONFIG.supabaseUrl, window.WW_CONFIG.supabaseAnonKey);
         }
         return client;
     }
 
+    // Only the columns a list view needs: the table carries long text fields we do not use here.
+    var LIST_COLS = "slug,make,model,model_year,trim,price_egp,price_official_egp,price_market_egp,body_type,fuel_type,transmission,seats,image_path,use_cases,tech_level,budget_band,power_hp,summary";
+
+    function cachedCars() {
+        try {
+            var raw = sessionStorage.getItem(CARS_KEY);
+            if (!raw) return null;
+            var box = JSON.parse(raw);
+            if (!box || !box.at || (Date.now() - box.at) > CARS_TTL) return null;
+            return box.rows;
+        } catch (e) { return null; }
+    }
+
     function fetchCars() {
-        return db()
-            .from("cars")
-            .select("*")
-            .order("price_egp", { ascending: true })
+        var hit = cachedCars();
+        if (hit) return Promise.resolve(hit);
+        return db().from("cars").select(LIST_COLS).order("price_egp", { ascending: true })
             .then(function (res) {
                 if (res.error) throw new Error(res.error.message);
-                return res.data || [];
+                var rows = res.data || [];
+                try { sessionStorage.setItem(CARS_KEY, JSON.stringify({ at: Date.now(), rows: rows })); } catch (e) { }
+                return rows;
             });
     }
 
     function fetchCar(slug) {
-        return db()
-            .from("cars")
-            .select("*")
-            .eq("slug", slug)
-            .limit(1)
+        return db().from("cars").select("*").eq("slug", slug).limit(1)
             .then(function (res) {
                 if (res.error) throw new Error(res.error.message);
                 return (res.data && res.data[0]) || null;
             });
     }
 
-    function saveQuizResult(answers, ranked) {
-        var scores = ranked.map(function (row) {
-            return { slug: row.car.slug, score: Math.round(row.score * 10) / 10 };
-        });
-        return db()
-            .from("quiz_results")
-            .insert({
-                answers: answers,
-                top_car_slug: ranked.length ? ranked[0].car.slug : null,
-                scores: scores
-            })
+    function fetchCarsBySlugs(slugs) {
+        if (!slugs.length) return Promise.resolve([]);
+        return db().from("cars").select(LIST_COLS).in("slug", slugs)
             .then(function (res) {
-                // A failed insert must not break the user's result page.
-                if (res.error) console.warn("quiz_results insert failed:", res.error.message);
-                return !res.error;
+                if (res.error) throw new Error(res.error.message);
+                var rows = res.data || [];
+                return slugs.map(function (s) { return rows.filter(function (r) { return r.slug === s; })[0]; }).filter(Boolean);
             });
     }
 
-    /* ---------- formatting ---------- */
+    /* ---------------- accounts ---------------- */
 
-    var PRICE_NOTE = "دليل أسعار contactcars — ديسمبر 2026";
-
-    function formatEGP(value) {
-        if (value === null || value === undefined) return "—";
-        return Number(value).toLocaleString("en-US") + " EGP";
+    function authReady() {
+        if (state.ready) return state.ready;
+        state.ready = db().auth.getSession().then(function (res) {
+            state.user = (res.data && res.data.session && res.data.session.user) || null;
+            return state.user;
+        }).catch(function () { return null; });
+        return state.ready;
     }
 
-    function formatDate(iso) {
-        if (!iso) return "";
-        var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-        var parts = String(iso).slice(0, 10).split("-");
-        if (parts.length !== 3) return iso;
-        return Number(parts[2]) + " " + months[Number(parts[1]) - 1] + " " + parts[0];
+    function onAuth(cb) {
+        db().auth.onAuthStateChange(function (_event, session) {
+            state.user = (session && session.user) || null;
+            renderChrome();
+            cb(state.user);
+        });
     }
+
+    function signUp(email, password) {
+        var redirect = location.origin + location.pathname.replace(/[^/]*$/, "") + "account.html";
+        return db().auth.signUp({ email: email, password: password, options: { emailRedirectTo: redirect } });
+    }
+
+    function signIn(email, password) {
+        return db().auth.signInWithPassword({ email: email, password: password });
+    }
+
+    function signOut() { return db().auth.signOut(); }
+
+    function requireAccount() { return !!(window.WW_CONFIG && window.WW_CONFIG.requireAccount); }
+
+    /* ---------------- saved cars and compare (local + account) ---------------- */
+
+    function readList(key) {
+        try {
+            var raw = localStorage.getItem(key);
+            var arr = raw ? JSON.parse(raw) : [];
+            return Array.isArray(arr) ? arr : [];
+        } catch (e) { return []; }
+    }
+
+    function writeList(key, arr) {
+        try { localStorage.setItem(key, JSON.stringify(arr)); } catch (e) { }
+    }
+
+    var COMPARE_KEY = "ww-compare";
+    var SAVED_KEY = "ww-saved";
+
+    function compareList() { return readList(COMPARE_KEY); }
+    function compareCount() { return compareList().length; }
+    function compareHas(slug) { return compareList().indexOf(slug) >= 0; }
+
+    function compareToggle(slug) {
+        var list = compareList();
+        var i = list.indexOf(slug);
+        if (i >= 0) {
+            list.splice(i, 1);
+            if (state.user) db().from("compare_items").delete().eq("user_id", state.user.id).eq("car_slug", slug).then(function () { });
+        } else {
+            if (list.length >= 3) return { ok: false, full: true };
+            list.push(slug);
+            if (state.user) db().from("compare_items").insert({ user_id: state.user.id, car_slug: slug }).then(function () { });
+        }
+        writeList(COMPARE_KEY, list);
+        renderChrome();
+        return { ok: true, added: i < 0, count: list.length };
+    }
+
+    function compareClear() {
+        writeList(COMPARE_KEY, []);
+        if (state.user) db().from("compare_items").delete().eq("user_id", state.user.id).then(function () { });
+        renderChrome();
+    }
+
+    function savedList() { return readList(SAVED_KEY); }
+    function savedHas(slug) { return savedList().indexOf(slug) >= 0; }
+
+    function savedToggle(slug) {
+        var list = savedList();
+        var i = list.indexOf(slug);
+        if (i >= 0) {
+            list.splice(i, 1);
+            if (state.user) db().from("saved_cars").delete().eq("user_id", state.user.id).eq("car_slug", slug).then(function () { });
+        } else {
+            list.push(slug);
+            if (state.user) db().from("saved_cars").insert({ user_id: state.user.id, car_slug: slug }).then(function () { });
+        }
+        writeList(SAVED_KEY, list);
+        return { saved: i < 0, count: list.length };
+    }
+
+    // Merge whatever this browser did while signed out into the account, then keep the account copy.
+    function syncAccount() {
+        if (!state.user) return Promise.resolve();
+        var uid = state.user.id;
+        var localCmp = compareList(), localSaved = savedList();
+        var work = [];
+        localCmp.forEach(function (s) { work.push(db().from("compare_items").insert({ user_id: uid, car_slug: s }).then(function () { })); });
+        localSaved.forEach(function (s) { work.push(db().from("saved_cars").insert({ user_id: uid, car_slug: s }).then(function () { })); });
+        return Promise.all(work).catch(function () { }).then(function () {
+            return Promise.all([
+                db().from("compare_items").select("car_slug").eq("user_id", uid),
+                db().from("saved_cars").select("car_slug").eq("user_id", uid)
+            ]);
+        }).then(function (res) {
+            if (res[0] && !res[0].error) writeList(COMPARE_KEY, (res[0].data || []).map(function (r) { return r.car_slug; }).slice(0, 3));
+            if (res[1] && !res[1].error) writeList(SAVED_KEY, (res[1].data || []).map(function (r) { return r.car_slug; }));
+            renderChrome();
+        }).catch(function () { });
+    }
+
+    /* ---------------- car helpers ---------------- */
 
     function title(car) {
         return car.make + " " + car.model + " " + car.model_year + (car.trim ? " " + car.trim : "");
     }
 
-    function shortTitle(car) {
-        return car.make + " " + car.model + " " + car.model_year;
+    function shortTitle(car) { return car.make + " " + car.model + " " + car.model_year; }
+
+    function num(v) {
+        if (v === null || v === undefined || v === "") return null;
+        var n = Number(v);
+        return isFinite(n) ? n : null;
     }
 
+    function photo(car, opts) {
+        opts = opts || {};
+        if (car.image_path) {
+            return '<img src="' + escapeHtml(car.image_path) + '" alt="' + escapeHtml(title(car)) + '" loading="lazy">';
+        }
+        var initial = (car.make || "?").charAt(0).toUpperCase();
+        return '<div class="photo-empty' + (opts.small ? " small" : "") + '" role="img" aria-label="' + escapeHtml(t("no_photo_aria", { car: shortTitle(car) })) + '">' +
+            '<span class="pe-mark" aria-hidden="true">' + escapeHtml(initial) + "</span>" +
+            '<span class="pe-model">' + escapeHtml(car.model) + "</span>" +
+            '<span class="pe-note">' + t("no_photo") + "</span></div>";
+    }
 
-    // One card per model on the home grid: trims collapse to a price range and a count.
     function groupModels(cars) {
         var order = [], map = {};
         cars.forEach(function (car) {
@@ -135,17 +444,18 @@
         return order.map(function (k) {
             var g = map[k];
             g.trims.sort(function (a, b) { return (num(a.price_egp) || 0) - (num(b.price_egp) || 0); });
-            var prices = g.trims.map(function (t) { return num(t.price_egp); }).filter(function (v) { return v !== null; });
+            var prices = g.trims.map(function (x) { return num(x.price_egp); }).filter(function (v) { return v !== null; });
             g.minPrice = prices.length ? Math.min.apply(null, prices) : null;
             g.maxPrice = prices.length ? Math.max.apply(null, prices) : null;
-            var official = g.trims.map(function (t) { return num(t.price_official_egp); }).filter(function (v) { return v !== null; });
-            g.officialMin = official.length ? Math.min.apply(null, official) : null;
-            g.officialMax = official.length ? Math.max.apply(null, official) : null;
+            var off = g.trims.map(function (x) { return num(x.price_official_egp); }).filter(function (v) { return v !== null; });
+            g.officialMin = off.length ? Math.min.apply(null, off) : null;
+            g.officialMax = off.length ? Math.max.apply(null, off) : null;
             g.trimCount = g.trims.length;
-            g.rep = g.trims.filter(function (t) { return t.image_path; })[0] || g.trims[0];
+            g.rep = g.trims.filter(function (x) { return x.image_path; })[0] || g.trims[0];
             g.body_type = firstOf(g.trims, "body_type");
             g.fuel_type = firstOf(g.trims, "fuel_type");
             g.transmission = firstOf(g.trims, "transmission");
+            g.seats = firstOf(g.trims, "seats");
             g.slug = g.rep.slug;
             g.image_path = g.rep.image_path;
             g.price_egp = g.minPrice;
@@ -154,471 +464,107 @@
     }
 
     function firstOf(rows, field) {
-        for (var i = 0; i < rows.length; i++) {
-            if (rows[i][field]) return rows[i][field];
-        }
+        for (var i = 0; i < rows.length; i++) { if (rows[i][field]) return rows[i][field]; }
         return null;
     }
 
-    function priceRange(group) {
-        if (group.minPrice === null) return "Price on request";
-        if (group.maxPrice === null || group.maxPrice === group.minPrice) return formatEGP(group.minPrice);
-        return formatEGP(group.minPrice) + " – " + formatEGP(group.maxPrice);
+    function priceRange(g) {
+        if (g.minPrice === null) return t("price_on_request");
+        if (g.maxPrice === null || g.maxPrice === g.minPrice) return fmtEGP(g.minPrice);
+        return fmtEGP(g.minPrice) + " – " + fmtEGP(g.maxPrice);
     }
 
-    // Join only the parts we actually know, so an unknown spec leaves no empty separator.
-    function metaLine(parts) {
-        return parts.filter(function (p) { return p !== null && p !== undefined && p !== ""; }).join(" · ");
+    function listPriceLine(g) {
+        if (g.officialMin === null || g.officialMin === undefined) return null;
+        if (g.officialMin === g.minPrice && (g.officialMax === null || g.officialMax === g.maxPrice)) return null;
+        var text = (g.officialMax && g.officialMax !== g.officialMin)
+            ? fmtEGP(g.officialMin) + " – " + fmtEGP(g.officialMax)
+            : fmtEGP(g.officialMin);
+        return t("official_list_price") + " " + text;
     }
 
-
-    // The official list price, shown beside the market price only when the two differ.
-    function listPriceLine(group) {
-        if (group.officialMin === null || group.officialMin === undefined) return null;
-        if (group.officialMin === group.minPrice && (group.officialMax === null || group.officialMax === group.maxPrice)) return null;
-        var text = group.officialMax && group.officialMax !== group.officialMin
-            ? formatEGP(group.officialMin) + " – " + formatEGP(group.officialMax)
-            : formatEGP(group.officialMin);
-        return "List price " + text;
+    function bandLabel(band) {
+        if (!band) return null;
+        var key = "band_" + String(band).toLowerCase();
+        var v = t(key);
+        return v === key ? band : v;
     }
 
-    function trimCountLabel(group) {
-        if (group.trimCount <= 1) return "1 trim";
-        return group.trimCount + " trims";
+    function bodyLabel(v) {
+        if (!v) return null;
+        var key = "body_" + v;
+        var s = t(key);
+        return s === key ? v : s;
     }
 
-    function photo(car) {
-        if (car.image_path) {
-            return '<img src="' + escapeHtml(car.image_path) + '" alt="' + escapeHtml(title(car)) + '" loading="lazy">';
-        }
-        return '<div class="photo-empty" role="img" aria-label="No photo yet for ' + escapeHtml(shortTitle(car)) + '">' +
-            '<span>' + escapeHtml(car.make) + '</span><span class="photo-empty-model">' + escapeHtml(car.model) + '</span>' +
-            '<span class="photo-empty-note">Photo not published yet</span></div>';
+    function fuelLabel(v) {
+        if (!v) return null;
+        var key = "fuel_" + v;
+        var s = t(key);
+        return s === key ? v : s;
     }
 
-    function escapeHtml(value) {
-        return String(value === null || value === undefined ? "" : value)
-            .replace(/&/g, "&amp;")
-            .replace(/</g, "&lt;")
-            .replace(/>/g, "&gt;")
-            .replace(/"/g, "&quot;");
+    function gearboxLabel(v) {
+        if (!v) return null;
+        var key = "gb_" + v;
+        var s = t(key);
+        return s === key ? v : s;
     }
 
-    /* ---------- quiz scoring ---------- */
-
-    // A question stays only if a different answer can move the top three.
-    var CEILING = { b1: 700000, b2: 1000000, b3: 1400000, b4: 2000000, b5: 3000000 };
-    var BUDGET_LABEL = {
-        b1: "700,000 EGP", b2: "1,000,000 EGP", b3: "1,400,000 EGP",
-        b4: "2,000,000 EGP", b5: "3,000,000 EGP", b6: "no ceiling"
-    };
-
-    var QUESTION_TEXT = {
-        q1: "Budget ceiling", q2: "Seats", q3: "Body style", q4: "Fuel", q5: "Gearbox",
-        q6: "Main use", q7: "Annual distance", q8: "Running cost vs performance",
-        q9: "Tech and safety", q10: "Brand character", q11: "Off-road", q12: "Space",
-        q13: "Parking", q14: "Model year"
-    };
-
-    function num(value) {
-        if (value === null || value === undefined || value === "") return null;
-        var n = Number(value);
-        return isFinite(n) ? n : null;
+    function usesLabel(list) {
+        if (!list || !list.length) return null;
+        return list.map(function (u) { var s = t("use_" + u); return s === "use_" + u ? u : s; }).join(" · ");
     }
 
-    // Hard constraints: a car that breaks one is out, not just marked down.
-    function breaks(car, a) {
-        var out = [];
-        var ceiling = CEILING[a.q1];
-        var price = num(car.price_egp);
-        if (ceiling && (price === null || price > ceiling)) out.push("budget");
-        if (a.q2 === "s7" && Number(car.seats || 0) < 7) out.push("seats");
-        if (a.q3 && a.q3 !== "any" && car.body_type !== a.q3) out.push("body");
-        if (a.q4 === "ev" && car.fuel_type !== "electric") out.push("fuel");
-        if (a.q4 === "petrol" && (car.fuel_type !== "petrol" && car.fuel_type !== "hybrid")) out.push("fuel");
-        if (a.q5 === "manual" && car.transmission !== "manual") out.push("gearbox");
-        if (a.q5 === "auto" && !(car.transmission === "automatic" || car.transmission === "dct" || car.transmission === "cvt")) out.push("gearbox");
-        return out;
-    }
+    /* ---------------- page boot ---------------- */
 
-    function bodyLabel(value) {
-        if (value === "suv") return "SUV";
-        return value || "unknown body style";
-    }
-
-    // "an SUV", "a sedan", "a hatchback": the phrase is used inside sentences.
-    function bodyArticle(value) {
-        if (value === "suv") return "an SUV";
-        if (value === "hatchback") return "a hatchback";
-        if (value === "sedan") return "a sedan";
-        return "that shape";
-    }
-
-    function breakText(car, key, a) {
-        var price = num(car.price_egp);
-        if (key === "budget") return "Costs " + formatEGP(price) + ", over your " + BUDGET_LABEL[a.q1] + " ceiling";
-        if (key === "seats") return "Only " + (car.seats || 5) + " seats; you need seven";
-        if (key === "body") return "It is a " + bodyLabel(car.body_type) + "; you asked for " + bodyArticle(a.q3);
-        if (key === "fuel") return a.q4 === "ev" ? ("Runs on " + car.fuel_type + ", not electric") : "It is electric; you asked for petrol or hybrid";
-        if (key === "gearbox") return "It is " + car.transmission + "; you asked for " + (a.q5 === "manual" ? "manual" : "automatic");
-        return key;
-    }
-
-    function scoreOne(car, a) {
-        var reasons = [], caveats = [], score = 0, max = 0;
-        function award(points, possible, reason, caveat) {
-            max += possible;
-            score += Math.max(0, Math.min(possible, points));
-            if (reason) reasons.push(reason);
-            if (caveat) caveats.push(caveat);
-        }
-
-        var price = num(car.price_egp) || 0;
-        var ceiling = CEILING[a.q1] || null;
-        var uc = car.use_cases || [];
-        var known = uc.length > 0;
-        var city = known && uc.indexOf("city") >= 0, longDrive = known && uc.indexOf("longdrive") >= 0, offroad = known && uc.indexOf("offroad") >= 0;
-        var power = num(car.power_hp);
-        var tech = num(car.tech_level);
-        var seats = Number(car.seats || 0);
-
-        // 1. Budget: how well the price uses the ceiling the buyer set.
-        if (ceiling) {
-            var share = price / ceiling;
-            var pts = Math.round(16 * Math.min(1, Math.max(0.35, (share - 0.1) / 0.85)));
-            award(pts, 16,
-                formatEGP(price) + (ceiling > price ? " leaves " + formatEGP(ceiling - price) + " under your " + BUDGET_LABEL[a.q1] + " ceiling" : " sits right at your " + BUDGET_LABEL[a.q1] + " ceiling"),
-                share < 0.3 ? "Comes in well under your ceiling at " + formatEGP(price) : null);
-        } else {
-            award(11, 16, formatEGP(price) + ", inside the catalogue's top band", null);
-        }
-
-        // 2. Main use, from the price guide's own city / long-drive ratings.
-        var usePts;
-        if (a.q6 === "city") usePts = city ? 16 : (longDrive ? 6 : 3);
-        else if (a.q6 === "highway") usePts = longDrive ? 16 : (city ? 6 : 3);
-        else usePts = (city && longDrive) ? 16 : ((city || longDrive) ? 10 : 4);
-        if (!known) {
-            award(0, 16, null, null);
-        } else {
-            award(usePts, 16,
-                usePts >= 14 ? (a.q6 === "city" ? "Rated for city driving, your main use" : a.q6 === "highway" ? "Rated for long highway runs, your main use" : "Rated for city and highway, your mix") : null,
-                usePts <= 6 ? ("Not rated for " + (a.q6 === "highway" ? "highway" : "city") + " driving") : null);
-        }
-
-        // 3. Running cost, weighted by how much the buyer cares.
-        var costWeight = (a.q8 === "cost" ? 18 : a.q8 === "performance" ? 6 : 12) + (a.q7 === "high" ? 4 : (a.q7 === "low" ? -2 : 0));
-        var costRaw = 0;
-        if (car.fuel_type === "electric") costRaw += 10;
-        else if (car.fuel_type === "hybrid") costRaw += 8;
-        else if (car.fuel_type === "petrol") costRaw += 4;
-        if (price <= 1000000) costRaw += 5;
-        else if (price <= 1600000) costRaw += 3;
-        else costRaw += 1;
-        if (power === null) costRaw += 2;
-        else costRaw += power <= 120 ? 3 : (power <= 200 ? 2 : 0);
-        var costPts = Math.round(costWeight * (costRaw / 18));
-        award(costPts, costWeight,
-            (a.q8 === "cost" && costPts >= costWeight * 0.75) ? (car.fuel_type === "electric" ? "Electric, the cheapest fuel to run here" : car.fuel_type === "hybrid" ? "Hybrid, cheap to run" : "Low running costs for the price") : null,
-            (a.q8 === "cost" && costPts <= costWeight * 0.45) ? "Running costs run high for what you asked" : null);
-
-        // 5. Tech and safety priority.
-        var techWeight = a.q9 === "high" ? 18 : (a.q9 === "mid" ? 11 : 6);
-        var techPts = tech === null ? 0 : Math.round(techWeight * (tech / 5));
-        award(techPts, techWeight,
-            (tech !== null && a.q9 === "high" && tech >= 4) ? ("Tech level " + tech + "/5, ahead of what you asked for") : null,
-            (tech !== null && a.q9 === "high" && tech <= 2) ? ("Tech level " + tech + "/5 is below the tech and safety you asked for") : null);
-
-        // 6. Brand character.
-        var brandWeight = (a.q10 && a.q10 !== "any") ? 14 : 6;
-        var brandPts = 0, brandReason = null, brandCaveat = null;
-        if (a.q10 && a.q10 !== "any" && car.brand_style) {
-            if (car.brand_style === a.q10) { brandPts = 14; brandReason = "A " + a.q10 + " brand, as you asked"; }
-            else { brandPts = 2; brandCaveat = "A " + car.brand_style + " brand, not " + a.q10; }
-        }
-        award(brandPts, brandWeight, brandReason, brandCaveat);
-
-        // 7. Off-road use.
-        var offPts = a.q11 === "often" ? (offroad ? 6 : 0) : (a.q11 === "sometimes" ? (offroad ? 5 : 2) : (offroad ? 2 : 6));
-        award(offPts, 6,
-            (a.q11 === "often" && offroad) ? "Off-road rated, as you need" : null,
-            (a.q11 === "often" && !offroad) ? "Not off-road rated" : null);
-
-        // 8. Space.
-        var spacePts, spaceReason = null, spaceCaveat = null;
-        if (!car.body_type) {
-            spacePts = 0;
-        } else if (a.q12 === "large") {
-            spacePts = seats >= 7 ? 10 : ((car.body_type === "suv" || car.body_type === "van") ? 7 : 3);
-            if (seats >= 7) spaceReason = "Seven seats, the room you asked for";
-            if (seats < 7 && car.body_type === "sedan") spaceCaveat = "A sedan may be tight for the room you want";
-        } else if (a.q12 === "small") {
-            spacePts = car.body_type === "hatchback" ? 10 : (car.body_type === "suv" ? 4 : 7);
-            if (car.body_type === "hatchback") spaceReason = "A compact hatchback, the small footprint you wanted";
-        } else {
-            spacePts = car.body_type === "hatchback" ? 7 : 10;
-        }
-        award(spacePts, 10, spaceReason, spaceCaveat);
-
-        // 9. Parking in tight streets.
-        var tight = a.q13 === "tight";
-        var sizePts = !car.body_type ? 0 : (tight ? (car.body_type === "hatchback" ? 6 : (car.body_type === "suv" ? 2 : 4)) : 4);
-        award(sizePts, 6,
-            (tight && car.body_type === "hatchback") ? "Small enough for tight city parking" : null,
-            (tight && car.body_type === "suv") ? "An SUV is a handful in narrow streets" : null);
-
-        // 10. Model-year freshness.
-        var latest = String(car.model_year) === "2027";
-        var freshPts = a.q14 === "latest" ? (latest ? 4 : 1) : 2;
-        award(freshPts, 4,
-            (a.q14 === "latest" && latest) ? "A 2027 model, the newest year in the catalogue" : null,
-            (a.q14 === "latest" && !latest) ? ("A " + car.model_year + " model, not the latest year") : null);
-
-        var musts = mustsText(a);
-        if (musts && reasons.length < 3) reasons.push("Meets your must-haves: " + musts);
-
-        return {
-            car: car,
-            score: score,
-            max: max,
-            percent: max ? Math.round((score / max) * 1000) / 10 : 0,
-            reasons: reasons.slice(0, 4),
-            caveats: caveats.slice(0, 2)
-        };
-    }
-
-
-    // Cars whose specs we do not have, that could still have satisfied the answers.
-    // They are invisible to the hard constraints, so a no-fit result has to say so.
-    function unknownCandidates(cars, a) {
-        a = a || {};
-        var ceiling = CEILING[a.q1];
-        return cars.filter(function (car) {
-            var price = num(car.price_egp);
-            if (ceiling && (price === null || price > ceiling)) return false;
-            var missing = !car.body_type || !car.fuel_type || !car.transmission || car.seats === null || car.seats === undefined;
-            if (!missing) return false;
-            if (a.q3 && a.q3 !== "any" && car.body_type && car.body_type !== a.q3) return false;
-            if (a.q4 === "ev" && car.fuel_type && car.fuel_type !== "electric") return false;
-            if (a.q4 === "petrol" && car.fuel_type && car.fuel_type !== "petrol" && car.fuel_type !== "hybrid") return false;
-            if (a.q5 === "manual" && car.transmission && car.transmission !== "manual") return false;
-            if (a.q5 === "auto" && car.transmission && car.transmission !== "automatic" && car.transmission !== "dct" && car.transmission !== "cvt") return false;
-            if (a.q2 === "s7" && car.seats !== null && car.seats !== undefined && Number(car.seats) < 7) return false;
-            return true;
-        }).length;
-    }
-
-    function mustsText(a) {
-        var parts = [];
-        if (CEILING[a.q1]) parts.push("under " + BUDGET_LABEL[a.q1]);
-        if (a.q2 === "s7") parts.push("seven seats");
-        if (a.q3 && a.q3 !== "any") parts.push("a " + a.q3);
-        if (a.q4 === "ev") parts.push("electric only");
-        if (a.q4 === "petrol") parts.push("petrol or hybrid");
-        if (a.q5 === "manual") parts.push("manual gearbox");
-        if (a.q5 === "auto") parts.push("an automatic");
-        return parts.join(", ");
-    }
-
-    // Give the top three one line each that says what that car has and the other two do not.
-    function distinguish(top, a) {
-        if (top.length < 2) return top;
-        var cheapest = Math.min.apply(null, top.map(function (r) { return num(r.car.price_egp) || 0; }));
-        var powers = top.map(function (r) { return num(r.car.power_hp); });
-        var maxPower = Math.max.apply(null, powers.map(function (p) { return p === null ? -1 : p; }));
-        var maxTech = Math.max.apply(null, top.map(function (r) { return num(r.car.tech_level) || 0; }));
-        var maxSeats = Math.max.apply(null, top.map(function (r) { return Number(r.car.seats || 0); }));
-        var used = {};
-        function claim(key) { if (used[key]) return false; used[key] = true; return true; }
-        top.forEach(function (row, index) {
-            var line = null;
-            if ((num(row.car.price_egp) || 0) === cheapest && claim("cheap")) {
-                line = "Cheapest of your top three at " + formatEGP(row.car.price_egp);
-            }
-            if (!line && maxPower > 0 && num(row.car.power_hp) === maxPower && claim("power")) {
-                line = "Most power of your top three (" + row.car.power_hp + " hp)";
-            }
-            if (!line && maxTech > 0 && (num(row.car.tech_level) || 0) === maxTech && claim("tech")) {
-                line = "Highest tech level of your top three (" + row.car.tech_level + "/5)";
-            }
-            if (!line && maxSeats >= 7 && Number(row.car.seats || 0) === maxSeats && claim("seats")) {
-                line = "The seven-seater among your top three";
-            }
-            if (!line) line = index === 0 ? "Closest overall fit to your answers" : "Close alternative to the best match";
-            row.reasons.push(line);
-            if (index > 0 && Math.abs(row.percent - top[index - 1].percent) < 0.05) {
-                row.reasons.push("Level with #" + index + " on score; ranked after it on the lower price");
-            }
+    function mount(opts) {
+        opts = opts || {};
+        applyDirection();
+        renderChrome();
+        applyI18n(document);
+        authReady().then(function (user) {
+            renderChrome();
+            if (user) return syncAccount();
+        }).then(function () {
+            if (opts.render) opts.render();
+        }).catch(function () {
+            if (opts.render) opts.render();
         });
-        return top;
-    }
-
-    function scoreCars(cars, answers) {
-        var a = answers || {};
-        var scored = cars.filter(function (car) { return breaks(car, a).length === 0; })
-            .map(function (car) { return scoreOne(car, a); })
-            .sort(function (x, y) {
-                if (y.score !== x.score) return y.score - x.score;
-                return (num(x.car.price_egp) || 0) - (num(y.car.price_egp) || 0);
-            });
-        // One row per trim in the catalogue, but the quiz ranks cars: keep the best
-        // fitting trim of each model so a single model cannot fill the top three.
-        var seenModel = {}, perModel = [];
-        scored.forEach(function (row) {
-            var key = (row.car.make + " " + row.car.model).toLowerCase();
-            if (seenModel[key]) return;
-            seenModel[key] = true;
-            perModel.push(row);
+        onAuth(function () {
+            if (opts.render) opts.render();
         });
-        return perModel;
-    }
-
-    // What the results page uses: the top three when something fits, otherwise the
-    // closest cars and exactly which requirement each one breaks.
-    function matchCars(cars, answers) {
-        var a = answers || {};
-        var fitting = scoreCars(cars, a);
-        if (fitting.length) {
-            return { fits: true, top: distinguish(fitting.slice(0, 3), a), total: fitting.length, nearest: [] };
-        }
-        var tally = {}, labels = {
-            budget: "budget ceiling", seats: "seven seats", body: "body style",
-            fuel: "fuel requirement", gearbox: "gearbox"
-        };
-        cars.forEach(function (car) {
-            breaks(car, a).forEach(function (k) { tally[k] = (tally[k] || 0) + 1; });
-        });
-        var blockers = Object.keys(tally).map(function (k) {
-            return { key: k, label: labels[k] || k, count: tally[k] };
-        }).sort(function (x, y) { return y.count - x.count; });
-
-        var nearest = cars.map(function (car) {
-            var broken = breaks(car, a);
-            return { car: car, broken: broken, count: broken.length };
-        }).sort(function (x, y) {
-            if (x.count !== y.count) return x.count - y.count;
-            return (num(x.car.price_egp) || 0) - (num(y.car.price_egp) || 0);
-        });
-        var seenNearest = {}, nearestModels = [];
-        nearest.forEach(function (row) {
-            var key = (row.car.make + " " + row.car.model).toLowerCase();
-            if (seenNearest[key]) return;
-            seenNearest[key] = true;
-            nearestModels.push(row);
-        });
-        var nearest = nearestModels.slice(0, 3).map(function (row) {
-            row.notes = row.broken.map(function (k) { return breakText(row.car, k, a); });
-            return row;
-        });
-        // The price floor for what they asked for: the cheapest car that meets every
-        // requirement except the ceiling. Turns "nothing fits" into a real number.
-        var shape = cars.filter(function (car) {
-            return breaks(car, Object.assign({}, a, { q1: "b6" })).length === 0;
-        }).sort(function (x, y) { return (num(x.price_egp) || 0) - (num(y.price_egp) || 0); });
-        var floor = shape.length ? { car: shape[0], price: num(shape[0].price_egp), count: shape.length } : null;
-
-        // The next ceiling that actually changes the answer, not a fixed jump.
-        var order = ["b1", "b2", "b3", "b4", "b5", "b6"];
-        var nextBand = null;
-        for (var bi = order.indexOf(a.q1) + 1; bi < order.length; bi++) {
-            var band = order[bi];
-            var probe = Object.assign({}, a, { q1: band });
-            var fits = cars.filter(function (car) { return breaks(car, probe).length === 0; });
-            if (fits.length) {
-                nextBand = {
-                    key: band,
-                    label: BUDGET_LABEL[band],
-                    cars: fits.length,
-                    models: Object.keys(fits.reduce(function (acc, c) { acc[(c.make + " " + c.model).toLowerCase()] = 1; return acc; }, {})).length
-                };
-                break;
-            }
-        }
-        return { fits: false, top: [], total: cars.length, nearest: nearest, blockers: blockers, floor: floor, nextBand: nextBand };
-    }
-
-
-    // From the no-fit page: re-run the same answers with a higher ceiling, and keep
-    // the ceiling they originally picked so the results page can say it changed.
-    function raiseBudget(band) {
-        try {
-            var raw = localStorage.getItem("quizAnswers");
-            if (!raw) return false;
-            var parsed = JSON.parse(raw);
-            if (!parsed.q1 || !BUDGET_LABEL[band]) return false;
-            if (!localStorage.getItem("quizBudgetPicked")) localStorage.setItem("quizBudgetPicked", parsed.q1);
-            parsed.q1 = band;
-            localStorage.setItem("quizAnswers", JSON.stringify(parsed));
-            return true;
-        } catch (e) { return false; }
-    }
-
-    function resetBudget() {
-        try {
-            var picked = localStorage.getItem("quizBudgetPicked");
-            var raw = localStorage.getItem("quizAnswers");
-            if (!picked || !raw) return false;
-            var parsed = JSON.parse(raw);
-            parsed.q1 = picked;
-            localStorage.setItem("quizAnswers", JSON.stringify(parsed));
-            localStorage.removeItem("quizBudgetPicked");
-            return true;
-        } catch (e) { return false; }
-    }
-
-    function budgetPicked() {
-        try { return localStorage.getItem("quizBudgetPicked"); } catch (e) { return null; }
-    }
-
-    /* ---------- misc ---------- */
-
-    function queryParam(name) {
-        var params = new URLSearchParams(window.location.search);
-        return params.get(name);
-    }
-
-    function readAnswers() {
-        try {
-            var raw = localStorage.getItem("quizAnswers");
-            if (!raw) return null;
-            var parsed = JSON.parse(raw);
-            for (var i = 1; i <= 14; i++) {
-                if (!parsed["q" + i]) return null;
-            }
-            return parsed;
-        } catch (e) {
-            return null;
-        }
+        if (opts.lang) onLang(opts.lang);
     }
 
     window.WW = {
-        db: db,
-        fetchCars: fetchCars,
-        fetchCar: fetchCar,
-        saveQuizResult: saveQuizResult,
-        scoreCars: scoreCars,
-        matchCars: matchCars,
-        formatEGP: formatEGP,
-        formatDate: formatDate,
-        title: title,
-        shortTitle: shortTitle,
-        escapeHtml: escapeHtml,
-        photo: photo,
-        unknownCandidates: unknownCandidates,
-        groupModels: groupModels,
-        priceRange: priceRange,
-        listPriceLine: listPriceLine,
-        metaLine: metaLine,
-        trimCountLabel: trimCountLabel,
-        queryParam: queryParam,
-        readAnswers: readAnswers,
-        raiseBudget: raiseBudget,
-        resetBudget: resetBudget,
-        budgetPicked: budgetPicked,
-        BUDGET_LABEL: BUDGET_LABEL,
-        toggleTheme: toggleTheme,
-        PRICE_NOTE: PRICE_NOTE,
-        QUESTION_TEXT: QUESTION_TEXT,
-        CEILING: CEILING
+        t: t, setLang: setLang, onLang: onLang, applyI18n: applyI18n, mount: mount,
+        lang: function () { return lang; },
+        fmtEGP: fmtEGP, fmtNum: fmtNum, fmtDate: fmtDate, escapeHtml: escapeHtml, metaLine: metaLine,
+        carsWord: carsWord, trimsWord: trimsWord, modelsWord: modelsWord,
+        title: title, shortTitle: shortTitle, photo: photo, groupModels: groupModels,
+        priceRange: priceRange, listPriceLine: listPriceLine, bandLabel: bandLabel,
+        bodyLabel: bodyLabel, fuelLabel: fuelLabel, gearboxLabel: gearboxLabel, usesLabel: usesLabel,
+        db: db, fetchCars: fetchCars, fetchCar: fetchCar, fetchCarsBySlugs: fetchCarsBySlugs,
+        authReady: authReady, signUp: signUp, signIn: signIn, signOut: signOut,
+        user: function () { return state.user; }, requireAccount: requireAccount,
+        compareList: compareList, compareCount: compareCount, compareHas: compareHas,
+        compareToggle: compareToggle, compareClear: compareClear,
+        savedList: savedList, savedHas: savedHas, savedToggle: savedToggle,
+        num: num, renderChrome: renderChrome
     };
+
+    // Backwards-compatible aliases for pages that still use the old names.
+    window.WW.formatEGP = window.WW.fmtEGP;
+    window.WW.queryParam = function (n) { return new URLSearchParams(location.search).get(n); };
+    window.WW.PRICE_NOTE = "\u062f\u0644\u064a\u0644 \u0623\u0633\u0639\u0627\u0631 contactcars \u2014 \u062f\u064a\u0633\u0645\u0628\u0631 2026";
+    window.WW.trimCountLabel = window.WW.trimsWord;
+    window.WW.matchCars = function (c, a) { return window.WWQ ? window.WWQ.matchCars(c, a) : null; };
+    window.WW.scoreCars = function (c, a) { return window.WWQ ? window.WWQ.scoreCars(c, a) : []; };
+    window.WW.readAnswers = function () { return window.WWQ ? window.WWQ.readAnswers() : null; };
+    window.WW.raiseBudget = function (b) { return window.WWQ ? window.WWQ.raiseBudget(b) : false; };
+    window.WW.resetBudget = function () { return window.WWQ ? window.WWQ.resetBudget() : false; };
+    window.WW.budgetPicked = function () { return window.WWQ ? window.WWQ.budgetPicked() : null; };
+    window.WW.BUDGET_LABEL = { b1: "700,000 EGP", b2: "1,000,000 EGP", b3: "1,400,000 EGP", b4: "2,000,000 EGP", b5: "3,000,000 EGP", b6: "no ceiling" };
+    window.WW.toggleTheme = toggleTheme;
 })();
