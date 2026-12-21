@@ -195,6 +195,24 @@
                 award(points, possible, reason, caveat);
             })();
 
+            /* q1b – how comfortably the price sits inside the budget you chose.
+               Continuous, so two cars that both fit the band still separate. */
+            (function () {
+                var ranges = { low: [500000, 1200000], medium: [1200000, 2200000], high: [2200000, 8000000] };
+                var r = ranges[answers.q1] || ranges.medium;
+                var span = r[1] - r[0];
+                var p = Number(car.price_egp);
+                var points;
+                if (p >= r[0] && p <= r[1]) {
+                    // inside the band: the cheaper end scores higher, so equal-fitting cars separate
+                    points = 4 + 4 * (1 - (p - r[0]) / span);
+                } else {
+                    var distance = p < r[0] ? r[0] - p : p - r[1];
+                    points = Math.max(0, 3 * (1 - distance / span));
+                }
+                award(points, 8, points >= 7.5 ? "Sits comfortably inside your budget (" + formatEGP(car.price_egp) + ")" : null, null);
+            })();
+
             /* q2 – body type */
             (function () {
                 var answer = answers.q2;
@@ -313,7 +331,7 @@
                 car: car,
                 score: score,
                 max: max,
-                percent: max ? Math.max(0, Math.round((score / max) * 100)) : 0,
+                percent: max ? Math.max(0, Math.round((score / max) * 1000) / 10) : 0,
                 reasons: reasons.slice(0, 4),
                 caveats: caveats.slice(0, 2)
             };
