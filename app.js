@@ -408,6 +408,7 @@
         var redirect = location.origin + location.pathname.replace(/[^/]*$/, "") + "account.html";
         var meta = {};
         var name = String(displayName || "").trim();
+        if (names && names.username) meta.username = String(names.username).trim().toLowerCase();
         if (names && (names.first || names.family)) {
             meta.first_name = String(names.first || "").trim();
             meta.middle_name = String(names.middle || "").trim();
@@ -499,6 +500,32 @@
 
     function verifyResetCode(email, token) {
         return db().auth.verifyOtp({ email: email, token: token, type: "recovery" });
+    }
+    // A username or phone is resolved to the account email on the server, never guessed here.
+    function loginEndpoint() {
+        return (window.WW_CONFIG && window.WW_CONFIG.loginEndpoint) || "";
+    }
+
+    function loginLookup(payload) {
+        var url = loginEndpoint();
+        if (url) {
+            return fetch(url, {
+                method: "POST",
+                headers: { "Content-Type": "application/json", apikey: window.WW_CONFIG.supabaseAnonKey, Authorization: "Bearer " + window.WW_CONFIG.supabaseAnonKey },
+                body: JSON.stringify(payload)
+            }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+              .then(function (out) { if (out && out.ok) return out; return loginLookupDirect(payload); });
+        }
+        return loginLookupDirect(payload);
+    }
+
+    function loginLookupDirect(payload) {
+        var fn = payload.mode === "check" ? "login_available" : "login_resolve";
+        return db().rpc(fn, { ident: String(payload.identifier || "").toLowerCase() }).then(function (r) {
+            if (r && r.error) return { ok: false, error: "db" };
+            if (payload.mode === "check") return { ok: true, available: !!r.data };
+            return r.data ? { ok: true, found: true, email: r.data } : { ok: true, found: false };
+        }).catch(function () { return { ok: false, error: "db" }; });
     }
 
     function signIn(email, password) {
@@ -752,7 +779,7 @@
         authReady: authReady, signUp: signUp, signIn: signIn, signOut: signOut, resetPassword: resetPassword,
         normalizePhone: normalizePhone, googleEnabled: googleEnabled, signInWithGoogle: signInWithGoogle, displayNameOf: displayNameOf,
         nameParts: nameParts, avatarOf: avatarOf, updateProfile: updateProfile, uploadAvatar: uploadAvatar,
-        verifyPassword: verifyPassword, updatePassword: updatePassword, sendResetCode: sendResetCode, verifyResetCode: verifyResetCode,
+        verifyPassword: verifyPassword, updatePassword: updatePassword, sendResetCode: sendResetCode, verifyResetCode: verifyResetCode, loginLookup: loginLookup,
         user: function () { return state.user; }, requireAccount: requireAccount,
         compareList: compareList, compareCount: compareCount, compareHas: compareHas,
         compareToggle: compareToggle, compareClear: compareClear,

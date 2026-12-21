@@ -24,8 +24,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261221-37">
-<link rel="stylesheet" href="ui.css?v=20261221-37">
+<link rel="stylesheet" href="styles.css?v=20261221-38">
+<link rel="stylesheet" href="ui.css?v=20261221-38">
 <script>
 try { var l = localStorage.getItem("ww-lang"); if (l !== "ar" && l !== "en") { l = ((navigator.language||"").toLowerCase().indexOf("ar") === 0) ? "ar" : null; if (!l) { try { l = (Intl.DateTimeFormat().resolvedOptions().timeZone === "Africa/Cairo") ? "ar" : "en"; } catch(e) { l = "en"; } } }
 document.documentElement.setAttribute("lang", l); document.documentElement.setAttribute("dir", l === "ar" ? "rtl" : "ltr"); } catch (e) { }
@@ -65,6 +65,12 @@ try { var s = localStorage.getItem("ww-theme"); document.documentElement.setAttr
       </div>
       <p class="field-err" id="errName" role="alert"></p>
       <div class="field">
+        <label for="uname" data-i18n="auth_username">Username</label>
+        <input type="text" id="uname" autocomplete="username" inputmode="text" maxlength="20">
+        <p class="field-hint" data-i18n="auth_username_hint">Letters, numbers and underscores. You can sign in with it.</p>
+        <p class="field-err" id="errUname" role="alert"></p>
+      </div>
+      <div class="field">
         <label for="email" data-i18n="auth_email">Email</label>
         <input type="email" id="email" autocomplete="email" inputmode="email" required>
         <p class="field-err" id="errEmail" role="alert"></p>
@@ -97,9 +103,9 @@ try { var s = localStorage.getItem("ww-theme"); document.documentElement.setAttr
 </main>
 <div id="chrome-bottom"></div>
 <script src="vendor/supabase-js.js"></script>
-<script src="supabase-config.js?v=20261221-37"></script>
-<script src="i18n.js?v=20261221-37"></script>
-<script src="app.js?v=20261221-37"></script>
+<script src="supabase-config.js?v=20261221-38"></script>
+<script src="i18n.js?v=20261221-38"></script>
+<script src="app.js?v=20261221-38"></script>
 <script>
 
 document.addEventListener("DOMContentLoaded", function () {
@@ -149,6 +155,21 @@ document.addEventListener("DOMContentLoaded", function () {
 
   var fn = $("fn"), mn = $("mn"), ln = $("ln");
   var email = $("email"), pass = $("password"), phone = $("phone"), msg = $("authMsg"), submit = $("authSubmit");
+  var uname = $("uname"), unameTimer = null;
+  function checkUname() {
+    var v = uname.value.trim().toLowerCase();
+    var err = $("errUname");
+    err.className = "field-err";
+    if (!v) { err.textContent = ""; return; }
+    if (!/^[a-z0-9_]{3,20}$/.test(v)) { err.textContent = W.t("auth_err_username"); return; }
+    err.textContent = W.t("auth_username_checking");
+    W.loginLookup({ mode: "check", identifier: v }).then(function (r) {
+      if (!r || !r.ok) { err.textContent = ""; return; }
+      if (r.available) { err.className = "field-hint"; err.textContent = W.t("auth_username_free"); }
+      else { err.className = "field-err"; err.textContent = W.t("auth_username_taken"); }
+    });
+  }
+  uname.addEventListener("input", function () { clearTimeout(unameTimer); unameTimer = setTimeout(checkUname, 500); });
   var meter = $("pwMeter"), meterBar = meter ? meter.querySelector("span") : null, meterLabel = $("pwLabel");
   function score(v) {
     var s = 0;
@@ -188,9 +209,11 @@ document.addEventListener("DOMContentLoaded", function () {
     var n = true;
     if (!fn.value.trim() || !ln.value.trim()) { $("errName").textContent = W.t("auth_name_required"); n = false; }
     else { $("errName").textContent = ""; }
+    var uv = uname.value.trim().toLowerCase();
+    if (!/^[a-z0-9_]{3,20}$/.test(uv)) { $("errUname").textContent = W.t("auth_err_username"); n = false; }
     if (!a || !b || !c || !n) return;
     busy(submit, true, "auth_signup_cta");
-    var names = { first: fn.value.trim(), middle: mn.value.trim(), family: ln.value.trim() };
+    var names = { first: fn.value.trim(), middle: mn.value.trim(), family: ln.value.trim(), username: uname.value.trim().toLowerCase() };
     W.signUp(email.value.trim(), pass.value, "", phone.value, names).then(function (res) {
       busy(submit, false, "auth_signup_cta");
       if (res && res.error) { msg.textContent = friendly(res.error); return; }
