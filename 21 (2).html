@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WheelWise – Smart Car Quiz</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css?v=20261221-4">
+    <script>
+        try {
+            var saved = localStorage.getItem("ww-theme");
+            document.documentElement.setAttribute("data-theme", saved === "light" ? "light" : "dark");
+        } catch (e) { }
+    </script>
+</head>
+
+<body>
+
+    <header class="nav">
+        <div class="wrap nav-inner">
+            <a class="brand" href="11.html">
+                <span class="monogram">WW</span>
+                <span class="wordmark">WheelWise</span>
+                <span class="brand-tag">Egypt</span>
+            </a>
+            <nav class="nav-links">
+                <a href="11.html">Home</a>
+                <a href="11.html#showroom">Cars</a>
+                <a href="21.html" class="active">Quiz</a>
+                <a href="51.html">Compare</a>
+            </nav>
+            <div class="nav-actions">
+                <button class="icon-btn" data-theme-toggle type="button">☾</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="wrap">
+        <div class="page-head">
+            <div class="eyebrow">Fifteen questions · about a minute</div>
+            <h1>Find your perfect car</h1>
+            <p>We score every model in the catalogue against your answers and rank the best matches.</p>
+        </div>
+
+        <div class="progress">
+            <div class="progress-label">
+                <span id="progressText">Question 1 of 10</span>
+                <span id="progressPercent">10%</span>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+
+        <form id="carQuiz">
+            <div class="question" id="q1">
+                <p>1. What is your hard budget ceiling?</p>
+                <label><input type="radio" name="q1" value="b1" required><span>Under 700,000 EGP</span></label>
+                <label><input type="radio" name="q1" value="b2"><span>Under 1,000,000 EGP</span></label>
+                <label><input type="radio" name="q1" value="b3"><span>Under 1,400,000 EGP</span></label>
+                <label><input type="radio" name="q1" value="b4"><span>Under 2,000,000 EGP</span></label>
+                <label><input type="radio" name="q1" value="b5"><span>Under 3,000,000 EGP</span></label>
+                <label><input type="radio" name="q1" value="b6"><span>No ceiling</span></label>
+            </div>
+            <div class="question" id="q2" style="display:none;">
+                <p>2. How many seats do you need?</p>
+                <label><input type="radio" name="q2" value="s5" required><span>Five is enough</span></label>
+                <label><input type="radio" name="q2" value="s7"><span>Must seat seven</span></label>
+                <button type="button" class="prev-btn" onclick="prevQuestion(1)">Back</button>
+            </div>
+            <div class="question" id="q3" style="display:none;">
+                <p>3. Body style you want?</p>
+                <label><input type="radio" name="q3" value="sedan" required><span>Sedan</span></label>
+                <label><input type="radio" name="q3" value="suv"><span>SUV</span></label>
+                <label><input type="radio" name="q3" value="hatchback"><span>Hatchback</span></label>
+                <label><input type="radio" name="q3" value="any"><span>No preference</span></label>
+                <button type="button" class="prev-btn" onclick="prevQuestion(2)">Back</button>
+            </div>
+            <div class="question" id="q4" style="display:none;">
+                <p>4. Fuel you will accept?</p>
+                <label><input type="radio" name="q4" value="petrol" required><span>Petrol or hybrid</span></label>
+                <label><input type="radio" name="q4" value="ev"><span>Electric only</span></label>
+                <label><input type="radio" name="q4" value="any"><span>No preference</span></label>
+                <button type="button" class="prev-btn" onclick="prevQuestion(3)">Back</button>
+            </div>
+            <div class="question" id="q5" style="display:none;">
+                <p>5. Gearbox?</p>
+                <label><input type="radio" name="q5" value="auto" required><span>Automatic only</span></label>
+                <label><input type="radio" name="q5" value="manual"><span>Manual only</span></label>
+                <label><input type="radio" name="q5" value="any"><span>No preference</span></label>
+                <button type="button" class="prev-btn" onclick="prevQuestion(4)">Back</button>
+            </div>
+            <div class="question" id="q6" style="display:none;">
+                <p>6. Where will you drive it most?</p>
+                <label><input type="radio" name="q6" value="city" required><span>Mostly city</span></label>
+                <label><input type="radio" name="q6" value="mixed"><span>An even mix</span></label>
+                <label><input type="radio" name="q6" value="highway"><span>Mostly highway</span></label>
+                <button type="button" class="prev-btn" onclick="prevQuestion(5)">Back</button>
+            </div>
+            <div class="question" id="q7" style="display:none;">
+                <p>7. How far do you drive a year?</p>
+                <label><input type="radio" name="q7" value="low" required><span>Under 10,000 km</span></label>
+                <label><input type="radio" name="q7" value="mid"><span>10,000 to 25,000 km</span></label>
+                <label><input type="radio" name="q7" value="high"><span>Over 25,000 km</span></label>
+                <button type="button" class="prev-btn" onclick="prevQuestion(6)">Back</button>
+            </div>
+            <div class="question" id="q8" style="display:none;">
+                <p>8. Cheap to run or fun to drive?</p>
+                <label><input type="radio" name="q8" value="cost" required><span>Cheap to run above all</span></label>
+                <label><input type="radio" name="q8" value="balance"><span>A balance of both</span></label>
+                <label><input type="radio" name="q8" value="performance"><span>Performance above all</span></label>
+                <button type="button" class="prev-btn" onclick="prevQuestion(7)">Back</button>
+            </div>
+            <div class="question" id="q9" style="display:none;">
+                <p>9. How much do tech and safety features matter?</p>
+                <label><input type="radio" name="q9" value="low" required><span>Not much</span></label>
+                <label><input type="radio" name="q9" value="mid"><span>Somewhat</span></label>
+                <label><input type="radio" name="q9" value="high"><span>A lot</span></label>
+                <button type="button" class="prev-btn" onclick="prevQuestion(8)">Back</button>
+            </div>
+            <div class="question" id="q10" style="display:none;">
+                <p>10. Brand character you like?</p>
+                <label><input type="radio" name="q10" value="practical" required><span>Practical</span></label>
+                <label><input type="radio" name="q10" value="sporty"><span>Sporty</span></label>
+                <label><input type="radio" name="q10" value="luxury"><span>Luxury</span></label>
+                <label><input type="radio" name="q10" value="any"><span>No preference</span></label>
+                <button type="button" class="prev-btn" onclick="prevQuestion(9)">Back</button>
+            </div>
+            <div class="question" id="q11" style="display:none;">
+                <p>11. Will you take it off-road?</p>
+                <label><input type="radio" name="q11" value="never" required><span>Never</span></label>
+                <label><input type="radio" name="q11" value="sometimes"><span>Now and then</span></label>
+                <label><input type="radio" name="q11" value="often"><span>Often</span></label>
+                <button type="button" class="prev-btn" onclick="prevQuestion(10)">Back</button>
+            </div>
+            <div class="question" id="q12" style="display:none;">
+                <p>12. How much space do you need?</p>
+                <label><input type="radio" name="q12" value="small" required><span>Keep it small</span></label>
+                <label><input type="radio" name="q12" value="medium"><span>A normal amount</span></label>
+                <label><input type="radio" name="q12" value="large"><span>As much as possible</span></label>
+                <button type="button" class="prev-btn" onclick="prevQuestion(11)">Back</button>
+            </div>
+            <div class="question" id="q13" style="display:none;">
+                <p>13. How should it feel to drive?</p>
+                <label><input type="radio" name="q13" value="relaxed" required><span>Relaxed</span></label>
+                <label><input type="radio" name="q13" value="average"><span>Average</span></label>
+                <label><input type="radio" name="q13" value="quick"><span>Quick</span></label>
+                <button type="button" class="prev-btn" onclick="prevQuestion(12)">Back</button>
+            </div>
+            <div class="question" id="q14" style="display:none;">
+                <p>14. Parking and narrow streets?</p>
+                <label><input type="radio" name="q14" value="tight" required><span>A real problem where I live</span></label>
+                <label><input type="radio" name="q14" value="open"><span>Not a problem</span></label>
+                <button type="button" class="prev-btn" onclick="prevQuestion(13)">Back</button>
+            </div>
+            <div class="question" id="q15" style="display:none;">
+                <p>15. Model year?</p>
+                <label><input type="radio" name="q15" value="latest" required><span>Latest year only</span></label>
+                <label><input type="radio" name="q15" value="any"><span>Any current year</span></label>
+                <button type="button" class="prev-btn" onclick="prevQuestion(14)">Back</button>
+            </div>
+
+            <button type="button" id="submitBtn" onclick="goToResults()">See my matches →</button>
+        </form>
+    </main>
+
+    <footer class="footer">
+        <div class="wrap footer-bottom" style="margin-top:0;border-top:none;">
+            <span>© 2026 WheelWise. Prices are price-guide values from contactcars.com, read December 2026.</span>
+        </div>
+    </footer>
+
+    <script src="vendor/supabase-js.js"></script>
+    <script src="supabase-config.js?v=20261221-4"></script>
+    <script src="app.js?v=20261221-4"></script>
+    <script>
+        var questions = document.querySelectorAll('.question');
+        var TOTAL = questions.length;
+
+        function updateProgress(index) {
+            var current = index + 1;
+            document.getElementById('progressText').textContent = 'Question ' + current + ' of ' + TOTAL;
+            var pct = Math.round((current / TOTAL) * 100);
+            document.getElementById('progressPercent').textContent = pct + '%';
+            document.getElementById('progressFill').style.width = pct + '%';
+        }
+
+        questions.forEach(function (q, index) {
+            q.querySelectorAll('input[type="radio"]').forEach(function (input) {
+                input.addEventListener('change', function () {
+                    q.style.display = 'none';
+                    if (index + 1 < questions.length) {
+                        questions[index + 1].style.display = 'block';
+                        updateProgress(index + 1);
+                    } else {
+                        document.getElementById('submitBtn').style.display = 'inline-flex';
+                        updateProgress(index);
+                    }
+                });
+            });
+        });
+
+        function prevQuestion(prevIndex) {
+            questions.forEach(function (q) { q.style.display = 'none'; });
+            questions[prevIndex - 1].style.display = 'block';
+            document.getElementById('submitBtn').style.display = 'none';
+            updateProgress(prevIndex - 1);
+        }
+
+        function goToResults() {
+            var answers = {};
+            new FormData(document.getElementById('carQuiz')).forEach(function (value, key) {
+                answers[key] = value;
+            });
+            try { localStorage.setItem('quizAnswers', JSON.stringify(answers)); } catch (e) { }
+
+            var btn = document.getElementById('submitBtn');
+            btn.disabled = true;
+            btn.textContent = 'Matching…';
+
+            function leave() { window.location.href = '31.html'; }
+
+            if (!window.WW) { leave(); return; }
+            window.WW.fetchCars()
+                .then(function (cars) { return window.WW.saveQuizResult(answers, window.WW.scoreCars(cars, answers)); })
+                .catch(function (err) { console.warn('quiz result not recorded:', err && err.message); })
+                .then(leave, leave);
+        }
+
+        updateProgress(0);
+    </script>
+
+</body>
+
+</html>

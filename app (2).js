@@ -1,0 +1,422 @@
+// WheelWise – shared behaviour: theme, database access, quiz scoring.
+(function () {
+    "use strict";
+
+    /* ---------- theme (persisted in localStorage, applied before paint) ---------- */
+
+    var THEME_KEY = "ww-theme";
+
+    function currentTheme() {
+        return document.documentElement.getAttribute("data-theme") || "dark";
+    }
+
+    function syncThemeButtons() {
+        var dark = currentTheme() === "dark";
+        var buttons = document.querySelectorAll("[data-theme-toggle]");
+        for (var i = 0; i < buttons.length; i++) {
+            buttons[i].textContent = dark ? "\u263E" : "\u2600";
+            buttons[i].setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+        }
+    }
+
+    function toggleTheme() {
+        var next = currentTheme() === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        try { localStorage.setItem(THEME_KEY, next); } catch (e) { }
+        syncThemeButtons();
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+        syncThemeButtons();
+        var buttons = document.querySelectorAll("[data-theme-toggle]");
+        for (var i = 0; i < buttons.length; i++) {
+            buttons[i].addEventListener("click", function (event) {
+                event.preventDefault();
+                toggleTheme();
+            });
+        }
+    });
+
+    /* ---------- database ---------- */
+
+    var client = null;
+
+    function db() {
+        if (!client) {
+            if (!window.supabase || !window.supabase.createClient) {
+                throw new Error("Supabase library failed to load.");
+            }
+            client = window.supabase.createClient(
+                window.WW_CONFIG.supabaseUrl,
+                window.WW_CONFIG.supabaseAnonKey
+            );
+        }
+        return client;
+    }
+
+    function fetchCars() {
+        return db()
+            .from("cars")
+            .select("*")
+            .order("price_egp", { ascending: true })
+            .then(function (res) {
+                if (res.error) throw new Error(res.error.message);
+                return res.data || [];
+            });
+    }
+
+    function fetchCar(slug) {
+        return db()
+            .from("cars")
+            .select("*")
+            .eq("slug", slug)
+            .limit(1)
+            .then(function (res) {
+                if (res.error) throw new Error(res.error.message);
+                return (res.data && res.data[0]) || null;
+            });
+    }
+
+    function saveQuizResult(answers, ranked) {
+        var scores = ranked.map(function (row) {
+            return { slug: row.car.slug, score: Math.round(row.score * 10) / 10 };
+        });
+        return db()
+            .from("quiz_results")
+            .insert({
+                answers: answers,
+                top_car_slug: ranked.length ? ranked[0].car.slug : null,
+                scores: scores
+            })
+            .then(function (res) {
+                // A failed insert must not break the user's result page.
+                if (res.error) console.warn("quiz_results insert failed:", res.error.message);
+                return !res.error;
+            });
+    }
+
+    /* ---------- formatting ---------- */
+
+    var PRICE_NOTE = "دليل أسعار contactcars — ديسمبر 2026";
+
+    function formatEGP(value) {
+        if (value === null || value === undefined) return "—";
+        return Number(value).toLocaleString("en-US") + " EGP";
+    }
+
+    function formatDate(iso) {
+        if (!iso) return "";
+        var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        var parts = String(iso).slice(0, 10).split("-");
+        if (parts.length !== 3) return iso;
+        return Number(parts[2]) + " " + months[Number(parts[1]) - 1] + " " + parts[0];
+    }
+
+    function title(car) {
+        return car.make + " " + car.model + " " + car.model_year + (car.trim ? " " + car.trim : "");
+    }
+
+    function shortTitle(car) {
+        return car.make + " " + car.model + " " + car.model_year;
+    }
+
+    function escapeHtml(value) {
+        return String(value === null || value === undefined ? "" : value)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+    }
+
+    /* ---------- quiz scoring ---------- */
+
+    // A question stays only if a different answer can move the top three.
+    var CEILING = { b1: 700000, b2: 1000000, b3: 1400000, b4: 2000000, b5: 3000000 };
+    var BUDGET_LABEL = {
+        b1: "700,000 EGP", b2: "1,000,000 EGP", b3: "1,400,000 EGP",
+        b4: "2,000,000 EGP", b5: "3,000,000 EGP", b6: "no ceiling"
+    };
+
+    var QUESTION_TEXT = {
+        q1: "Budget ceiling", q2: "Seats", q3: "Body style", q4: "Fuel", q5: "Gearbox",
+        q6: "Main use", q7: "Annual distance", q8: "Running cost vs performance",
+        q9: "Tech and safety", q10: "Brand character", q11: "Off-road", q12: "Space",
+        q13: "Performance appetite", q14: "Parking", q15: "Model year"
+    };
+
+    function num(value) {
+        if (value === null || value === undefined || value === "") return null;
+        var n = Number(value);
+        return isFinite(n) ? n : null;
+    }
+
+    // Hard constraints: a car that breaks one is out, not just marked down.
+    function breaks(car, a) {
+        var out = [];
+        var ceiling = CEILING[a.q1];
+        var price = num(car.price_egp);
+        if (ceiling && (price === null || price > ceiling)) out.push("budget");
+        if (a.q2 === "s7" && Number(car.seats || 0) < 7) out.push("seats");
+        if (a.q3 && a.q3 !== "any" && car.body_type !== a.q3) out.push("body");
+        if (a.q4 === "ev" && car.fuel_type !== "electric") out.push("fuel");
+        if (a.q4 === "petrol" && car.fuel_type === "electric") out.push("fuel");
+        if (a.q5 === "manual" && car.transmission !== "manual") out.push("gearbox");
+        if (a.q5 === "auto" && car.transmission === "manual") out.push("gearbox");
+        return out;
+    }
+
+    function breakText(car, key, a) {
+        var price = num(car.price_egp);
+        if (key === "budget") return "Costs " + formatEGP(price) + ", over your " + BUDGET_LABEL[a.q1] + " ceiling";
+        if (key === "seats") return "Only " + (car.seats || 5) + " seats; you need seven";
+        if (key === "body") return "It is a " + car.body_type + "; you asked for a " + a.q3;
+        if (key === "fuel") return a.q4 === "ev" ? ("Runs on " + car.fuel_type + ", not electric") : "It is electric; you asked for petrol or hybrid";
+        if (key === "gearbox") return "It is " + car.transmission + "; you asked for " + (a.q5 === "manual" ? "manual" : "automatic");
+        return key;
+    }
+
+    function scoreOne(car, a) {
+        var reasons = [], caveats = [], score = 0, max = 0;
+        function award(points, possible, reason, caveat) {
+            max += possible;
+            score += Math.max(0, Math.min(possible, points));
+            if (reason) reasons.push(reason);
+            if (caveat) caveats.push(caveat);
+        }
+
+        var price = num(car.price_egp) || 0;
+        var ceiling = CEILING[a.q1] || null;
+        var uc = car.use_cases || [];
+        var city = uc.indexOf("city") >= 0, longDrive = uc.indexOf("longdrive") >= 0, offroad = uc.indexOf("offroad") >= 0;
+        var power = num(car.power_hp);
+        var tech = num(car.tech_level);
+        var seats = Number(car.seats || 0);
+
+        // 1. Budget: how well the price uses the ceiling the buyer set.
+        if (ceiling) {
+            var share = price / ceiling;
+            var pts = Math.round(16 * Math.min(1, Math.max(0.35, (share - 0.1) / 0.85)));
+            award(pts, 16,
+                formatEGP(price) + (ceiling > price ? " leaves " + formatEGP(ceiling - price) + " under your " + BUDGET_LABEL[a.q1] + " ceiling" : " sits right at your " + BUDGET_LABEL[a.q1] + " ceiling"),
+                share < 0.3 ? "Comes in well under your ceiling at " + formatEGP(price) : null);
+        } else {
+            award(11, 16, formatEGP(price) + ", inside the catalogue's top band", null);
+        }
+
+        // 2. Main use, from the price guide's own city / long-drive ratings.
+        var usePts;
+        if (a.q6 === "city") usePts = city ? 16 : (longDrive ? 6 : 3);
+        else if (a.q6 === "highway") usePts = longDrive ? 16 : (city ? 6 : 3);
+        else usePts = (city && longDrive) ? 16 : ((city || longDrive) ? 10 : 4);
+        award(usePts, 16,
+            usePts >= 14 ? (a.q6 === "city" ? "Rated for city driving, your main use" : a.q6 === "highway" ? "Rated for long highway runs, your main use" : "Rated for city and highway, your mix") : null,
+            usePts <= 6 ? ("Not rated for " + (a.q6 === "highway" ? "highway" : "city") + " driving") : null);
+
+        // 3. Running cost, weighted by how much the buyer cares.
+        var costWeight = (a.q8 === "cost" ? 18 : a.q8 === "performance" ? 6 : 12) + (a.q7 === "high" ? 4 : (a.q7 === "low" ? -2 : 0));
+        var costRaw = 0;
+        if (car.fuel_type === "electric") costRaw += 10;
+        else if (car.fuel_type === "hybrid") costRaw += 8;
+        else costRaw += 4;
+        if (price <= 1000000) costRaw += 5;
+        else if (price <= 1600000) costRaw += 3;
+        else costRaw += 1;
+        if (power === null) costRaw += 2;
+        else costRaw += power <= 120 ? 3 : (power <= 200 ? 2 : 0);
+        var costPts = Math.round(costWeight * (costRaw / 18));
+        award(costPts, costWeight,
+            (a.q8 === "cost" && costPts >= costWeight * 0.75) ? (car.fuel_type === "electric" ? "Electric, the cheapest fuel to run here" : car.fuel_type === "hybrid" ? "Hybrid, cheap to run" : "Low running costs for the price") : null,
+            (a.q8 === "cost" && costPts <= costWeight * 0.45) ? "Running costs run high for what you asked" : null);
+
+        // 4. Performance, from published power where the catalogue has it.
+        var perfWeight = a.q13 === "quick" ? 16 : (a.q13 === "relaxed" ? 6 : 11);
+        var perfPts;
+        if (power === null) {
+            perfPts = Math.round(perfWeight * 0.5);
+        } else {
+            var norm = Math.min(1, Math.max(0, (power - 70) / 311));
+            perfPts = a.q13 === "relaxed" ? Math.round(perfWeight * (1 - norm)) : Math.round(perfWeight * norm);
+        }
+        award(perfPts, perfWeight,
+            (a.q13 === "quick" && power !== null && power >= 200) ? (power + " hp, the pace you asked for") : null,
+            (a.q13 === "quick" && power !== null && power < 120) ? (power + " hp is modest for what you asked") : null);
+
+        // 5. Tech and safety priority.
+        var techWeight = a.q9 === "high" ? 18 : (a.q9 === "mid" ? 11 : 6);
+        var techPts = tech === null ? Math.round(techWeight * 0.5) : Math.round(techWeight * (tech / 5));
+        award(techPts, techWeight,
+            (tech !== null && a.q9 === "high" && tech >= 4) ? ("Tech level " + tech + "/5, ahead of what you asked for") : null,
+            (tech !== null && a.q9 === "high" && tech <= 2) ? ("Tech level " + tech + "/5 is below the tech and safety you asked for") : null);
+
+        // 6. Brand character.
+        var brandWeight = (a.q10 && a.q10 !== "any") ? 14 : 6;
+        var brandPts = 5, brandReason = null, brandCaveat = null;
+        if (a.q10 && a.q10 !== "any") {
+            if (car.brand_style === a.q10) { brandPts = 14; brandReason = "A " + a.q10 + " brand, as you asked"; }
+            else { brandPts = 2; brandCaveat = "A " + (car.brand_style || "practical") + " brand, not " + a.q10; }
+        }
+        award(brandPts, brandWeight, brandReason, brandCaveat);
+
+        // 7. Off-road use.
+        var offPts = a.q11 === "often" ? (offroad ? 6 : 0) : (a.q11 === "sometimes" ? (offroad ? 5 : 2) : (offroad ? 2 : 6));
+        award(offPts, 6,
+            (a.q11 === "often" && offroad) ? "Off-road rated, as you need" : null,
+            (a.q11 === "often" && !offroad) ? "Not off-road rated" : null);
+
+        // 8. Space.
+        var spacePts, spaceReason = null, spaceCaveat = null;
+        if (a.q12 === "large") {
+            spacePts = seats >= 7 ? 10 : ((car.body_type === "suv" || car.body_type === "van") ? 7 : 3);
+            if (seats >= 7) spaceReason = "Seven seats, the room you asked for";
+            if (seats < 7 && car.body_type === "sedan") spaceCaveat = "A sedan may be tight for the room you want";
+        } else if (a.q12 === "small") {
+            spacePts = car.body_type === "hatchback" ? 10 : (car.body_type === "suv" ? 4 : 7);
+            if (car.body_type === "hatchback") spaceReason = "A compact hatchback, the small footprint you wanted";
+        } else {
+            spacePts = car.body_type === "hatchback" ? 7 : 10;
+        }
+        award(spacePts, 10, spaceReason, spaceCaveat);
+
+        // 9. Parking in tight streets.
+        var tight = a.q14 === "tight";
+        var sizePts = tight ? (car.body_type === "hatchback" ? 6 : (car.body_type === "suv" ? 2 : 4)) : 4;
+        award(sizePts, 6,
+            (tight && car.body_type === "hatchback") ? "Small enough for tight city parking" : null,
+            (tight && car.body_type === "suv") ? "An SUV is a handful in narrow streets" : null);
+
+        // 10. Model-year freshness.
+        var latest = String(car.model_year) === "2027";
+        var freshPts = a.q15 === "latest" ? (latest ? 4 : 1) : 2;
+        award(freshPts, 4,
+            (a.q15 === "latest" && latest) ? "A 2027 model, the newest year in the catalogue" : null,
+            (a.q15 === "latest" && !latest) ? ("A " + car.model_year + " model, not the latest year") : null);
+
+        var musts = mustsText(a);
+        if (musts && reasons.length < 3) reasons.push("Meets your must-haves: " + musts);
+
+        return {
+            car: car,
+            score: score,
+            max: max,
+            percent: max ? Math.round((score / max) * 1000) / 10 : 0,
+            reasons: reasons.slice(0, 4),
+            caveats: caveats.slice(0, 2)
+        };
+    }
+
+    function mustsText(a) {
+        var parts = [];
+        if (CEILING[a.q1]) parts.push("under " + BUDGET_LABEL[a.q1]);
+        if (a.q2 === "s7") parts.push("seven seats");
+        if (a.q3 && a.q3 !== "any") parts.push("a " + a.q3);
+        if (a.q4 === "ev") parts.push("electric only");
+        if (a.q4 === "petrol") parts.push("petrol or hybrid");
+        if (a.q5 === "manual") parts.push("manual gearbox");
+        if (a.q5 === "auto") parts.push("an automatic");
+        return parts.join(", ");
+    }
+
+    // Give the top three one line each that says what that car has and the other two do not.
+    function distinguish(top, a) {
+        if (top.length < 2) return top;
+        var cheapest = Math.min.apply(null, top.map(function (r) { return num(r.car.price_egp) || 0; }));
+        var powers = top.map(function (r) { return num(r.car.power_hp); });
+        var maxPower = Math.max.apply(null, powers.map(function (p) { return p === null ? -1 : p; }));
+        var maxTech = Math.max.apply(null, top.map(function (r) { return num(r.car.tech_level) || 0; }));
+        var maxSeats = Math.max.apply(null, top.map(function (r) { return Number(r.car.seats || 0); }));
+        var used = {};
+        function claim(key) { if (used[key]) return false; used[key] = true; return true; }
+        top.forEach(function (row, index) {
+            var line = null;
+            if ((num(row.car.price_egp) || 0) === cheapest && claim("cheap")) {
+                line = "Cheapest of your top three at " + formatEGP(row.car.price_egp);
+            }
+            if (!line && maxPower > 0 && num(row.car.power_hp) === maxPower && claim("power")) {
+                line = "Most power of your top three (" + row.car.power_hp + " hp)";
+            }
+            if (!line && maxTech > 0 && (num(row.car.tech_level) || 0) === maxTech && claim("tech")) {
+                line = "Highest tech level of your top three (" + row.car.tech_level + "/5)";
+            }
+            if (!line && maxSeats >= 7 && Number(row.car.seats || 0) === maxSeats && claim("seats")) {
+                line = "The seven-seater among your top three";
+            }
+            if (!line) line = index === 0 ? "Closest overall fit to your fifteen answers" : "Close alternative to the best match";
+            row.reasons.push(line);
+            if (index > 0 && Math.abs(row.percent - top[index - 1].percent) < 0.05) {
+                row.reasons.push("Level with #" + index + " on score; ranked after it on the lower price");
+            }
+        });
+        return top;
+    }
+
+    function scoreCars(cars, answers) {
+        var a = answers || {};
+        return cars.filter(function (car) { return breaks(car, a).length === 0; })
+            .map(function (car) { return scoreOne(car, a); })
+            .sort(function (x, y) {
+                if (y.score !== x.score) return y.score - x.score;
+                return (num(x.car.price_egp) || 0) - (num(y.car.price_egp) || 0);
+            });
+    }
+
+    // What the results page uses: the top three when something fits, otherwise the
+    // closest cars and exactly which requirement each one breaks.
+    function matchCars(cars, answers) {
+        var a = answers || {};
+        var fitting = scoreCars(cars, a);
+        if (fitting.length) {
+            return { fits: true, top: distinguish(fitting.slice(0, 3), a), total: fitting.length, nearest: [] };
+        }
+        var nearest = cars.map(function (car) {
+            var broken = breaks(car, a);
+            return { car: car, broken: broken, count: broken.length };
+        }).sort(function (x, y) {
+            if (x.count !== y.count) return x.count - y.count;
+            return (num(x.car.price_egp) || 0) - (num(y.car.price_egp) || 0);
+        }).slice(0, 3).map(function (row) {
+            row.notes = row.broken.map(function (k) { return breakText(row.car, k, a); });
+            return row;
+        });
+        return { fits: false, top: [], total: 0, nearest: nearest };
+    }
+
+    /* ---------- misc ---------- */
+
+    function queryParam(name) {
+        var params = new URLSearchParams(window.location.search);
+        return params.get(name);
+    }
+
+    function readAnswers() {
+        try {
+            var raw = localStorage.getItem("quizAnswers");
+            if (!raw) return null;
+            var parsed = JSON.parse(raw);
+            for (var i = 1; i <= 15; i++) {
+                if (!parsed["q" + i]) return null;
+            }
+            return parsed;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    window.WW = {
+        db: db,
+        fetchCars: fetchCars,
+        fetchCar: fetchCar,
+        saveQuizResult: saveQuizResult,
+        scoreCars: scoreCars,
+        matchCars: matchCars,
+        formatEGP: formatEGP,
+        formatDate: formatDate,
+        title: title,
+        shortTitle: shortTitle,
+        escapeHtml: escapeHtml,
+        queryParam: queryParam,
+        readAnswers: readAnswers,
+        toggleTheme: toggleTheme,
+        PRICE_NOTE: PRICE_NOTE,
+        QUESTION_TEXT: QUESTION_TEXT
+    };
+})();

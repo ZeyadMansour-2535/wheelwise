@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WheelWise – The right car, ranked for how you drive</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css?v=20261221-4">
+    <script>
+        try {
+            var saved = localStorage.getItem("ww-theme");
+            document.documentElement.setAttribute("data-theme", saved === "light" ? "light" : "dark");
+        } catch (e) { }
+    </script>
+</head>
+
+<body>
+
+    <header class="nav">
+        <div class="wrap nav-inner">
+            <a class="brand" href="11.html">
+                <span class="monogram">WW</span>
+                <span class="wordmark">WheelWise</span>
+                <span class="brand-tag">Egypt</span>
+            </a>
+            <nav class="nav-links">
+                <a href="11.html" class="active">Home</a>
+                <a href="11.html#showroom">Cars</a>
+                <a href="21.html">Quiz</a>
+                <a href="51.html">Compare</a>
+            </nav>
+            <div class="nav-actions">
+                <button class="icon-btn" data-theme-toggle type="button">☾</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="wrap">
+        <section class="hero">
+            <div>
+                <div class="eyebrow"><span id="hero-count">Egyptian market · price-guide values</span></div>
+                <h1>The right car, ranked for how you drive<em>.</em></h1>
+                <p>Answer ten questions and WheelWise sorts every car in the catalogue against your budget, your
+                    commute and your family — priced in EGP, with the total on the card.</p>
+                <div class="hero-cta">
+                    <a class="btn btn-primary" href="21.html">Start the quiz →</a>
+                    <a class="btn btn-ghost" href="#showroom">Browse cars</a>
+                </div>
+                <div class="hero-meta">
+                    <span>Prices in EGP</span>
+                    <span>Price-guide values</span>
+                    <span>Updated December 2026</span>
+                </div>
+            </div>
+            <div class="feature" id="feature">
+                <div class="loading">Loading…</div>
+            </div>
+        </section>
+
+        <section class="section" id="showroom">
+            <div class="section-head">
+                <div>
+                    <h2>In the showroom</h2>
+                    <p id="showroom-sub">Updated today — prices from the contactcars.com price guide.</p>
+                </div>
+                <a class="link-arrow" href="51.html">Compare them all →</a>
+            </div>
+            <div class="grid" id="grid">
+                <div class="loading">Loading the catalogue…</div>
+            </div>
+        </section>
+
+        <section class="band">
+            <div>
+                <h3>Not sure what you're looking for?</h3>
+                <p>Ten questions, about a minute. We rank the whole catalogue against your answers and tell you why
+                    each car made the list.</p>
+            </div>
+            <a class="btn btn-primary" href="21.html">Start the quiz →</a>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="wrap">
+            <div class="footer-grid">
+                <div>
+                    <div class="brand" style="margin-bottom:12px;">
+                        <span class="monogram">WW</span>
+                        <span class="wordmark">WheelWise</span>
+                    </div>
+                    <p>A car selector that ranks before it sells. Every listing shows the price-guide value in EGP, the
+                        source it came from, and the date it was read.</p>
+                </div>
+                <div>
+                    <h4>Explore</h4>
+                    <ul>
+                        <li><a href="11.html">Home</a></li>
+                        <li><a href="11.html#showroom">Cars</a></li>
+                        <li><a href="21.html">Quiz</a></li>
+                        <li><a href="51.html">Compare</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>Data</h4>
+                    <ul>
+                        <li>Prices: contactcars.com</li>
+                        <li>Read: December 2026</li>
+                        <li>Currency: EGP</li>
+                        <li>Source: contactcars.com price guide</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>Built with</h4>
+                    <ul>
+                        <li>Supabase (Postgres)</li>
+                        <li>Row level security</li>
+                        <li>Static front end</li>
+                        <li>No tracking</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <span>© 2026 WheelWise. All prices in EGP, from the sources named on each car.</span>
+                <span class="legal"><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Cookies</a></span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="vendor/supabase-js.js"></script>
+    <script src="supabase-config.js?v=20261221-4"></script>
+    <script src="app.js?v=20261221-4"></script>
+    <script>
+        function carCard(car) {
+            var W = window.WW;
+            return '<article class="car-card">' +
+                '<div class="car-photo">' +
+                '<img src="' + W.escapeHtml(car.image_path) + '" alt="' + W.escapeHtml(W.title(car)) + '" loading="lazy">' +
+                '<a class="pill" href="car.html?slug=' + encodeURIComponent(car.slug) + '">Details</a>' +
+                '</div>' +
+                '<div class="car-body">' +
+                '<h3>' + W.escapeHtml(W.shortTitle(car)) + '</h3>' +
+                '<div class="car-meta">' + W.escapeHtml(car.model_year) + ' · ' +
+                W.escapeHtml(car.body_type) + ' · ' + W.escapeHtml(car.transmission) + ' · ' +
+                W.escapeHtml(car.fuel_type) + '</div>' +
+                '<div class="car-price-row">' +
+                '<div><div class="car-price">' + W.formatEGP(car.price_egp) + '</div>' +
+                '<div class="price-note">' + W.escapeHtml(W.PRICE_NOTE) + '</div></div>' +
+                '<div class="finance">Cash or finance</div>' +
+                '</div></div></article>';
+        }
+
+        function featureCard(car) {
+            var W = window.WW;
+            return '<img src="' + W.escapeHtml(car.image_path) + '" alt="' + W.escapeHtml(W.title(car)) + '">' +
+                '<span class="feature-badge">Featured this week</span>' +
+                '<div class="feature-caption"><div>' +
+                '<h3>' + W.escapeHtml(W.title(car)) + '</h3>' +
+                '<div class="meta">' + W.escapeHtml(car.model_year) + ' · ' + W.escapeHtml(car.transmission) +
+                ' · ' + W.escapeHtml(car.fuel_type) + ' · ' + W.escapeHtml(car.budget_band) + '</div>' +
+                '</div><div class="price">' + W.formatEGP(car.price_egp) + '</div></div>';
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            var W = window.WW;
+            W.fetchCars().then(function (cars) {
+                if (!cars.length) throw new Error('The catalogue is empty.');
+                var brands = {};
+                cars.forEach(function (c) { brands[c.make] = true; });
+                document.getElementById('hero-count').textContent =
+                    cars.length + ' cars · ' + Object.keys(brands).length + ' brands · EGP price-guide values';
+                document.getElementById('showroom-sub').textContent =
+                    'Updated December 2026 — ' + cars.length + ' models, priced from the contactcars.com price guide.';
+                document.getElementById('feature').innerHTML = featureCard(cars[Math.floor(cars.length / 2)]);
+                document.getElementById('grid').innerHTML = cars.map(carCard).join('');
+            }).catch(function (err) {
+                document.getElementById('grid').innerHTML =
+                    '<div class="notice"><h2>Could not load the catalogue</h2><p>' +
+                    W.escapeHtml(err.message) + '</p></div>';
+            });
+        });
+    </script>
+
+</body>
+
+</html>
