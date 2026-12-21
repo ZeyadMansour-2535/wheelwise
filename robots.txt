@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://zeyadmansour-2535.github.io/wheelwise/sitemap.xml
