@@ -653,3 +653,77 @@ html[lang="ar"] .lang-ar, html[lang="en"] .lang-en { display: block; }
 .trend .t-bar i { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
 .trend .t-val { color: var(--text); white-space: nowrap; }
 .no-photo { display: grid; place-items: center; min-height: 240px; color: var(--muted); font-size: 13px; }
+
+/* ---------------- form controls, both themes ---------------- */
+input[type="text"],
+input[type="search"],
+input[type="number"],
+input[type="email"],
+input[type="password"],
+input[type="tel"],
+input[type="url"],
+input[type="date"],
+input:not([type]),
+textarea,
+select,
+.compare-controls input,
+.compare-controls select {
+    background-color: var(--bg-soft);
+    color: var(--accent-text);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font: inherit;
+    caret-color: var(--accent-text);
+}
+/* Light: a white field on a light page, with a border you can actually see. */
+html[data-theme="light"] input[type="text"],
+html[data-theme="light"] input[type="search"],
+html[data-theme="light"] input[type="number"],
+html[data-theme="light"] input[type="email"],
+html[data-theme="light"] input[type="password"],
+html[data-theme="light"] input[type="tel"],
+html[data-theme="light"] input[type="url"],
+html[data-theme="light"] input[type="date"],
+html[data-theme="light"] input:not([type]),
+html[data-theme="light"] textarea,
+html[data-theme="light"] select,
+html[data-theme="light"] .compare-controls input,
+html[data-theme="light"] .compare-controls select {
+    background-color: #FFFFFF;
+    color: var(--accent);
+    border-color: rgba(0, 0, 0, 0.18);
+    caret-color: var(--accent);
+}
+html[data-theme="light"] input::placeholder,
+html[data-theme="light"] textarea::placeholder { color: rgba(22, 23, 26, 0.45); }
+
+/* Selects: drop the native control so the arrow can be themed. */
+select {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23C4746F' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-inline-end: 34px;
+}
+html[dir="rtl"] select { background-position: left 12px center; }
+html[data-theme="light"] select {
+    background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%238B3A3A' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+select option { background: var(--card); color: var(--text); }
+
+/* Number fields: no native spinner box. */
+input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+/* Focus stays visible in both themes. */
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 1px;
+    border-color: var(--accent-text);
+}
