@@ -24,8 +24,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261221-46">
-<link rel="stylesheet" href="ui.css?v=20261221-46">
+<link rel="stylesheet" href="styles.css?v=20261221-47">
+<link rel="stylesheet" href="ui.css?v=20261221-47">
 <script>
 try { var l = localStorage.getItem("ww-lang"); if (l !== "ar" && l !== "en") { l = ((navigator.language||"").toLowerCase().indexOf("ar") === 0) ? "ar" : null; if (!l) { try { l = (Intl.DateTimeFormat().resolvedOptions().timeZone === "Africa/Cairo") ? "ar" : "en"; } catch(e) { l = "en"; } } }
 document.documentElement.setAttribute("lang", l); document.documentElement.setAttribute("dir", l === "ar" ? "rtl" : "ltr"); } catch (e) { }
@@ -38,9 +38,20 @@ try { var s = localStorage.getItem("ww-theme"); document.documentElement.setAttr
 <main class="wrap set-wrap">
 
   <header class="set-head">
-    <div class="set-avatar" id="avatarWrap">
-      <img id="avatarImg" alt="" hidden>
-      <span id="avatarInitials">WW</span>
+    <div class="set-avatar-wrap">
+      <button type="button" class="set-avatar" id="avatarBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="avatarMenu">
+        <img id="avatarImg" alt="" hidden>
+        <span id="avatarInitials">WW</span>
+        <span class="set-avatar-edit" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        </span>
+      </button>
+      <div class="avatar-menu" id="avatarMenu" role="menu" hidden>
+        <button type="button" role="menuitem" id="photoEdit" data-i18n="acct_photo_edit">Change photo</button>
+        <button type="button" role="menuitem" id="photoAdd" data-i18n="acct_photo_add">Add photo</button>
+        <button type="button" role="menuitem" id="photoCamera" data-i18n="acct_photo_camera">Take a photo</button>
+        <button type="button" role="menuitem" id="photoRemove" hidden data-i18n="acct_photo_remove">Remove</button>
+      </div>
     </div>
     <div class="set-id">
       <p class="set-eyebrow" data-i18n="acct_profile">Profile</p>
@@ -48,6 +59,10 @@ try { var s = localStorage.getItem("ww-theme"); document.documentElement.setAttr
       <p class="set-mail" id="profileEmail"></p>
       <p class="set-meta" id="profileMeta"></p>
     </div>
+    <button type="button" class="set-edit" id="editBtn" aria-expanded="false" aria-controls="personal" data-i18n="acct_edit_details">Edit details</button>
+    <input type="file" id="photoInput" accept="image/jpeg,image/png,image/webp" hidden>
+    <input type="file" id="cameraInput" accept="image/*" capture="user" hidden>
+    <p class="form-msg" id="photoMsg" role="status"></p>
   </header>
 
   <div id="setGuest" hidden>
@@ -70,7 +85,7 @@ try { var s = localStorage.getItem("ww-theme"); document.documentElement.setAttr
 
     <div class="set-main">
 
-      <section class="set-card" id="personal">
+      <section class="set-card" id="personal" hidden>
         <div class="set-card-head">
           <h2 data-i18n="acct_personal">Personal details</h2>
           <p class="set-lead" data-i18n="acct_personal_lead">Your name as it appears on the account.</p>
@@ -106,20 +121,6 @@ try { var s = localStorage.getItem("ww-theme"); document.documentElement.setAttr
           </div>
         </form>
 
-        <div class="set-divider"></div>
-
-        <div class="set-row-inline">
-          <div class="set-row-text">
-            <strong data-i18n="acct_photo">Profile photo</strong>
-            <span data-i18n="acct_photo_hint">JPG or PNG, up to 2 MB.</span>
-          </div>
-          <div class="set-actions">
-            <button class="btn btn-ghost" type="button" id="photoBtn"><span data-i18n="acct_photo_upload">Upload photo</span></button>
-            <button class="set-mini" type="button" id="photoRemove" hidden data-i18n="acct_photo_remove">Remove</button>
-            <input type="file" id="photoInput" accept="image/jpeg,image/png,image/webp" hidden>
-          </div>
-        </div>
-        <p class="form-msg" id="photoMsg" role="status"></p>
       </section>
 
       <section class="set-card" id="security">
@@ -161,9 +162,9 @@ try { var s = localStorage.getItem("ww-theme"); document.documentElement.setAttr
 <div id="chrome-bottom"></div>
 
 <script src="vendor/supabase-js.js"></script>
-<script src="supabase-config.js?v=20261221-46"></script>
-<script src="i18n.js?v=20261221-46"></script>
-<script src="app.js?v=20261221-46"></script>
+<script src="supabase-config.js?v=20261221-47"></script>
+<script src="i18n.js?v=20261221-47"></script>
+<script src="app.js?v=20261221-47"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
   var W = window.WW;
@@ -287,7 +288,45 @@ document.addEventListener("DOMContentLoaded", function () {
     }).catch(function () { msg.className = "form-msg err"; msg.textContent = W.t("auth_err_generic"); });
   });
 
-  $("photoBtn").addEventListener("click", function () { $("photoInput").click(); });
+  function closeMenu() {
+    $("avatarMenu").hidden = true;
+    $("avatarBtn").setAttribute("aria-expanded", "false");
+  }
+  $("avatarBtn").addEventListener("click", function (e) {
+    e.stopPropagation();
+    var open = $("avatarMenu").hidden;
+    $("avatarMenu").hidden = !open;
+    $("avatarBtn").setAttribute("aria-expanded", open ? "true" : "false");
+  });
+  document.addEventListener("click", function (e) {
+    if (!$("avatarMenu").hidden && !e.target.closest(".set-avatar-wrap")) closeMenu();
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeMenu(); });
+  $("photoEdit").addEventListener("click", function () { closeMenu(); $("photoInput").click(); });
+  $("photoAdd").addEventListener("click", function () { closeMenu(); $("photoInput").click(); });
+  $("photoCamera").addEventListener("click", function () { closeMenu(); $("cameraInput").click(); });
+  $("editBtn").addEventListener("click", function () {
+    var card = $("personal");
+    var show = card.hidden;
+    card.hidden = !show;
+    this.setAttribute("aria-expanded", show ? "true" : "false");
+    if (show) { card.scrollIntoView({ behavior: "smooth", block: "start" }); $("fn").focus({ preventScroll: true }); }
+  });
+  function handlePhotoFile(file) {
+    if (!file) return;
+    var msg = $("photoMsg");
+    msg.className = "form-msg";
+    if (!/^image\/(jpeg|png|webp|heic|heif)$/.test(file.type)) { msg.className = "form-msg err"; msg.textContent = W.t("acct_photo_err_type"); return; }
+    if (file.size > 2 * 1024 * 1024) { msg.className = "form-msg err"; msg.textContent = W.t("acct_photo_err_size"); return; }
+    msg.textContent = W.t("acct_saving");
+    W.uploadAvatar(file).then(function () {
+      msg.className = "form-msg ok"; msg.textContent = W.t("acct_photo_ok");
+      rerender();
+    }).catch(function () {
+      msg.className = "form-msg err"; msg.textContent = W.t("acct_photo_err");
+    });
+  }
+  $("cameraInput").addEventListener("change", function () { var f = this.files && this.files[0]; this.value = ""; handlePhotoFile(f); });
   $("photoInput").addEventListener("change", function () {
     var f = this.files && this.files[0];
     this.value = "";
@@ -306,6 +345,7 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   });
   $("photoRemove").addEventListener("click", function () {
+    closeMenu();
     var msg = $("photoMsg");
     W.updateProfile({ avatar_url: null }).then(function (r) {
       msg.className = "form-msg ok"; msg.textContent = W.t("acct_saved_ok");

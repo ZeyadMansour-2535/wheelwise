@@ -600,3 +600,35 @@ html[data-theme="light"] textarea::placeholder {
     .set-avatar { width: 64px; height: 64px; font-size: 20px; }
     .set-id h1 { font-size: 20px; }
 }
+
+/* ---------------- avatar button + photo menu ---------------- */
+.set-avatar-wrap { position: relative; flex: 0 0 auto; }
+button.set-avatar { padding: 0; cursor: pointer; border: 1px solid var(--line); background: var(--accent-soft); }
+button.set-avatar:hover { border-color: var(--accent-text); }
+.set-avatar-edit {
+    position: absolute; inset-inline-end: -2px; inset-block-end: -2px;
+    width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--card); border: 1px solid var(--line); color: var(--text);
+}
+.avatar-menu {
+    position: absolute; z-index: 30; inset-inline-start: 0; inset-block-start: calc(100% + 8px);
+    min-width: 190px; padding: 6px; display: grid; gap: 2px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, .45);
+}
+.avatar-menu button {
+    text-align: start; background: none; border: 0; border-radius: 9px; padding: 10px 12px;
+    font: inherit; font-size: 13.5px; color: var(--text); cursor: pointer;
+}
+.avatar-menu button:hover { background: var(--bg-soft); }
+.set-edit {
+    margin-inline-start: auto; align-self: flex-start;
+    background: none; border: 1px solid var(--line); border-radius: 10px;
+    padding: 8px 12px; font: inherit; font-size: 12.5px; color: var(--muted); cursor: pointer;
+}
+.set-edit:hover { color: var(--text); border-color: var(--accent-text); }
+@media (max-width: 720px) {
+    .set-edit { margin-inline-start: 0; }
+    .set-head { position: relative; }
+    .avatar-menu { inset-inline-start: 0; }
+}
