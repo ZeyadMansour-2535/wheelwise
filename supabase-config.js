@@ -5,7 +5,7 @@ window.WW_CONFIG = {
     // Edge function that answers chat questions from the catalogue (falls back to the local parser).
     chatEndpoint: "https://azjbxqslguijzjgdfrvb.supabase.co/functions/v1/chat",
     // Edge function that resolves a username or phone to the account email before sign-in.
-    loginEndpoint: "https://azjbxqslguijzfgdfrvb.supabase.co/functions/v1/login",
+    loginEndpoint: "https://azjbxqslguijzfgdfrvb.supabase.co/functions/v1/ww-auth",
     // Google sign-in is live (client configured in Supabase auth providers).
     googleEnabled: true,
     // Flip this to true to require an account before the quiz and results.
