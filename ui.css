@@ -631,5 +631,6 @@ button.set-avatar:hover { border-color: var(--accent-text); }
 @media (max-width: 720px) {
     .set-edit { margin-inline-start: 0; }
     .set-head { position: relative; }
-    .avatar-menu { inset-inline-start: 0; }
+    /* On a phone the dropdown would sit over the edit button, so it opens beside the avatar. */
+    .avatar-menu { inset-block-start: -6px; inset-inline-start: calc(100% + 8px); }
 }
