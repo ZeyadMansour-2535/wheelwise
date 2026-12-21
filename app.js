@@ -579,59 +579,6 @@
     function verifyResetCode(email, token) {
         return db().auth.verifyOtp({ email: email, token: token, type: "recovery" });
     }
-    // A username or phone is resolved to the account email on the server, never guessed here.
-    function loginEndpoint() {
-        return (window.WW_CONFIG && window.WW_CONFIG.loginEndpoint) || "";
-    }
-
-    function loginLookup(payload) {
-        var url = loginEndpoint();
-        if (url) {
-            return fetch(url, {
-                method: "POST",
-                headers: { "Content-Type": "application/json", apikey: window.WW_CONFIG.supabaseAnonKey },
-                body: JSON.stringify(payload)
-            }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
-              .then(function (out) { if (out && out.ok) return out; return loginLookupDirect(payload); });
-        }
-        return loginLookupDirect(payload);
-    }
-
-    // Username availability only: a boolean, never an address.
-    function loginLookupDirect(payload) {
-        return db().rpc("login_available", { ident: String(payload.identifier || "").toLowerCase() }).then(function (r) {
-            if (r && r.error) return { ok: false, error: "db" };
-            return { ok: true, available: !!r.data };
-        }).catch(function () { return { ok: false, error: "db" }; });
-    }
-
-    // Signs in with a username or phone without the address ever reaching the browser:
-    // the server resolves the identifier and performs the password grant itself.
-    function signInWithIdentifier(identifier, password) {
-        var url = loginEndpoint();
-        if (!url) return Promise.resolve({ error: { message: "no endpoint" } });
-        return fetch(url, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                apikey: window.WW_CONFIG.supabaseAnonKey
-            },
-            body: JSON.stringify({ identifier: String(identifier || "").trim(), password: String(password || "") })
-        }).then(function (r) {
-            return r.json().catch(function () { return {}; }).then(function (out) {
-                if (!r.ok || !out || !out.session) return { error: { message: "invalid" } };
-                return db().auth.setSession({
-                    access_token: out.session.access_token,
-                    refresh_token: out.session.refresh_token
-                }).then(function (res) {
-                    if (res && res.error) return { error: res.error };
-                    state.user = (res.data && res.data.session && res.data.session.user) || null;
-                    return { data: res.data };
-                });
-            });
-        }).catch(function () { return { error: { message: "network" } }; });
-    }
-
     function signIn(email, password) {
         return db().auth.signInWithPassword({ email: email, password: password });
     }
