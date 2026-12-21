@@ -1092,3 +1092,4 @@ label:focus-within {
 .trims-list a:hover { text-decoration: underline; }
 .trim-price { margin-left: auto; font-variant-numeric: tabular-nums; }
 .trim-official { font-size: 0.78rem; opacity: 0.65; }
+.feature-list-price { font-size: 0.72rem; opacity: 0.7; margin-top: 2px; text-align: right; }

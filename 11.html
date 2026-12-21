@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=20261221-8">
+    <link rel="stylesheet" href="styles.css?v=20261221-9">
     <script>
         try {
             var saved = localStorage.getItem("ww-theme");
@@ -130,8 +130,8 @@
     </footer>
 
     <script src="vendor/supabase-js.js"></script>
-    <script src="supabase-config.js?v=20261221-8"></script>
-    <script src="app.js?v=20261221-8"></script>
+    <script src="supabase-config.js?v=20261221-9"></script>
+    <script src="app.js?v=20261221-9"></script>
     <script>
         function modelCard(group) {
             var W = window.WW;
@@ -151,14 +151,21 @@
                 '</div></div></article>';
         }
 
-        function featureCard(car) {
+        // The featured card reads the same row as the car page: market price as the
+        // main figure, the official list price beside it only when the two differ.
+        function featureCard(group) {
             var W = window.WW;
+            var car = group.rep;
+            var list = car.price_official_egp && car.price_market_egp && car.price_official_egp !== car.price_market_egp
+                ? '<div class="feature-list-price">List price ' + W.escapeHtml(W.formatEGP(car.price_official_egp)) + '</div>'
+                : '';
+            var trim = car.trim ? ' ' + car.trim : '';
             return W.photo(car) +
                 '<span class="feature-badge">Featured this week</span>' +
                 '<div class="feature-caption"><div>' +
-                '<h3>' + W.escapeHtml(W.title(car)) + '</h3>' +
-                '<div class="meta">' + W.escapeHtml(W.metaLine([String(car.model_year), car.transmission, car.fuel_type, car.budget_band])) + '</div>' +
-                '</div><div class="price">' + W.formatEGP(car.price_egp) + '</div></div>';
+                '<h3>' + W.escapeHtml(car.make + ' ' + car.model + ' ' + car.model_year + trim) + '</h3>' +
+                '<div class="meta">' + W.escapeHtml(W.metaLine([String(car.model_year), car.transmission, car.fuel_type, W.trimCountLabel(group)])) + '</div>' +
+                '</div><div class="price">' + W.escapeHtml(W.formatEGP(car.price_egp)) + list + '</div></div>';
         }
 
         document.addEventListener('DOMContentLoaded', function () {
@@ -173,7 +180,8 @@
                 document.getElementById('showroom-sub').textContent =
                     'Updated December 2026 — ' + groups.length + ' models across ' + cars.length +
                     ' trims, priced from the contactcars.com price guide.';
-                document.getElementById('feature').innerHTML = featureCard(cars[Math.floor(cars.length / 2)]);
+                var featured = groups.slice().sort(function (a, b) { return b.trimCount - a.trimCount; })[0] || groups[0];
+                document.getElementById('feature').innerHTML = featureCard(featured);
                 var CAP = 12;
                 var shown = groups.slice(0, CAP);
                 var more = groups.length > CAP
