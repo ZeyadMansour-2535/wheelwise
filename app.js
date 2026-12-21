@@ -217,7 +217,7 @@
         q1: "Budget ceiling", q2: "Seats", q3: "Body style", q4: "Fuel", q5: "Gearbox",
         q6: "Main use", q7: "Annual distance", q8: "Running cost vs performance",
         q9: "Tech and safety", q10: "Brand character", q11: "Off-road", q12: "Space",
-        q13: "Performance appetite", q14: "Parking", q15: "Model year"
+        q13: "Parking", q14: "Model year"
     };
 
     function num(value) {
@@ -309,19 +309,6 @@
             (a.q8 === "cost" && costPts >= costWeight * 0.75) ? (car.fuel_type === "electric" ? "Electric, the cheapest fuel to run here" : car.fuel_type === "hybrid" ? "Hybrid, cheap to run" : "Low running costs for the price") : null,
             (a.q8 === "cost" && costPts <= costWeight * 0.45) ? "Running costs run high for what you asked" : null);
 
-        // 4. Performance, from published power where the catalogue has it.
-        var perfWeight = a.q13 === "quick" ? 16 : (a.q13 === "relaxed" ? 6 : 11);
-        var perfPts;
-        if (power === null) {
-            perfPts = 0;
-        } else {
-            var norm = Math.min(1, Math.max(0, (power - 70) / 311));
-            perfPts = a.q13 === "relaxed" ? Math.round(perfWeight * (1 - norm)) : Math.round(perfWeight * norm);
-        }
-        award(perfPts, perfWeight,
-            (a.q13 === "quick" && power !== null && power >= 200) ? (power + " hp, the pace you asked for") : null,
-            (a.q13 === "quick" && power !== null && power < 120) ? (power + " hp is modest for what you asked") : null);
-
         // 5. Tech and safety priority.
         var techWeight = a.q9 === "high" ? 18 : (a.q9 === "mid" ? 11 : 6);
         var techPts = tech === null ? 0 : Math.round(techWeight * (tech / 5));
@@ -361,7 +348,7 @@
         award(spacePts, 10, spaceReason, spaceCaveat);
 
         // 9. Parking in tight streets.
-        var tight = a.q14 === "tight";
+        var tight = a.q13 === "tight";
         var sizePts = !car.body_type ? 0 : (tight ? (car.body_type === "hatchback" ? 6 : (car.body_type === "suv" ? 2 : 4)) : 4);
         award(sizePts, 6,
             (tight && car.body_type === "hatchback") ? "Small enough for tight city parking" : null,
@@ -369,10 +356,10 @@
 
         // 10. Model-year freshness.
         var latest = String(car.model_year) === "2027";
-        var freshPts = a.q15 === "latest" ? (latest ? 4 : 1) : 2;
+        var freshPts = a.q14 === "latest" ? (latest ? 4 : 1) : 2;
         award(freshPts, 4,
-            (a.q15 === "latest" && latest) ? "A 2027 model, the newest year in the catalogue" : null,
-            (a.q15 === "latest" && !latest) ? ("A " + car.model_year + " model, not the latest year") : null);
+            (a.q14 === "latest" && latest) ? "A 2027 model, the newest year in the catalogue" : null,
+            (a.q14 === "latest" && !latest) ? ("A " + car.model_year + " model, not the latest year") : null);
 
         var musts = mustsText(a);
         if (musts && reasons.length < 3) reasons.push("Meets your must-haves: " + musts);
@@ -444,7 +431,7 @@
             if (!line && maxSeats >= 7 && Number(row.car.seats || 0) === maxSeats && claim("seats")) {
                 line = "The seven-seater among your top three";
             }
-            if (!line) line = index === 0 ? "Closest overall fit to your fifteen answers" : "Close alternative to the best match";
+            if (!line) line = index === 0 ? "Closest overall fit to your answers" : "Close alternative to the best match";
             row.reasons.push(line);
             if (index > 0 && Math.abs(row.percent - top[index - 1].percent) < 0.05) {
                 row.reasons.push("Level with #" + index + " on score; ranked after it on the lower price");
@@ -502,7 +489,64 @@
             row.notes = row.broken.map(function (k) { return breakText(row.car, k, a); });
             return row;
         });
-        return { fits: false, top: [], total: cars.length, nearest: nearest, blockers: blockers };
+        // The price floor for what they asked for: the cheapest car that meets every
+        // requirement except the ceiling. Turns "nothing fits" into a real number.
+        var shape = cars.filter(function (car) {
+            return breaks(car, Object.assign({}, a, { q1: "b6" })).length === 0;
+        }).sort(function (x, y) { return (num(x.price_egp) || 0) - (num(y.price_egp) || 0); });
+        var floor = shape.length ? { car: shape[0], price: num(shape[0].price_egp), count: shape.length } : null;
+
+        // The next ceiling that actually changes the answer, not a fixed jump.
+        var order = ["b1", "b2", "b3", "b4", "b5", "b6"];
+        var nextBand = null;
+        for (var bi = order.indexOf(a.q1) + 1; bi < order.length; bi++) {
+            var band = order[bi];
+            var probe = Object.assign({}, a, { q1: band });
+            var fits = cars.filter(function (car) { return breaks(car, probe).length === 0; });
+            if (fits.length) {
+                nextBand = {
+                    key: band,
+                    label: BUDGET_LABEL[band],
+                    cars: fits.length,
+                    models: Object.keys(fits.reduce(function (acc, c) { acc[(c.make + " " + c.model).toLowerCase()] = 1; return acc; }, {})).length
+                };
+                break;
+            }
+        }
+        return { fits: false, top: [], total: cars.length, nearest: nearest, blockers: blockers, floor: floor, nextBand: nextBand };
+    }
+
+
+    // From the no-fit page: re-run the same answers with a higher ceiling, and keep
+    // the ceiling they originally picked so the results page can say it changed.
+    function raiseBudget(band) {
+        try {
+            var raw = localStorage.getItem("quizAnswers");
+            if (!raw) return false;
+            var parsed = JSON.parse(raw);
+            if (!parsed.q1 || !BUDGET_LABEL[band]) return false;
+            if (!localStorage.getItem("quizBudgetPicked")) localStorage.setItem("quizBudgetPicked", parsed.q1);
+            parsed.q1 = band;
+            localStorage.setItem("quizAnswers", JSON.stringify(parsed));
+            return true;
+        } catch (e) { return false; }
+    }
+
+    function resetBudget() {
+        try {
+            var picked = localStorage.getItem("quizBudgetPicked");
+            var raw = localStorage.getItem("quizAnswers");
+            if (!picked || !raw) return false;
+            var parsed = JSON.parse(raw);
+            parsed.q1 = picked;
+            localStorage.setItem("quizAnswers", JSON.stringify(parsed));
+            localStorage.removeItem("quizBudgetPicked");
+            return true;
+        } catch (e) { return false; }
+    }
+
+    function budgetPicked() {
+        try { return localStorage.getItem("quizBudgetPicked"); } catch (e) { return null; }
     }
 
     /* ---------- misc ---------- */
@@ -517,7 +561,7 @@
             var raw = localStorage.getItem("quizAnswers");
             if (!raw) return null;
             var parsed = JSON.parse(raw);
-            for (var i = 1; i <= 15; i++) {
+            for (var i = 1; i <= 14; i++) {
                 if (!parsed["q" + i]) return null;
             }
             return parsed;
@@ -547,8 +591,13 @@
         trimCountLabel: trimCountLabel,
         queryParam: queryParam,
         readAnswers: readAnswers,
+        raiseBudget: raiseBudget,
+        resetBudget: resetBudget,
+        budgetPicked: budgetPicked,
+        BUDGET_LABEL: BUDGET_LABEL,
         toggleTheme: toggleTheme,
         PRICE_NOTE: PRICE_NOTE,
-        QUESTION_TEXT: QUESTION_TEXT
+        QUESTION_TEXT: QUESTION_TEXT,
+        CEILING: CEILING
     };
 })();

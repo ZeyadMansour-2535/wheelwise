@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=20261221-14">
+    <link rel="stylesheet" href="styles.css?v=20261221-15">
     <script>
         try {
             var saved = localStorage.getItem("ww-theme");
@@ -40,7 +40,7 @@
 
     <main class="wrap">
         <div class="page-head">
-            <div class="eyebrow">Fifteen questions · about a minute</div>
+            <div class="eyebrow">Fourteen questions · about a minute</div>
             <h1>Find your perfect car</h1>
             <p>We score every model in the catalogue against your answers and rank the best matches.</p>
         </div>
@@ -144,23 +144,16 @@
                 <button type="button" class="prev-btn" onclick="prevQuestion(11)">Back</button>
             </div>
             <div class="question" id="q13" style="display:none;">
-                <p>13. How should it feel to drive?</p>
-                <label><input type="radio" name="q13" value="relaxed" required><span>Relaxed</span></label>
-                <label><input type="radio" name="q13" value="average"><span>Average</span></label>
-                <label><input type="radio" name="q13" value="quick"><span>Quick</span></label>
+                <p>13. Parking and narrow streets?</p>
+                <label><input type="radio" name="q13" value="tight" required><span>A real problem where I live</span></label>
+                <label><input type="radio" name="q13" value="open"><span>Not a problem</span></label>
                 <button type="button" class="prev-btn" onclick="prevQuestion(12)">Back</button>
             </div>
             <div class="question" id="q14" style="display:none;">
-                <p>14. Parking and narrow streets?</p>
-                <label><input type="radio" name="q14" value="tight" required><span>A real problem where I live</span></label>
-                <label><input type="radio" name="q14" value="open"><span>Not a problem</span></label>
+                <p>14. Model year?</p>
+                <label><input type="radio" name="q14" value="latest" required><span>Latest year only</span></label>
+                <label><input type="radio" name="q14" value="any"><span>Any current year</span></label>
                 <button type="button" class="prev-btn" onclick="prevQuestion(13)">Back</button>
-            </div>
-            <div class="question" id="q15" style="display:none;">
-                <p>15. Model year?</p>
-                <label><input type="radio" name="q15" value="latest" required><span>Latest year only</span></label>
-                <label><input type="radio" name="q15" value="any"><span>Any current year</span></label>
-                <button type="button" class="prev-btn" onclick="prevQuestion(14)">Back</button>
             </div>
 
             <button type="button" id="submitBtn" onclick="goToResults()">See my matches →</button>
@@ -174,8 +167,8 @@
     </footer>
 
     <script src="vendor/supabase-js.js"></script>
-    <script src="supabase-config.js?v=20261221-14"></script>
-    <script src="app.js?v=20261221-14"></script>
+    <script src="supabase-config.js?v=20261221-15"></script>
+    <script src="app.js?v=20261221-15"></script>
     <script>
         var questions = document.querySelectorAll('.question');
         var TOTAL = questions.length;

@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=20261221-14">
+    <link rel="stylesheet" href="styles.css?v=20261221-15">
     <script>
         try {
             var saved = localStorage.getItem("ww-theme");
@@ -40,7 +40,7 @@
 
     <main class="wrap">
         <div class="page-head">
-            <div class="eyebrow">Ranked from your fifteen answers</div>
+            <div class="eyebrow">Ranked from your fourteen answers</div>
             <h1>Your best matches</h1>
             <p id="sub">Scoring the catalogue against your answers…</p>
         </div>
@@ -54,8 +54,8 @@
     </footer>
 
     <script src="vendor/supabase-js.js"></script>
-    <script src="supabase-config.js?v=20261221-14"></script>
-    <script src="app.js?v=20261221-14"></script>
+    <script src="supabase-config.js?v=20261221-15"></script>
+    <script src="app.js?v=20261221-15"></script>
     <script>
         function card(row, index) {
             var W = window.WW, car = row.car;
@@ -88,17 +88,29 @@
                 document.getElementById('output').innerHTML =
                     '<div class="notice"><h2>No answers saved yet</h2>' +
                     '<p>We could not find any quiz answers in this browser, so there is nothing to match yet. ' +
-                    'Answer the fifteen questions and your ranked recommendations will show up here.</p>' +
+                    'Answer the fourteen questions and your ranked recommendations will show up here.</p>' +
                     '<a class="btn btn-primary" href="21.html">Take the quiz →</a></div>';
                 return;
             }
             W.fetchCars().then(function (cars) {
                 if (!cars.length) throw new Error('The catalogue is empty.');
                 var match = W.matchCars(cars, answers);
+
+                // If they raised the ceiling from the no-fit page, say so plainly.
+                var picked = W.budgetPicked();
+                var banner = '';
+                if (picked && picked !== answers.q1 && W.BUDGET_LABEL[picked]) {
+                    banner = '<div class="notice"><h2>These results use a different budget</h2>' +
+                        '<p>You picked a ceiling of ' + W.escapeHtml(W.BUDGET_LABEL[picked]) + '. This run uses ' +
+                        W.escapeHtml(W.BUDGET_LABEL[answers.q1]) + ' instead, because you asked to see what it opens up. ' +
+                        '<a href="#" onclick="window.WW.resetBudget();location.reload();return false;">Go back to your ' +
+                        W.escapeHtml(W.BUDGET_LABEL[picked]) + ' ceiling &rarr;</a></p></div>';
+                }
+
                 if (match.fits) {
                     document.getElementById('sub').textContent =
                         'Ranked against ' + match.total + ' cars that meet your must-haves. The top three are below.';
-                    document.getElementById('output').innerHTML =
+                    document.getElementById('output').innerHTML = banner +
                         '<div class="results">' + match.top.map(card).join('') + '</div>';
                     return;
                 }
@@ -123,15 +135,40 @@
                     ? '<p class="foot-note">Your ' + W.escapeHtml(blocker.label) + ' is doing most of the work: it rules out ' +
                       blocker.count + ' of the ' + match.total + ' cars we track.</p>'
                     : '';
+                var ceilingLabel = W.BUDGET_LABEL[answers.q1] || '';
+                var floorLine = '';
+                var ceilingNum = W.CEILING ? W.CEILING[answers.q1] : null;
+                if (match.floor && match.floor.price) {
+                    var over = ceilingNum ? match.floor.price - ceilingNum : 0;
+                    floorLine = '<p class="foot-note">Nothing we track fits under ' + W.escapeHtml(ceilingLabel) +
+                        ' with those requirements. The cheapest car that meets the rest of them is the ' +
+                        W.escapeHtml(W.title(match.floor.car)) + ' at ' + W.formatEGP(match.floor.price) +
+                        (over > 0 ? ', ' + W.formatEGP(over) + ' over your ceiling' : '') + '.</p>';
+                } else if (!match.floor) {
+                    floorLine = '<p class="foot-note">No car we track meets those requirements at any price, so raising the ' +
+                        'ceiling would not change the answer. One of your must-haves rules out the whole catalogue.</p>';
+                }
+                var nextLine = '';
+                if (match.nextBand) {
+                    nextLine = '<div class="notice"><h3>A higher ceiling would change this</h3>' +
+                        '<p>At ' + W.escapeHtml(match.nextBand.label) + ' there ' +
+                        (match.nextBand.cars === 1 ? 'is 1 car' : 'are ' + match.nextBand.cars + ' cars') + ' that meet everything else, ' +
+                        'across ' + match.nextBand.models + (match.nextBand.models === 1 ? ' model' : ' models') + '.</p>' +
+                        '<p class="foot-note">This runs your answers again with a ' + W.escapeHtml(match.nextBand.label) +
+                        ' ceiling, which is a different budget from the ' + W.escapeHtml(ceilingLabel) + ' you picked.</p>' +
+                        '<button type="button" class="btn btn-primary" onclick="if(window.WW.raiseBudget(\'' +
+                        match.nextBand.key + '\')){location.reload();}">Show me ' + W.escapeHtml(match.nextBand.label) + ' &rarr;</button></div>';
+                }
                 var unknown = W.unknownCandidates(cars, answers);
                 var unknownLine = unknown
                     ? '<p class="foot-note">' + unknown + (unknown === 1 ? ' more car in the catalogue does not publish its specs yet' : ' more cars in the catalogue do not publish their specs yet') + ', so we cannot rule ' + (unknown === 1 ? 'it' : 'them') + ' in or out against your must-haves. That data is still being filled in.</p>'
                     : '';
-                document.getElementById('output').innerHTML =
+                document.getElementById('output').innerHTML = banner +
                     '<div class="notice"><h2>None of the cars we track meets every requirement you set</h2>' +
                     '<p>Nothing in our ' + match.total + '-car catalogue clears all your must-haves, so we are not going to name a ' +
                     'winner that does not fit. The closest three are below, each with the requirement it breaks.</p>' +
-                    blockerLine + unknownLine + '</div>' +
+                    blockerLine + floorLine + unknownLine + '</div>' +
+                    nextLine +
                     '<div class="results">' + rows + '</div>' +
                     '<p class="foot-note"><a href="21.html">Loosen a must-have and run the quiz again &rarr;</a></p>';
             }).catch(function (err) {
