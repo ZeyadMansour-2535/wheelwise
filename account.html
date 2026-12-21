@@ -24,8 +24,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261221-33">
-<link rel="stylesheet" href="ui.css?v=20261221-33">
+<link rel="stylesheet" href="styles.css?v=20261221-34">
+<link rel="stylesheet" href="ui.css?v=20261221-34">
 <script>
 try { var l = localStorage.getItem("ww-lang"); if (l !== "ar" && l !== "en") { l = ((navigator.language||"").toLowerCase().indexOf("ar") === 0) ? "ar" : null; if (!l) { try { l = (Intl.DateTimeFormat().resolvedOptions().timeZone === "Africa/Cairo") ? "ar" : "en"; } catch(e) { l = "en"; } } }
 document.documentElement.setAttribute("lang", l); document.documentElement.setAttribute("dir", l === "ar" ? "rtl" : "ltr"); } catch (e) { }
@@ -52,9 +52,9 @@ try { var s = localStorage.getItem("ww-theme"); document.documentElement.setAttr
 <div id="chrome-bottom"></div>
 
 <script src="vendor/supabase-js.js"></script>
-<script src="supabase-config.js?v=20261221-33"></script>
-<script src="i18n.js?v=20261221-33"></script>
-<script src="app.js?v=20261221-33"></script>
+<script src="supabase-config.js?v=20261221-34"></script>
+<script src="i18n.js?v=20261221-34"></script>
+<script src="app.js?v=20261221-34"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
   var W = window.WW;
@@ -79,7 +79,7 @@ document.addEventListener("DOMContentLoaded", function () {
     $("profileName").textContent = W.t("acct_guest_title");
     $("profileEmail").textContent = W.t("acct_guest_lead");
     $("profileMeta").textContent = "";
-    $("signInLink").hidden = false;
+    $("signInLink").hidden = false; $("signInLink").style.display = "inline-flex";
     $("profileBody").innerHTML = '<div class="notice"><p>' + W.t("acct_guest_note") + "</p>" +
       '<p><a class="btn btn-primary" href="signup.html">' + W.t("auth_signup_cta") + "</a> " +
       '<a class="btn btn-ghost" href="signin.html">' + W.t("auth_signin_cta") + "</a></p></div>";
@@ -94,7 +94,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (user.created_at) bits.push(W.t("acct_joined") + " " + W.fmtDate(String(user.created_at).slice(0, 10)));
     if (meta.phone) bits.push(W.normalizePhone(meta.phone) + " · " + W.t("acct_phone_unverified"));
     $("profileMeta").textContent = bits.join(" · ");
-    $("signInLink").hidden = true;
+    $("signInLink").hidden = true; $("signInLink").style.display = "none";
 
     var saved = W.savedList(), cmp = W.compareList();
     var parts = [];
