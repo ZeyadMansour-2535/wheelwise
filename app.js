@@ -277,6 +277,21 @@
             });
     }
 
+
+    function fetchImages(carId) {
+        if (!carId) return Promise.resolve([]);
+        return db().from("car_images").select("public_url,storage_path,position,width,height").eq("car_id", carId).order("position", { ascending: true })
+            .then(function (res) {
+                if (res.error) return [];
+                return (res.data || []).filter(function (r) { return r.public_url || r.storage_path; })
+                    .map(function (r) { return r.public_url || r.storage_path; });
+            }).catch(function () { return []; });
+    }
+
+    function sourceUrl(car) {
+        return car.contactcars_model_url || car.price_source_url || "https://www.contactcars.com/en/new-cars";
+    }
+
     function fetchCar(slug) {
         return db().from("cars").select("*").eq("slug", slug).limit(1)
             .then(function (res) {
@@ -547,7 +562,7 @@
         title: title, shortTitle: shortTitle, photo: photo, groupModels: groupModels,
         priceRange: priceRange, listPriceLine: listPriceLine, bandLabel: bandLabel,
         bodyLabel: bodyLabel, fuelLabel: fuelLabel, gearboxLabel: gearboxLabel, usesLabel: usesLabel,
-        db: db, fetchCars: fetchCars, fetchCar: fetchCar, fetchCarsBySlugs: fetchCarsBySlugs,
+        db: db, fetchCars: fetchCars, fetchCar: fetchCar, fetchCarsBySlugs: fetchCarsBySlugs, fetchImages: fetchImages, sourceUrl: sourceUrl,
         authReady: authReady, signUp: signUp, signIn: signIn, signOut: signOut,
         user: function () { return state.user; }, requireAccount: requireAccount,
         compareList: compareList, compareCount: compareCount, compareHas: compareHas,

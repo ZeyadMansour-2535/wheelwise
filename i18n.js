@@ -595,3 +595,14 @@ Object.assign(window.WW_I18N.ar, {
     "sp_year": "سنة الموديل",
     "standard": "قياسي"
 });
+
+Object.assign(window.WW_I18N.en, {
+    sp_displacement: "Displacement", sp_power_rpm: "Power at", sp_torque_rpm: "Torque at",
+    sp_assembly: "Assembly", sp_agent: "Local agent",
+    not_published_line: "Not published by the source: {fields}."
+});
+Object.assign(window.WW_I18N.ar, {
+    sp_displacement: "سعة المحرك", sp_power_rpm: "القوة عند", sp_torque_rpm: "العزم عند",
+    sp_assembly: "التجميع", sp_agent: "الوكيل المحلي",
+    not_published_line: "المصدر مش ناشر: {fields}."
+});

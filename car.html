@@ -24,8 +24,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261221-21">
-<link rel="stylesheet" href="ui.css?v=20261221-21">
+<link rel="stylesheet" href="styles.css?v=20261221-22">
+<link rel="stylesheet" href="ui.css?v=20261221-22">
 <script>
 try { var l = localStorage.getItem("ww-lang"); if (l !== "ar" && l !== "en") { l = ((navigator.language||"").toLowerCase().indexOf("ar") === 0) ? "ar" : null; if (!l) { try { l = (Intl.DateTimeFormat().resolvedOptions().timeZone === "Africa/Cairo") ? "ar" : "en"; } catch(e) { l = "en"; } } }
 document.documentElement.setAttribute("lang", l); document.documentElement.setAttribute("dir", l === "ar" ? "rtl" : "ltr"); } catch (e) { }
@@ -39,45 +39,100 @@ try { var s = localStorage.getItem("ww-theme"); document.documentElement.setAttr
 <div class="wrap" id="trims"></div>
 <div id="chrome-bottom"></div>
 <script src="vendor/supabase-js.js"></script>
-<script src="supabase-config.js?v=20261221-21"></script>
-<script src="i18n.js?v=20261221-21"></script>
-<script src="app.js?v=20261221-21"></script>
+<script src="supabase-config.js?v=20261221-22"></script>
+<script src="i18n.js?v=20261221-22"></script>
+<script src="app.js?v=20261221-22"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
-  var W = window.WW, current = null;
+  var W = window.WW, current = null, images = [], imgIndex = 0;
+
   function specRow(label, value, unit) {
-    var v = (value === null || value === undefined || value === "") ? '<span class="spec-missing">' + W.t("not_published") + '</span>' : W.escapeHtml(value) + (unit ? " " + unit : "");
-    return '<div class="spec-row"><span>' + W.escapeHtml(label) + '</span><span>' + v + '</span></div>';
+    if (value === null || value === undefined || value === "" || (Array.isArray(value) && !value.length)) return "";
+    return '<div class="spec-row"><span>' + W.escapeHtml(label) + '</span><span>' + W.escapeHtml(value) + (unit ? " " + unit : "") + '</span></div>';
   }
   function block(title, rows) {
-    return '<div class="spec-block"><h3>' + W.escapeHtml(title) + '</h3>' + rows.join("") + '</div>';
+    var kept = rows.filter(function (r) { return r; });
+    if (!kept.length) return "";
+    return '<div class="spec-block"><h3>' + W.escapeHtml(title) + '</h3>' + kept.join("") + '</div>';
   }
+  function missingLine(car) {
+    var missing = [];
+    if (!car.engine && !car.engine_cc) missing.push(W.t("sp_engine"));
+    if (!car.power_hp) missing.push(W.t("sp_power"));
+    if (!car.torque_nm) missing.push(W.t("sp_torque"));
+    if (!car.length_mm) missing.push(W.t("sp_dims"));
+    if (!car.safety_level) missing.push(W.t("sp_safety"));
+    if (!car.equipment || !car.equipment.length) missing.push(W.t("sp_equipment"));
+    if (!missing.length) return "";
+    return '<p class="spec-note">' + W.t("not_published_line", { fields: missing.join(W.lang() === "ar" ? "، " : ", ") }) + "</p>";
+  }
+
+  function galleryHtml(car) {
+    if (!images.length) return '<div class="gallery"><div class="gallery-main no-zoom">' + W.photo(car) + "</div></div>";
+    var thumbs = images.length > 1
+      ? '<div class="gallery-thumbs">' + images.map(function (src, i) {
+          return '<button type="button" class="' + (i === imgIndex ? "on" : "") + '" data-i="' + i + '" aria-label="' + (i + 1) + '"><img src="' + W.escapeHtml(src) + '" alt=""></button>';
+        }).join("") + "</div>"
+      : "";
+    return '<div class="gallery"><div class="gallery-main" id="galleryMain" role="button" tabindex="0">' +
+      '<img src="' + W.escapeHtml(images[imgIndex]) + '" alt="' + W.escapeHtml(W.title(car)) + '">' +
+      (images.length > 1 ? '<span class="gallery-count">' + (imgIndex + 1) + " / " + images.length + "</span>" : "") +
+      "</div>" + thumbs + "</div>";
+  }
+
+  function openLightbox() {
+    if (!images.length) return;
+    var box = document.createElement("div");
+    box.className = "lightbox";
+    box.innerHTML = '<img src="' + W.escapeHtml(images[imgIndex]) + '" alt="">' +
+      (images.length > 1 ? '<button class="lb-btn lb-prev" type="button" aria-label="prev">‹</button><button class="lb-btn lb-next" type="button" aria-label="next">›</button>' : "") +
+      '<button class="lb-btn lb-close" type="button" aria-label="close">✕</button>';
+    function paint() { box.querySelector("img").src = images[imgIndex]; }
+    function close() { box.remove(); document.removeEventListener("keydown", key); }
+    function key(e) {
+      if (e.key === "Escape") close();
+      if (e.key === "ArrowRight") { imgIndex = (imgIndex + 1) % images.length; paint(); }
+      if (e.key === "ArrowLeft") { imgIndex = (imgIndex - 1 + images.length) % images.length; paint(); }
+    }
+    box.addEventListener("click", function (e) {
+      if (e.target === box || e.target.classList.contains("lb-close")) return close();
+      if (e.target.classList.contains("lb-next")) { imgIndex = (imgIndex + 1) % images.length; paint(); }
+      if (e.target.classList.contains("lb-prev")) { imgIndex = (imgIndex - 1 + images.length) % images.length; paint(); }
+    });
+    document.addEventListener("keydown", key);
+    document.body.appendChild(box);
+  }
+
   function render(car) {
     current = car;
     document.title = W.title(car) + " – WheelWise";
     var saved = W.savedHas(car.slug);
     var cmpOn = W.compareHas(car.slug);
-    var waText = encodeURIComponent(W.title(car) + " · " + W.fmtEGP(car.price_egp) + " · WheelWise");
-    var wa = "https://wa.me/?text=" + waText + "%20" + encodeURIComponent(location.href);
-    var srcUrl = car.price_source_url || "https://www.contactcars.com/en/new-cars";
+    var wa = "https://wa.me/?text=" + encodeURIComponent(W.title(car) + " · " + W.fmtEGP(car.price_egp) + " · WheelWise") + "%20" + encodeURIComponent(location.href);
+    var srcUrl = W.sourceUrl(car);
     document.getElementById("output").innerHTML =
-      '<div class="detail"><div class="detail-photo">' + W.photo(car) + '</div><div>' +
-      '<div class="eyebrow">' + W.escapeHtml(W.metaLine([W.bandLabel(car.budget_band), String(car.model_year)])) + '</div>' +
-      '<h1>' + W.escapeHtml(W.title(car)) + '</h1>' +
-      '<div class="price-line">' + W.fmtEGP(car.price_egp) + '</div>' +
-      (car.price_official_egp ? '<div class="price-note">' + W.t("official_list_price") + " " + W.fmtEGP(car.price_official_egp) + '</div>' : '') +
-      (car.summary ? '<p class="car-summary">' + W.escapeHtml(car.summary) + '</p>' : '') +
+      '<div class="detail"><div>' + galleryHtml(car) + "</div><div>" +
+      '<div class="eyebrow">' + W.escapeHtml(W.metaLine([W.bandLabel(car.budget_band), String(car.model_year), car.generation])) + "</div>" +
+      "<h1>" + W.escapeHtml(W.title(car)) + "</h1>" +
+      '<div class="price-line">' + W.fmtEGP(car.price_egp) + "</div>" +
+      (car.price_official_egp ? '<div class="price-note">' + W.t("official_list_price") + " " + W.fmtEGP(car.price_official_egp) + "</div>" : "") +
+      (car.summary ? '<p class="car-summary">' + W.escapeHtml(car.summary) + "</p>" : "") +
       block(W.t("sp_engine"), [
         specRow(W.t("sp_engine"), car.engine),
+        specRow(W.t("sp_displacement"), car.engine_cc, "cc"),
         specRow(W.t("sp_power"), car.power_hp, "hp"),
+        specRow(W.t("sp_power_rpm"), car.power_rpm, "rpm"),
         specRow(W.t("sp_torque"), car.torque_nm, "Nm"),
+        specRow(W.t("sp_torque_rpm"), car.torque_rpm, "rpm"),
         specRow(W.t("sp_top_speed"), car.top_speed_kph, "km/h"),
         specRow(W.t("sp_accel"), car.accel_0_100_s, "s")
       ]) +
       block(W.t("sp_running"), [
         specRow(W.t("sp_fuel"), W.fuelLabel(car.fuel_type)),
         specRow(W.t("sp_gearbox"), W.gearboxLabel(car.transmission)),
-        specRow(W.t("sp_economy"), car.fuel_economy)
+        specRow(W.t("sp_economy"), car.fuel_economy),
+        specRow(W.t("sp_assembly"), car.assembly),
+        specRow(W.t("sp_agent"), car.agent)
       ]) +
       block(W.t("sp_dims"), [
         specRow(W.t("sp_body"), W.bodyLabel(car.body_type)),
@@ -93,17 +148,18 @@ document.addEventListener("DOMContentLoaded", function () {
         specRow(W.t("sp_equipment"), (car.equipment || []).join(", ") || null),
         specRow(W.t("sp_best_for"), W.usesLabel(car.use_cases))
       ]) +
-      '<p class="spec-note">' + W.t("car_source_note", { source: '<a href="' + W.escapeHtml(srcUrl) + '" target="_blank" rel="noopener">' + W.escapeHtml(car.price_source_name || "contactcars.com") + '</a>', date: W.fmtDate(car.price_checked_on) }) + '</p>' +
+      missingLine(car) +
+      '<p class="spec-note">' + W.t("car_source_note", { source: '<a href="' + W.escapeHtml(srcUrl) + '" target="_blank" rel="noopener">' + W.escapeHtml(car.spec_source_name || car.price_source_name || "contactcars.com") + "</a>", date: W.fmtDate(car.spec_checked_on || car.price_checked_on) }) + "</p>" +
       '<div class="car-actions">' +
-      '<button class="btn btn-ghost" type="button" id="saveBtn" aria-pressed="' + (saved ? "true" : "false") + '">' + (saved ? W.t("car_saved") : W.t("car_save")) + '</button>' +
-      '<button class="btn btn-ghost" type="button" id="cmpBtn" aria-pressed="' + (cmpOn ? "true" : "false") + '">' + (cmpOn ? W.t("cars_in_compare") : W.t("car_compare")) + '</button>' +
-      '<a class="btn btn-ghost" href="' + wa + '" target="_blank" rel="noopener">' + W.t("car_share") + '</a>' +
+      '<button class="btn btn-ghost" type="button" id="saveBtn" aria-pressed="' + (saved ? "true" : "false") + '">' + (saved ? W.t("car_saved") : W.t("car_save")) + "</button>" +
+      '<button class="btn btn-ghost" type="button" id="cmpBtn" aria-pressed="' + (cmpOn ? "true" : "false") + '">' + (cmpOn ? W.t("cars_in_compare") : W.t("car_compare")) + "</button>" +
+      '<a class="btn btn-ghost" href="' + wa + '" target="_blank" rel="noopener">' + W.t("car_share") + "</a>" +
       '<a class="btn btn-primary" href="quiz.html">' + W.t("car_take_quiz") + ' <span class="arrow">→</span></a>' +
-      '</div>' +
+      "</div>" +
       '<div class="car-actions">' +
-      '<a class="btn btn-ghost" href="cars.html">' + W.t("car_back_to_cars") + '</a>' +
-      '<a class="btn btn-ghost" href="results.html">' + W.t("car_back_to_matches") + '</a>' +
-      '</div></div></div>';
+      '<a class="btn btn-ghost" href="cars.html">' + W.t("car_back_to_cars") + "</a>" +
+      '<a class="btn btn-ghost" href="results.html">' + W.t("car_back_to_matches") + "</a>" +
+      "</div></div></div>";
     document.getElementById("saveBtn").addEventListener("click", function () {
       var r = W.savedToggle(car.slug);
       this.textContent = r.saved ? W.t("car_saved") : W.t("car_save");
@@ -115,8 +171,21 @@ document.addEventListener("DOMContentLoaded", function () {
       this.textContent = r.added ? W.t("cars_in_compare") : W.t("car_compare");
       this.setAttribute("aria-pressed", r.added ? "true" : "false");
     });
+    var main = document.getElementById("galleryMain");
+    if (main && images.length) {
+      main.addEventListener("click", openLightbox);
+      main.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openLightbox(); } });
+      var thumbs = document.querySelectorAll(".gallery-thumbs button");
+      for (var i = 0; i < thumbs.length; i++) {
+        thumbs[i].addEventListener("click", function () {
+          imgIndex = Number(this.getAttribute("data-i"));
+          render(car);
+        });
+      }
+    }
     renderTrims(car);
   }
+
   function renderTrims(car) {
     W.fetchCars().then(function (cars) {
       var same = cars.filter(function (c) { return c.make === car.make && c.model === car.model && String(c.model_year) === String(car.model_year); })
@@ -126,23 +195,29 @@ document.addEventListener("DOMContentLoaded", function () {
       box.innerHTML = '<h2 class="trims-title">' + W.t("car_trims_title", { model: W.escapeHtml(car.make + " " + car.model + " " + car.model_year) }) + '</h2><ul class="trims-list">' +
         same.map(function (c) {
           var here = c.slug === car.slug;
-          return '<li' + (here ? ' class="current"' : '') + '><a href="car.html?slug=' + encodeURIComponent(c.slug) + '">' + W.escapeHtml(c.trim || W.t("standard")) + '</a>' +
-            '<span class="trim-price">' + W.fmtEGP(c.price_egp) + '</span>' +
-            (c.price_official_egp ? '<span class="trim-official">' + W.t("official_list_price") + " " + W.fmtEGP(c.price_official_egp) + '</span>' : '') + '</li>';
-        }).join("") + '</ul>';
+          return "<li" + (here ? ' class="current"' : "") + '><a href="car.html?slug=' + encodeURIComponent(c.slug) + '">' + W.escapeHtml(c.trim || W.t("standard")) + "</a>" +
+            '<span class="trim-price">' + W.fmtEGP(c.price_egp) + "</span>" +
+            (c.price_official_egp ? '<span class="trim-official">' + W.t("official_list_price") + " " + W.fmtEGP(c.price_official_egp) + "</span>" : "") + "</li>";
+        }).join("") + "</ul>";
     }).catch(function () { document.getElementById("trims").innerHTML = ""; });
   }
+
   function load() {
     var slug = new URLSearchParams(location.search).get("slug");
     if (!slug) {
-      document.getElementById("output").innerHTML = '<div class="notice"><h2>' + W.t("car_no_selection") + '</h2><p>' + W.t("car_no_selection_lead") + '</p><a class="btn btn-primary" href="cars.html">' + W.t("home_cta_browse") + '</a></div>';
+      document.getElementById("output").innerHTML = '<div class="notice"><h2>' + W.t("car_no_selection") + "</h2><p>" + W.t("car_no_selection_lead") + '</p><a class="btn btn-primary" href="cars.html">' + W.t("home_cta_browse") + "</a></div>";
       return;
     }
     W.fetchCar(slug).then(function (car) {
       if (!car) throw new Error(W.t("car_not_found_lead"));
-      render(car);
+      return W.fetchImages(car.id).then(function (list) {
+        images = list;
+        if (!images.length && car.image_path) images = [car.image_path];
+        imgIndex = 0;
+        render(car);
+      });
     }).catch(function (err) {
-      document.getElementById("output").innerHTML = '<div class="notice"><h2>' + W.t("car_not_found") + '</h2><p>' + W.escapeHtml(err.message) + '</p><a class="btn btn-primary" href="cars.html">' + W.t("home_cta_browse") + '</a></div>';
+      document.getElementById("output").innerHTML = '<div class="notice"><h2>' + W.t("car_not_found") + "</h2><p>" + W.escapeHtml(err.message) + '</p><a class="btn btn-primary" href="cars.html">' + W.t("home_cta_browse") + "</a></div>";
     });
   }
   load();
