@@ -20,12 +20,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261221-53">
-<link rel="stylesheet" href="ui.css?v=20261221-53">
+<link rel="stylesheet" href="styles.css?v=20261221-54">
+<link rel="stylesheet" href="ui.css?v=20261221-54">
 <script>
 try { var l = localStorage.getItem("ww-lang"); if (l !== "ar" && l !== "en") { l = ((navigator.language||"").toLowerCase().indexOf("ar") === 0) ? "ar" : null; if (!l) { try { l = (Intl.DateTimeFormat().resolvedOptions().timeZone === "Africa/Cairo") ? "ar" : "en"; } catch(e) { l = "en"; } } }
 document.documentElement.setAttribute("lang", l); document.documentElement.setAttribute("dir", l === "ar" ? "rtl" : "ltr"); } catch (e) { }
-try { var s = localStorage.getItem("ww-theme"); document.documentElement.setAttribute("data-theme", s === "light" ? "light" : "dark"); } catch (e) { }
+try { var st = localStorage.getItem("ww-theme"), sys = (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) ? "light" : "dark"; document.documentElement.setAttribute("data-theme", (st === "light" || st === "dark") ? st : sys); } catch (e) { }
 </script>
 <script type="application/ld+json">
 {
@@ -115,10 +115,10 @@ try { var s = localStorage.getItem("ww-theme"); document.documentElement.setAttr
 </main>
 <div id="chrome-bottom"></div>
 <script src="vendor/supabase-js.js"></script>
-<script src="supabase-config.js?v=20261221-53"></script>
-<script src="i18n.js?v=20261221-53"></script>
-<script src="app.js?v=20261221-53"></script>
+<script src="supabase-config.js?v=20261221-54"></script>
+<script src="i18n.js?v=20261221-54"></script>
+<script src="app.js?v=20261221-54"></script>
 <script>window.WW_CAR = {"slug": "mitsubishi-outlander-sport-2026-spark-high-line", "images": ["https://azjbxqslguijzjgdfrvb.supabase.co/storage/v1/object/public/car-photos/images/4f2f49b84822_afa182e3-53ea-443f-a18f-9470c060cfca.jpg", "https://azjbxqslguijzjgdfrvb.supabase.co/storage/v1/object/public/car-photos/images/4f2f49b84822_d8f0443f-8153-4ac4-b466-d5f827f0ea36.jpg", "https://azjbxqslguijzjgdfrvb.supabase.co/storage/v1/object/public/car-photos/images/4f2f49b84822_96d2b7ee-ca9a-4206-8cc6-d612e6070eea.jpg", "https://azjbxqslguijzjgdfrvb.supabase.co/storage/v1/object/public/car-photos/images/4f2f49b84822_bf7fa224-563a-488c-a79a-3376a95fc65a.jpg", "https://azjbxqslguijzjgdfrvb.supabase.co/storage/v1/object/public/car-photos/images/4f2f49b84822_bd876670-d590-4cdd-92ac-4e054fcfcc7f.jpg", "https://azjbxqslguijzjgdfrvb.supabase.co/storage/v1/object/public/car-photos/images/4f2f49b84822_b0c8899f-df77-45c5-a89b-d1070cf98e51.jpg"]};</script>
-<script src="car-static.js?v=20261221-53"></script>
+<script src="car-static.js?v=20261221-54"></script>
 </body>
 </html>

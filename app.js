@@ -139,6 +139,31 @@
 
     function currentTheme() { return document.documentElement.getAttribute("data-theme") || "dark"; }
 
+    // No stored choice means the device decides: dark device, dark site.
+    function storedTheme() {
+        try { var v = localStorage.getItem(THEME_KEY); return (v === "light" || v === "dark") ? v : null; } catch (e) { return null; }
+    }
+
+    function systemTheme() {
+        try { return (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) ? "light" : "dark"; }
+        catch (e) { return "dark"; }
+    }
+
+    function applySystemTheme() {
+        if (storedTheme()) return;               // an explicit choice wins
+        var next = systemTheme();
+        if (document.documentElement.getAttribute("data-theme") === next) return;
+        document.documentElement.setAttribute("data-theme", next);
+        renderChrome();
+    }
+
+    var schemeQuery = null;
+    try { schemeQuery = window.matchMedia ? window.matchMedia("(prefers-color-scheme: light)") : null; } catch (e) { }
+    if (schemeQuery) {
+        if (schemeQuery.addEventListener) schemeQuery.addEventListener("change", applySystemTheme);
+        else if (schemeQuery.addListener) schemeQuery.addListener(applySystemTheme);
+    }
+
     function toggleTheme() {
         var next = currentTheme() === "dark" ? "light" : "dark";
         document.documentElement.setAttribute("data-theme", next);
@@ -801,6 +826,7 @@
     /* ---------------- page boot ---------------- */
 
     function mount(opts) {
+        applySystemTheme();
         try { authReady().then(function (u) { if (!u) setTimeout(showWelcome, 1200); }); } catch (e) { }
         opts = opts || {};
         applyDirection();
@@ -822,7 +848,7 @@
 
     window.WW = {
         t: t, setLang: setLang, onLang: onLang, applyI18n: applyI18n, mount: mount,
-        lang: function () { return lang; },
+        lang: function () { return lang; }, applySystemTheme: applySystemTheme, systemTheme: systemTheme,
         fmtEGP: fmtEGP, fmtNum: fmtNum, fmtDate: fmtDate, escapeHtml: escapeHtml, metaLine: metaLine,
         carsWord: carsWord, trimsWord: trimsWord, modelsWord: modelsWord,
         title: title, shortTitle: shortTitle, photo: photo, groupModels: groupModels,
