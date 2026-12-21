@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=20261221-3">
+    <link rel="stylesheet" href="styles.css?v=20261221-5">
     <script>
         try {
             var saved = localStorage.getItem("ww-theme");
@@ -54,8 +54,8 @@
     </footer>
 
     <script src="vendor/supabase-js.js"></script>
-    <script src="supabase-config.js?v=20261221-3"></script>
-    <script src="app.js?v=20261221-3"></script>
+    <script src="supabase-config.js?v=20261221-5"></script>
+    <script src="app.js?v=20261221-5"></script>
     <script>
         function card(row, index) {
             var W = window.WW, car = row.car;
@@ -120,10 +120,16 @@
                         '<div class="card-actions"><a class="btn btn-ghost" href="car.html?slug=' + encodeURIComponent(row.car.slug) + '">View details</a></div>' +
                         '</article>';
                 }).join('');
+                var blocker = match.blockers && match.blockers.length ? match.blockers[0] : null;
+                var blockerLine = blocker
+                    ? '<p class="foot-note">Your ' + W.escapeHtml(blocker.label) + ' is doing most of the work: it rules out ' +
+                      blocker.count + ' of the ' + match.total + ' cars we track.</p>'
+                    : '';
                 document.getElementById('output').innerHTML =
-                    '<div class="notice"><h2>Nothing in the catalogue meets all your must-haves</h2>' +
-                    '<p>None of the 53 models clears every hard requirement you set, so we are not going to name a ' +
-                    'winner that does not fit. The closest three are below, each with the requirement it breaks.</p></div>' +
+                    '<div class="notice"><h2>None of the cars we track meets every requirement you set</h2>' +
+                    '<p>Nothing in our ' + match.total + '-car catalogue clears all your must-haves, so we are not going to name a ' +
+                    'winner that does not fit. The closest three are below, each with the requirement it breaks.</p>' +
+                    blockerLine + '</div>' +
                     '<div class="results">' + rows + '</div>' +
                     '<p class="foot-note"><a href="21.html">Loosen a must-have and run the quiz again &rarr;</a></p>';
             }).catch(function (err) {

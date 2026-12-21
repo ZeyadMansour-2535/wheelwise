@@ -342,6 +342,9 @@
             }
             if (!line) line = index === 0 ? "Closest overall fit to your fifteen answers" : "Close alternative to the best match";
             row.reasons.push(line);
+            if (index > 0 && Math.abs(row.percent - top[index - 1].percent) < 0.05) {
+                row.reasons.push("Level with #" + index + " on score; ranked after it on the lower price");
+            }
         });
         return top;
     }
@@ -364,6 +367,17 @@
         if (fitting.length) {
             return { fits: true, top: distinguish(fitting.slice(0, 3), a), total: fitting.length, nearest: [] };
         }
+        var tally = {}, labels = {
+            budget: "budget ceiling", seats: "seven seats", body: "body style",
+            fuel: "fuel requirement", gearbox: "gearbox"
+        };
+        cars.forEach(function (car) {
+            breaks(car, a).forEach(function (k) { tally[k] = (tally[k] || 0) + 1; });
+        });
+        var blockers = Object.keys(tally).map(function (k) {
+            return { key: k, label: labels[k] || k, count: tally[k] };
+        }).sort(function (x, y) { return y.count - x.count; });
+
         var nearest = cars.map(function (car) {
             var broken = breaks(car, a);
             return { car: car, broken: broken, count: broken.length };
@@ -374,7 +388,7 @@
             row.notes = row.broken.map(function (k) { return breakText(row.car, k, a); });
             return row;
         });
-        return { fits: false, top: [], total: 0, nearest: nearest };
+        return { fits: false, top: [], total: cars.length, nearest: nearest, blockers: blockers };
     }
 
     /* ---------- misc ---------- */
