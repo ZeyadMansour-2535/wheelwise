@@ -24,8 +24,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261221-18">
-<link rel="stylesheet" href="ui.css?v=20261221-18">
+<link rel="stylesheet" href="styles.css?v=20261221-19">
+<link rel="stylesheet" href="ui.css?v=20261221-19">
 <script>
 try { var l = localStorage.getItem("ww-lang"); if (l !== "ar" && l !== "en") { l = ((navigator.language||"").toLowerCase().indexOf("ar") === 0) ? "ar" : null; if (!l) { try { l = (Intl.DateTimeFormat().resolvedOptions().timeZone === "Africa/Cairo") ? "ar" : "en"; } catch(e) { l = "en"; } } }
 document.documentElement.setAttribute("lang", l); document.documentElement.setAttribute("dir", l === "ar" ? "rtl" : "ltr"); } catch (e) { }
@@ -54,11 +54,11 @@ try { var s = localStorage.getItem("ww-theme"); document.documentElement.setAttr
 </main>
 <div id="chrome-bottom"></div>
 <script src="vendor/supabase-js.js"></script>
-<script src="supabase-config.js?v=20261221-18"></script>
-<script src="i18n.js?v=20261221-18"></script>
-<script src="app.js?v=20261221-18"></script>
-<script src="quiz.js?v=20261221-18"></script>
-<script src="chat.js?v=20261221-18"></script>
+<script src="supabase-config.js?v=20261221-19"></script>
+<script src="i18n.js?v=20261221-19"></script>
+<script src="app.js?v=20261221-19"></script>
+<script src="quiz.js?v=20261221-19"></script>
+<script src="chat.js?v=20261221-19"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
   var W = window.WW, cars = [], answers = null, shownAll = false;
@@ -70,7 +70,7 @@ document.addEventListener("DOMContentLoaded", function () {
       '<div class="car-photo">' + W.photo(car) + '<span class="badge-rank">' + (index === 0 ? W.t("best_match") : "#" + (index + 1)) + "</span></div>" +
       '<div class="car-body"><h3>' + W.escapeHtml(W.title(car)) + "</h3>" +
       '<div class="car-meta">' + W.escapeHtml(W.metaLine([String(car.model_year), W.bodyLabel(car.body_type), W.gearboxLabel(car.transmission), W.fuelLabel(car.fuel_type)])) + "</div>" +
-      '<div class="match-bar"><span>' + row.percent.toFixed(1) + "%</span><span class="track"><span class="fill" style="width:' + row.percent + '%"></span></span></div>' +
+      '<div class="match-bar"><span>' + row.percent.toFixed(1) + '%</span><span class="track"><span class="fill" style="width:' + row.percent + '%"></span></span></div>' +
       '<ul class="reasons">' + reasons + caveats + "</ul>" +
       '<div class="car-price-row"><div><div class="car-price">' + W.fmtEGP(car.price_egp) + "</div>" +
       '<div class="price-note">' + W.escapeHtml(W.t("chat_cars_note")) + "</div></div></div></div>" +
