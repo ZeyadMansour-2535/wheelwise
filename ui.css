@@ -496,3 +496,26 @@ html[data-theme="light"] textarea::placeholder {
     .profile-id h1 { font-size: 20px; }
     .pgrid { grid-template-columns: 1fr; }
 }
+
+/* ---------------- first-visit prompt ---------------- */
+.welcome {
+    position: fixed; z-index: 60; inset-inline-start: 20px; bottom: 20px;
+    width: min(380px, calc(100vw - 40px));
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    padding: 18px 18px 16px; box-shadow: 0 18px 50px rgba(0,0,0,0.35);
+}
+.welcome h2 { margin: 0 0 6px; font-size: 17px; padding-inline-end: 26px; }
+.welcome p { margin: 0 0 10px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.welcome-list { margin: 0 0 14px; padding-inline-start: 18px; color: var(--text); font-size: 13.5px; line-height: 1.7; }
+.welcome-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.welcome-actions .link-btn { padding: 0; font-size: 13px; color: var(--muted); }
+.welcome-x {
+    position: absolute; inset-inline-end: 10px; top: 10px; background: transparent; border: 0;
+    color: var(--muted); font-size: 15px; cursor: pointer; padding: 6px; border-radius: 8px;
+}
+.welcome-x:hover { background: var(--accent-soft); color: var(--text); }
+@media (max-width: 480px) {
+    .welcome { inset-inline: 10px; bottom: 10px; width: auto; padding: 14px; }
+    .welcome h2 { font-size: 15.5px; }
+    .welcome-list { font-size: 13px; }
+}

@@ -174,6 +174,46 @@
         return t("nav_signin");
     }
 
+
+    /* ---------------- first-visit prompt ---------------- */
+    var WELCOME_KEY = "ww-welcome-dismissed";
+    function welcomeWanted() {
+        try { if (sessionStorage.getItem(WELCOME_KEY) === "1") return false; } catch (e) { return false; }
+        try { if (localStorage.getItem(WELCOME_KEY) === "1") return false; } catch (e) { }
+        return true;
+    }
+    function showWelcome() {
+        if (!welcomeWanted()) return;
+        if (document.getElementById("wwWelcome")) return;
+        if (location.pathname.indexOf("signin") >= 0 || location.pathname.indexOf("signup") >= 0) return;
+        var box = document.createElement("aside");
+        box.id = "wwWelcome";
+        box.className = "welcome";
+        box.setAttribute("role", "dialog");
+        box.setAttribute("aria-labelledby", "welcomeTitle");
+        box.innerHTML =
+            '<button type="button" class="welcome-x" aria-label="' + t("welcome_dismiss") + '">\u2715</button>' +
+            '<h2 id="welcomeTitle">' + t("welcome_title") + '</h2>' +
+            '<p>' + t("welcome_lead") + '</p>' +
+            '<ul class="welcome-list">' +
+              '<li>' + t("welcome_point_save") + '</li>' +
+              '<li>' + t("welcome_point_quiz") + '</li>' +
+              '<li>' + t("welcome_point_compare") + '</li>' +
+            '</ul>' +
+            '<div class="welcome-actions">' +
+              '<a class="btn btn-primary" href="signup.html">' + t("auth_signup_cta") + '</a>' +
+              '<a class="btn btn-ghost" href="signin.html">' + t("auth_signin_cta") + '</a>' +
+              '<button type="button" class="link-btn welcome-later">' + t("welcome_later") + '</button>' +
+            '</div>';
+        document.body.appendChild(box);
+        function close() {
+            try { sessionStorage.setItem(WELCOME_KEY, "1"); localStorage.setItem(WELCOME_KEY, "1"); } catch (e) { }
+            box.remove();
+        }
+        box.querySelector(".welcome-x").addEventListener("click", close);
+        box.querySelector(".welcome-later").addEventListener("click", close);
+    }
+
     function renderChrome() {
         var top = document.getElementById("chrome-top");
         var bottom = document.getElementById("chrome-bottom");
@@ -615,6 +655,7 @@
     /* ---------------- page boot ---------------- */
 
     function mount(opts) {
+        try { authReady().then(function (u) { if (!u) setTimeout(showWelcome, 1200); }); } catch (e) { }
         opts = opts || {};
         applyDirection();
         renderChrome();
@@ -647,7 +688,7 @@
         user: function () { return state.user; }, requireAccount: requireAccount,
         compareList: compareList, compareCount: compareCount, compareHas: compareHas,
         compareToggle: compareToggle, compareClear: compareClear,
-        savedList: savedList, savedHas: savedHas, savedToggle: savedToggle,
+        showWelcome: showWelcome, savedList: savedList, savedHas: savedHas, savedToggle: savedToggle,
         num: num, renderChrome: renderChrome
     };
 
