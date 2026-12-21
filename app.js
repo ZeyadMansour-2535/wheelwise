@@ -527,6 +527,84 @@
         }).catch(function () { return { ok: false, error: "db" }; });
     }
 
+    // Signs in with a username or phone without the address ever reaching the browser.
+    // The database resolves the identifier and performs the password grant through GoTrue,
+    // so the page only ever receives a session or a bare failure.
+    function signInWithIdentifier(identifier, password) {
+        var ident = String(identifier || "").trim();
+        var pass = String(password || "");
+        if (!ident || !pass) return Promise.resolve({ error: { message: "invalid" } });
+        return db().rpc("login_start", { ident: ident, pass: pass }).then(function (r) {
+            var ticket = r && !r.error ? r.data : 0;
+            if (!ticket) return { error: { message: "invalid" } };
+            var waited = 0;
+            function poll() {
+                return db().rpc("login_result", { ticket: ticket }).then(function (res) {
+                    var out = res && !res.error ? res.data : null;
+                    if (out && out.ok && out.session && out.session.access_token) {
+                        return db().auth.setSession({
+                            access_token: out.session.access_token,
+                            refresh_token: out.session.refresh_token
+                        }).then(function (sr) {
+                            if (sr && sr.error) return { error: sr.error };
+                            state.user = (sr.data && sr.data.session && sr.data.session.user) || null;
+                            return { data: sr.data };
+                        });
+                    }
+                    if (out && out.pending) {
+                        waited += 250;
+                        if (waited > 8000) return { error: { message: "invalid" } };
+                        return new Promise(function (done) { setTimeout(function () { done(poll()); }, 250); });
+                    }
+                    return { error: { message: "invalid" } };
+                });
+            }
+            return poll();
+        }).catch(function () { return { error: { message: "network" } }; });
+    }
+
+    function verifyPassword(email, password) {
+        return db().auth.signInWithPassword({ email: email, password: password });
+    }
+
+    function updatePassword(password) {
+        return db().auth.updateUser({ password: password });
+    }
+
+    function sendResetCode(email) {
+        var redirect = location.origin + location.pathname.replace(/[^/]*$/, "") + "reset.html";
+        return db().auth.resetPasswordForEmail(email, { redirectTo: redirect });
+    }
+
+    function verifyResetCode(email, token) {
+        return db().auth.verifyOtp({ email: email, token: token, type: "recovery" });
+    }
+    // A username or phone is resolved to the account email on the server, never guessed here.
+    function loginEndpoint() {
+        return (window.WW_CONFIG && window.WW_CONFIG.loginEndpoint) || "";
+    }
+
+    function loginLookup(payload) {
+        var url = loginEndpoint();
+        if (url) {
+            return fetch(url, {
+                method: "POST",
+                headers: { "Content-Type": "application/json", apikey: window.WW_CONFIG.supabaseAnonKey },
+                body: JSON.stringify(payload)
+            }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+              .then(function (out) { if (out && out.ok) return out; return loginLookupDirect(payload); });
+        }
+        return loginLookupDirect(payload);
+    }
+
+    // Username availability only: a boolean, never an address.
+    function loginLookupDirect(payload) {
+        return db().rpc("login_available", { ident: String(payload.identifier || "").toLowerCase() }).then(function (r) {
+            if (r && r.error) return { ok: false, error: "db" };
+            return { ok: true, available: !!r.data };
+        }).catch(function () { return { ok: false, error: "db" }; });
+    }
+
     // Signs in with a username or phone without the address ever reaching the browser:
     // the server resolves the identifier and performs the password grant itself.
     function signInWithIdentifier(identifier, password) {
