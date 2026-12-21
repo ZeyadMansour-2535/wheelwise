@@ -606,3 +606,6 @@ Object.assign(window.WW_I18N.ar, {
     sp_assembly: "التجميع", sp_agent: "الوكيل المحلي",
     not_published_line: "المصدر مش ناشر: {fields}."
 });
+
+Object.assign(window.WW_I18N.en, { chat_found_all: "{n} models match, all of them:" });
+Object.assign(window.WW_I18N.ar, { chat_found_all: "{n} موديل مطابق، ودي كلها:" });
