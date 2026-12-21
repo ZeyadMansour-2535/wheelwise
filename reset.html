@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reset your password – WheelWise</title>
+<meta name="description" content="Reset the password on your WheelWise account with a code sent to your email.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="WheelWise">
+<meta property="og:title" content="Sign in – WheelWise">
+<meta property="og:description" content="Reset the password on your WheelWise account with a code sent to your email.">
+<meta property="og:url" content="https://zeyadmansour-2535.github.io/wheelwise/reset.html">
+<meta property="og:image" content="https://zeyadmansour-2535.github.io/wheelwise/img/renault-megane-2026.jpg">
+<meta property="og:image:width" content="1050">
+<meta property="og:image:height" content="607">
+<meta property="og:locale" content="en_EG">
+<meta property="og:locale:alternate" content="ar_EG">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Sign in – WheelWise">
+<meta name="twitter:description" content="Reset the password on your WheelWise account with a code sent to your email.">
+<meta name="twitter:image" content="https://zeyadmansour-2535.github.io/wheelwise/img/renault-megane-2026.jpg">
+<meta name="theme-color" content="#08090A">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=20261221-37">
+<link rel="stylesheet" href="ui.css?v=20261221-37">
+<script>
+try { var l = localStorage.getItem("ww-lang"); if (l !== "ar" && l !== "en") { l = ((navigator.language||"").toLowerCase().indexOf("ar") === 0) ? "ar" : null; if (!l) { try { l = (Intl.DateTimeFormat().resolvedOptions().timeZone === "Africa/Cairo") ? "ar" : "en"; } catch(e) { l = "en"; } } }
+document.documentElement.setAttribute("lang", l); document.documentElement.setAttribute("dir", l === "ar" ? "rtl" : "ltr"); } catch (e) { }
+try { var s = localStorage.getItem("ww-theme"); document.documentElement.setAttribute("data-theme", s === "light" ? "light" : "dark"); } catch (e) { }
+</script>
+</head>
+<body>
+<div id="chrome-top"></div>
+<main class="wrap auth-wrap">
+  <section class="auth-card">
+    <div class="auth-mark">WW</div>
+    <h1 data-i18n="rst_title">Reset your password</h1>
+    <p class="lead" id="rstLead" data-i18n="rst_lead">Enter the email on your account and we will send a six-digit code.</p>
+
+    <form id="emailForm" novalidate>
+      <div class="field">
+        <label for="email" data-i18n="rst_email">Email</label>
+        <input type="email" id="email" autocomplete="email" inputmode="email" required>
+        <p class="field-err" id="errEmail" role="alert"></p>
+      </div>
+      <button class="btn btn-primary auth-submit" type="submit" id="sendBtn"><span data-i18n="rst_send">Send code</span></button>
+      <p class="form-msg" id="sendMsg" role="status"></p>
+    </form>
+
+    <form id="codeForm" hidden novalidate>
+      <p class="auth-step" data-i18n="rst_step2">Enter the code from the email and your new password.</p>
+      <div class="field">
+        <label for="code" data-i18n="rst_code">Verification code</label>
+        <input type="text" id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456">
+        <p class="field-hint" data-i18n="rst_code_hint">The six-digit code in the email.</p>
+      </div>
+      <div class="field">
+        <label for="next" data-i18n="rst_new">New password</label>
+        <div class="pw-wrap">
+          <input type="password" id="next" autocomplete="new-password" required>
+          <button type="button" class="pw-toggle" id="t1" data-i18n="auth_show">Show</button>
+        </div>
+        <div class="pw-meter" id="pwMeter" hidden><span></span><em id="pwLabel"></em></div>
+      </div>
+      <div class="field">
+        <label for="confirm" data-i18n="pw_confirm">Confirm new password</label>
+        <input type="password" id="confirm" autocomplete="new-password" required>
+        <p class="field-err" id="errForm" role="alert"></p>
+      </div>
+      <button class="btn btn-primary auth-submit" type="submit" id="setBtn"><span data-i18n="rst_submit">Set new password</span></button>
+      <p class="form-msg" id="setMsg" role="status"></p>
+      <button type="button" class="link-btn" id="resendBtn" data-i18n="rst_resend">Send a new code</button>
+    </form>
+
+    <div class="auth-links">
+      <a class="link-btn" href="signin.html" data-i18n="rst_back">Back to sign in</a>
+    </div>
+  </section>
+</main>
+<div id="chrome-bottom"></div>
+<script src="vendor/supabase-js.js"></script>
+<script src="supabase-config.js?v=20261221-37"></script>
+<script src="i18n.js?v=20261221-37"></script>
+<script src="app.js?v=20261221-37"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  var W = window.WW;
+  if (W.applyI18n) { try { W.applyI18n(document); } catch (e) { } }
+  function $(id) { return document.getElementById(id); }
+  var emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  var sentTo = "";
+  function busy(btn, on, key) {
+    btn.disabled = on;
+    var span = btn.querySelector("span");
+    if (span) span.textContent = on ? W.t("auth_working") : W.t(key);
+  }
+  function strength(v) {
+    var s = 0;
+    if (v.length >= 8) s++;
+    if (v.length >= 12) s++;
+    if (/[A-Z]/.test(v) && /[a-z]/.test(v)) s++;
+    if (/[0-9]/.test(v)) s++;
+    if (/[^A-Za-z0-9]/.test(v)) s++;
+    return Math.min(s, 4);
+  }
+  $("next").addEventListener("input", function () {
+    var v = this.value, m = $("pwMeter"), lvl = v ? Math.max(1, strength(v)) : 0;
+    m.hidden = !v; m.className = "pw-meter lvl-" + lvl;
+    $("pwLabel").textContent = v ? W.t(["auth_strength_weak", "auth_strength_weak", "auth_strength_fair", "auth_strength_good", "auth_strength_strong"][lvl]) : "";
+  });
+  $("t1").addEventListener("click", function () {
+    var i = $("next"), showing = i.type === "text";
+    i.type = showing ? "password" : "text";
+    this.textContent = W.t(showing ? "auth_show" : "auth_hide");
+  });
+  function sendCode(re) {
+    var msg = $("sendMsg"), btn = $("sendBtn");
+    msg.className = "form-msg";
+    busy(btn, true, "rst_send");
+    return W.sendResetCode(re).then(function () {
+      busy(btn, false, "rst_send");
+      sentTo = re;
+      msg.className = "form-msg ok"; msg.textContent = W.t("rst_sent");
+      $("codeForm").hidden = false;
+      $("code").focus();
+    }).catch(function () {
+      busy(btn, false, "rst_send");
+      msg.className = "form-msg ok"; msg.textContent = W.t("rst_sent");
+      $("codeForm").hidden = false;
+    });
+  }
+  $("emailForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var re = $("email").value.trim();
+    if (!emailRe.test(re)) { $("errEmail").textContent = W.t("auth_err_email"); return; }
+    $("errEmail").textContent = "";
+    sendCode(re);
+  });
+  $("resendBtn").addEventListener("click", function () {
+    if (sentTo) sendCode(sentTo);
+  });
+  $("codeForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var msg = $("setMsg"), btn = $("setBtn");
+    msg.className = "form-msg"; $("errForm").textContent = "";
+    var code = $("code").value.replace(/\s+/g, ""), nxt = $("next").value, conf = $("confirm").value;
+    if (!code) { $("errForm").textContent = W.t("rst_err_code"); return; }
+    if (nxt.length < 8) { $("errForm").textContent = W.t("auth_err_password"); return; }
+    if (nxt !== conf) { $("errForm").textContent = W.t("pw_err_match"); return; }
+    busy(btn, true, "rst_submit");
+    W.verifyResetCode(sentTo, code).then(function (r) {
+      if (r && r.error) {
+        busy(btn, false, "rst_submit");
+        msg.className = "form-msg err"; msg.textContent = W.t("rst_err_code");
+        return null;
+      }
+      return W.updatePassword(nxt).then(function (r2) {
+        busy(btn, false, "rst_submit");
+        if (r2 && r2.error) { msg.className = "form-msg err"; msg.textContent = W.t("auth_err_generic"); return; }
+        msg.className = "form-msg ok"; msg.textContent = W.t("rst_ok");
+        $("codeForm").reset();
+        setTimeout(function () { location.href = "signin.html"; }, 1800);
+      });
+    }).catch(function () {
+      busy(btn, false, "rst_submit");
+      msg.className = "form-msg err"; msg.textContent = W.t("auth_err_generic");
+    });
+  });
+  W.mount({});
+});
+</script>
+</body>
+</html>

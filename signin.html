@@ -24,8 +24,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261221-36">
-<link rel="stylesheet" href="ui.css?v=20261221-36">
+<link rel="stylesheet" href="styles.css?v=20261221-37">
+<link rel="stylesheet" href="ui.css?v=20261221-37">
 <script>
 try { var l = localStorage.getItem("ww-lang"); if (l !== "ar" && l !== "en") { l = ((navigator.language||"").toLowerCase().indexOf("ar") === 0) ? "ar" : null; if (!l) { try { l = (Intl.DateTimeFormat().resolvedOptions().timeZone === "Africa/Cairo") ? "ar" : "en"; } catch(e) { l = "en"; } } }
 document.documentElement.setAttribute("lang", l); document.documentElement.setAttribute("dir", l === "ar" ? "rtl" : "ltr"); } catch (e) { }
@@ -65,17 +65,9 @@ try { var s = localStorage.getItem("ww-theme"); document.documentElement.setAttr
       <button class="btn btn-primary auth-submit" type="submit" id="authSubmit"><span data-i18n="auth_signin_cta">Sign in</span></button>
       <p class="form-msg" id="authMsg" role="status"></p>
     </form>
-    <button type="button" class="link-btn" id="forgotBtn" data-i18n="auth_forgot">Forgot your password?</button>
-    <form id="forgotForm" class="auth-forgot" hidden novalidate>
-      <h2 data-i18n="auth_forgot_title">Reset your password</h2>
-      <p class="lead" data-i18n="auth_forgot_lead">We'll email you a link to set a new password.</p>
-      <div class="field">
-        <label for="resetEmail" data-i18n="auth_email">Email</label>
-        <input type="email" id="resetEmail" autocomplete="email">
-      </div>
-      <button class="btn btn-primary auth-submit" type="submit" id="resetSubmit"><span data-i18n="auth_forgot_cta">Send reset link</span></button>
-      <p class="form-msg" id="resetMsg" role="status"></p>
-    </form>
+    <div class="auth-links">
+      <a class="link-btn" href="reset.html" data-i18n="auth_forgot">Forgot your password?</a>
+    </div>
     <p class="auth-switch"><span data-i18n="auth_no_account">New here?</span> <a href="signup.html" data-i18n="auth_signup_cta">Create account</a></p>
     <p class="auth-fine" data-i18n="auth_terms_note">By continuing you agree to our Terms and Privacy Policy.</p>
   </section>
@@ -83,9 +75,9 @@ try { var s = localStorage.getItem("ww-theme"); document.documentElement.setAttr
 </main>
 <div id="chrome-bottom"></div>
 <script src="vendor/supabase-js.js"></script>
-<script src="supabase-config.js?v=20261221-36"></script>
-<script src="i18n.js?v=20261221-36"></script>
-<script src="app.js?v=20261221-36"></script>
+<script src="supabase-config.js?v=20261221-37"></script>
+<script src="i18n.js?v=20261221-37"></script>
+<script src="app.js?v=20261221-37"></script>
 <script>
 
 document.addEventListener("DOMContentLoaded", function () {
@@ -150,26 +142,6 @@ document.addEventListener("DOMContentLoaded", function () {
     }).catch(function (err) {
       busy(submit, false, "auth_signin_cta");
       msg.textContent = friendly(err);
-    });
-  });
-  $("forgotBtn").addEventListener("click", function () {
-    var f = $("forgotForm");
-    f.hidden = !f.hidden;
-    $("forgotBtn").hidden = !f.hidden;
-    if (!f.hidden) { $("resetEmail").value = email.value.trim(); $("resetEmail").focus(); }
-  });
-  $("forgotForm").addEventListener("submit", function (e) {
-    e.preventDefault();
-    var re = $("resetEmail").value.trim();
-    var rm = $("resetMsg"), rb = $("resetSubmit");
-    if (!emailRe.test(re)) { rm.textContent = W.t("auth_err_email"); return; }
-    busy(rb, true, "auth_forgot_cta");
-    W.resetPassword(re).then(function () {
-      busy(rb, false, "auth_forgot_cta");
-      rm.textContent = W.t("auth_forgot_sent");
-    }).catch(function () {
-      busy(rb, false, "auth_forgot_cta");
-      rm.textContent = W.t("auth_forgot_sent");
     });
   });
 });

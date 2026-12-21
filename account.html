@@ -24,8 +24,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261221-36">
-<link rel="stylesheet" href="ui.css?v=20261221-36">
+<link rel="stylesheet" href="styles.css?v=20261221-37">
+<link rel="stylesheet" href="ui.css?v=20261221-37">
 <script>
 try { var l = localStorage.getItem("ww-lang"); if (l !== "ar" && l !== "en") { l = ((navigator.language||"").toLowerCase().indexOf("ar") === 0) ? "ar" : null; if (!l) { try { l = (Intl.DateTimeFormat().resolvedOptions().timeZone === "Africa/Cairo") ? "ar" : "en"; } catch(e) { l = "en"; } } }
 document.documentElement.setAttribute("lang", l); document.documentElement.setAttribute("dir", l === "ar" ? "rtl" : "ltr"); } catch (e) { }
@@ -35,26 +35,129 @@ try { var s = localStorage.getItem("ww-theme"); document.documentElement.setAttr
 <body>
 <div id="chrome-top"></div>
 
-<main class="wrap profile-wrap">
-  <section class="profile-head" id="profileHead">
-    <div class="avatar" id="avatar">WW</div>
-    <div class="profile-id">
-      <h1 id="profileName">…</h1>
-      <p class="profile-mail" id="profileEmail"></p>
-      <p class="profile-meta" id="profileMeta"></p>
-    </div>
-    <a class="btn btn-ghost" href="signin.html" id="signInLink" hidden data-i18n="nav_signin">Sign in</a>
-  </section>
+<main class="wrap set-wrap">
 
-  <div id="profileBody"></div>
+  <header class="set-head">
+    <div class="set-avatar" id="avatarWrap">
+      <img id="avatarImg" alt="" hidden>
+      <span id="avatarInitials">WW</span>
+    </div>
+    <div class="set-id">
+      <p class="set-eyebrow" data-i18n="acct_profile">Profile</p>
+      <h1 id="profileName">…</h1>
+      <p class="set-mail" id="profileEmail"></p>
+      <p class="set-meta" id="profileMeta"></p>
+    </div>
+  </header>
+
+  <div id="setGuest" hidden>
+    <div class="set-card">
+      <h2 data-i18n="acct_guest_title">Not signed in</h2>
+      <p class="set-lead" data-i18n="acct_guest_note">Sign in to keep your quiz results, saved cars and compare list.</p>
+      <div class="set-actions">
+        <a class="btn btn-primary" href="signin.html" data-i18n="auth_signin_cta">Sign in</a>
+        <a class="btn btn-ghost" href="signup.html" data-i18n="auth_signup_cta">Create account</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="set-grid" id="setBody" hidden>
+    <nav class="set-nav" aria-label="Account sections">
+      <a href="#personal" data-i18n="acct_personal">Personal details</a>
+      <a href="#security" data-i18n="acct_security">Password and security</a>
+      <a href="#activity" data-i18n="acct_activity">Your activity</a>
+    </nav>
+
+    <div class="set-main">
+
+      <section class="set-card" id="personal">
+        <div class="set-card-head">
+          <h2 data-i18n="acct_personal">Personal details</h2>
+          <p class="set-lead" data-i18n="acct_personal_lead">Your name as it appears on the account.</p>
+        </div>
+        <form id="nameForm" class="set-form" novalidate>
+          <div class="set-fields">
+            <div class="set-field">
+              <label for="fn" data-i18n="auth_first_name">First name</label>
+              <input type="text" id="fn" autocomplete="given-name">
+            </div>
+            <div class="set-field">
+              <label for="mn" data-i18n="auth_middle_name">Middle name</label>
+              <input type="text" id="mn" autocomplete="additional-name">
+            </div>
+            <div class="set-field">
+              <label for="ln" data-i18n="auth_family_name">Family name</label>
+              <input type="text" id="ln" autocomplete="family-name">
+            </div>
+            <div class="set-field">
+              <label for="ph" data-i18n="acct_phone_label">Phone number</label>
+              <input type="tel" id="ph" autocomplete="tel" inputmode="tel" placeholder="+20 10 1234 5678">
+            </div>
+          </div>
+          <div class="set-actions">
+            <button class="btn btn-primary" type="submit" id="saveName"><span data-i18n="acct_save">Save</span></button>
+            <span class="form-msg" id="nameMsg" role="status"></span>
+          </div>
+        </form>
+
+        <div class="set-divider"></div>
+
+        <div class="set-row-inline">
+          <div class="set-row-text">
+            <strong data-i18n="acct_photo">Profile photo</strong>
+            <span data-i18n="acct_photo_hint">JPG or PNG, up to 2 MB.</span>
+          </div>
+          <div class="set-actions">
+            <button class="btn btn-ghost" type="button" id="photoBtn"><span data-i18n="acct_photo_upload">Upload photo</span></button>
+            <button class="set-mini" type="button" id="photoRemove" hidden data-i18n="acct_photo_remove">Remove</button>
+            <input type="file" id="photoInput" accept="image/jpeg,image/png,image/webp" hidden>
+          </div>
+        </div>
+        <p class="form-msg" id="photoMsg" role="status"></p>
+      </section>
+
+      <section class="set-card" id="security">
+        <div class="set-card-head">
+          <h2 data-i18n="acct_security">Password and security</h2>
+          <p class="set-lead" data-i18n="acct_security_lead">Change your password. You will confirm the current one first.</p>
+        </div>
+        <div class="set-row-inline">
+          <div class="set-row-text">
+            <strong data-i18n="acct_password">Password</strong>
+            <span id="pwHint">••••••••</span>
+          </div>
+          <a class="btn btn-ghost" href="password.html" id="pwBtn" data-i18n="acct_password_cta">Change password</a>
+        </div>
+      </section>
+
+      <section class="set-card" id="activity">
+        <div class="set-card-head">
+          <h2 data-i18n="acct_activity">Your activity</h2>
+          <p class="set-lead" data-i18n="acct_activity_lead">The cars you saved, the comparisons you built and every quiz you finished.</p>
+        </div>
+        <h3 class="set-sub" data-i18n="acct_saved">Saved cars</h3>
+        <div class="pgrid" id="savedGrid"><p class="muted">…</p></div>
+        <h3 class="set-sub" data-i18n="acct_quizzes">Quiz results</h3>
+        <div id="quizList"><p class="muted">…</p></div>
+        <h3 class="set-sub" data-i18n="acct_compare">Your compare list</h3>
+        <div class="pgrid" id="cmpGrid"><p class="muted">…</p></div>
+      </section>
+
+      <div class="set-foot">
+        <button class="set-mini" type="button" id="signOutBtn" data-i18n="acct_signout">Sign out</button>
+        <span class="set-dot" aria-hidden="true">·</span>
+        <button class="set-mini set-mini-danger" type="button" id="deleteBtn" data-i18n="acct_delete">Delete account</button>
+      </div>
+    </div>
+  </div>
 </main>
 
 <div id="chrome-bottom"></div>
 
 <script src="vendor/supabase-js.js"></script>
-<script src="supabase-config.js?v=20261221-36"></script>
-<script src="i18n.js?v=20261221-36"></script>
-<script src="app.js?v=20261221-36"></script>
+<script src="supabase-config.js?v=20261221-37"></script>
+<script src="i18n.js?v=20261221-37"></script>
+<script src="app.js?v=20261221-37"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
   var W = window.WW;
@@ -71,53 +174,45 @@ document.addEventListener("DOMContentLoaded", function () {
       '<p class="pcard-price">' + W.fmtEGP(c.price_egp) + "</p></div>" +
       '<div class="pcard-actions"><a class="btn btn-ghost" href="car.html?slug=' + encodeURIComponent(c.slug) + '">' + W.t("cars_view") + "</a>" + (extra || "") + "</div></article>";
   }
-  function section(title, inner, id) {
-    return '<section class="psection" id="' + id + '"><h2>' + title + "</h2>" + inner + "</section>";
+  function paintAvatar(user) {
+    var url = W.avatarOf ? W.avatarOf(user) : "";
+    var img = $("avatarImg"), ini = $("avatarInitials");
+    if (url) {
+      img.src = url; img.hidden = false; ini.hidden = true;
+    } else {
+      img.hidden = true; img.removeAttribute("src"); ini.hidden = false;
+      ini.textContent = initials(W.displayNameOf(user));
+    }
+    $("photoRemove").hidden = !url;
   }
   function renderGuest() {
-    $("avatar").textContent = "WW";
     $("profileName").textContent = W.t("acct_guest_title");
     $("profileEmail").textContent = W.t("acct_guest_lead");
     $("profileMeta").textContent = "";
-    $("signInLink").hidden = false; $("signInLink").style.display = "inline-flex";
-    $("profileBody").innerHTML = '<div class="notice"><p>' + W.t("acct_guest_note") + "</p>" +
-      '<p><a class="btn btn-primary" href="signup.html">' + W.t("auth_signup_cta") + "</a> " +
-      '<a class="btn btn-ghost" href="signin.html">' + W.t("auth_signin_cta") + "</a></p></div>";
+    $("avatarInitials").textContent = "WW";
+    $("setGuest").hidden = false;
+    $("setBody").hidden = true;
+    if (W.applyI18n) { try { W.applyI18n(document); } catch (e) { } }
   }
   function renderUser(user) {
-    var name = W.displayNameOf(user);
     var meta = user.user_metadata || {};
-    $("avatar").textContent = initials(name);
+    var p = W.nameParts ? W.nameParts(user) : { first: "", middle: "", family: "" };
+    var name = W.displayNameOf(user);
     $("profileName").textContent = name;
     $("profileEmail").textContent = user.email || "";
     var bits = [];
     if (user.created_at) bits.push(W.t("acct_joined") + " " + W.fmtDate(String(user.created_at).slice(0, 10)));
     if (meta.phone) bits.push(W.normalizePhone(meta.phone) + " · " + W.t("acct_phone_unverified"));
     $("profileMeta").textContent = bits.join(" · ");
-    $("signInLink").hidden = true; $("signInLink").style.display = "none";
+    paintAvatar(user);
+    $("setGuest").hidden = true;
+    $("setBody").hidden = false;
+    $("fn").value = p.first || "";
+    $("mn").value = p.middle || "";
+    $("ln").value = p.family || "";
+    $("ph").value = meta.phone ? W.normalizePhone(meta.phone) : "";
 
     var saved = W.savedList(), cmp = W.compareList();
-    var parts = [];
-    parts.push(section(W.t("acct_saved"), '<div class="pgrid" id="savedGrid"><p class="muted">…</p></div>', "secSaved"));
-    parts.push(section(W.t("acct_quizzes"), '<div id="quizList"><p class="muted">…</p></div>', "secQuiz"));
-    parts.push(section(W.t("acct_compare"), '<div class="pgrid" id="cmpGrid"><p class="muted">…</p></div>', "secCompare"));
-    parts.push(section(W.t("acct_settings"),
-      '<div class="psettings">' +
-        '<form id="nameForm" class="prow"><label for="dn" data-i18n="auth_name">Display name</label>' +
-          '<input type="text" id="dn" value="' + W.escapeHtml(name) + '">' +
-          '<button class="btn btn-primary" type="submit" data-i18n="acct_save">Save</button></form>' +
-        '<form id="pwForm" class="prow"><label for="np" data-i18n="acct_new_password">New password</label>' +
-          '<input type="password" id="np" autocomplete="new-password">' +
-          '<button class="btn btn-primary" type="submit" data-i18n="acct_change_password">Change password</button></form>' +
-        '<p class="form-msg" id="setMsg" role="status"></p>' +
-        '<div class="prow"><span data-i18n="acct_signout_note">End this session on this device.</span>' +
-          '<button class="btn btn-ghost" id="signOutBtn" type="button" data-i18n="acct_signout">Sign out</button></div>' +
-        '<div class="prow danger"><span data-i18n="acct_delete_note">Deletes your account and its saved data. This cannot be undone.</span>' +
-          '<button class="btn btn-danger" id="deleteBtn" type="button" data-i18n="acct_delete">Delete account</button></div>' +
-      "</div>", "secSettings"));
-    $("profileBody").innerHTML = parts.join("");
-    if (W.applyI18n) { try { W.applyI18n($("profileBody")); } catch (e) { } }
-
     var wanted = saved.concat(cmp);
     if (!wanted.length) {
       $("savedGrid").innerHTML = '<p class="muted">' + W.t("acct_saved_empty") + "</p>";
@@ -126,7 +221,7 @@ document.addEventListener("DOMContentLoaded", function () {
       W.fetchCarsBySlugs(Array.from(new Set(wanted))).then(function (cars) {
         var by = {}; cars.forEach(function (c) { by[c.slug] = c; });
         $("savedGrid").innerHTML = saved.length
-          ? saved.map(function (s) { return by[s] ? carCard(by[s], '<button class="pill-btn" data-unsave="' + W.escapeHtml(s) + '">' + W.t("acct_remove") + "</button>") : ""; }).join("")
+          ? saved.map(function (s) { return by[s] ? carCard(by[s], '<button class="pill-btn" type="button" data-unsave="' + W.escapeHtml(s) + '">' + W.t("acct_remove") + "</button>") : ""; }).join("")
           : '<p class="muted">' + W.t("acct_saved_empty") + "</p>";
         $("cmpGrid").innerHTML = cmp.length
           ? cmp.map(function (s) { return by[s] ? carCard(by[s]) : ""; }).join("") + '<a class="btn btn-primary pcard-cta" href="compare.html">' + W.t("cmp_title") + "</a>"
@@ -147,43 +242,74 @@ document.addEventListener("DOMContentLoaded", function () {
             '<a class="btn btn-ghost" href="results.html?r=' + encodeURIComponent(r.id) + '">' + W.t("acct_reopen") + "</a></li>";
         }).join("") + "</ul>";
       });
+    if (W.applyI18n) { try { W.applyI18n(document); } catch (e) { } }
   }
+
+  function current() { return W.authReady(); }
+  function rerender() { current().then(function (u) { u ? renderUser(u) : renderGuest(); }); }
+
+  $("nameForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var first = $("fn").value.trim(), middle = $("mn").value.trim(), family = $("ln").value.trim();
+    var msg = $("nameMsg");
+    msg.className = "form-msg";
+    if (!first || !family) { msg.className = "form-msg err"; msg.textContent = W.t("acct_err_name"); return; }
+    var full = [first, middle, family].filter(Boolean).join(" ");
+    msg.textContent = W.t("acct_saving");
+    W.updateProfile({ first_name: first, middle_name: middle, family_name: family, display_name: full, phone: W.normalizePhone($("ph").value) })
+      .then(function (r) {
+        if (r && r.error) { msg.className = "form-msg err"; msg.textContent = W.t("auth_err_generic"); return; }
+        msg.className = "form-msg ok"; msg.textContent = W.t("acct_saved_ok");
+        $("profileName").textContent = full;
+        if (!W.avatarOf(W.user() || {})) { $("avatarInitials").textContent = initials(full); }
+      }).catch(function () { msg.className = "form-msg err"; msg.textContent = W.t("auth_err_generic"); });
+  });
+
+  $("photoBtn").addEventListener("click", function () { $("photoInput").click(); });
+  $("photoInput").addEventListener("change", function () {
+    var f = this.files && this.files[0];
+    this.value = "";
+    if (!f) return;
+    var msg = $("photoMsg");
+    msg.className = "form-msg";
+    if (!/^image\/(jpeg|png|webp)$/.test(f.type)) { msg.className = "form-msg err"; msg.textContent = W.t("acct_photo_err_type"); return; }
+    if (f.size > 2 * 1024 * 1024) { msg.className = "form-msg err"; msg.textContent = W.t("acct_photo_err_size"); return; }
+    msg.textContent = W.t("acct_saving");
+    W.uploadAvatar(f).then(function () {
+      msg.className = "form-msg ok"; msg.textContent = W.t("acct_photo_ok");
+      rerender();
+    }).catch(function (err) {
+      msg.className = "form-msg err";
+      msg.textContent = (err && err.message && /bucket/i.test(err.message)) ? W.t("acct_photo_err") : W.t("acct_photo_err");
+    });
+  });
+  $("photoRemove").addEventListener("click", function () {
+    var msg = $("photoMsg");
+    W.updateProfile({ avatar_url: null }).then(function (r) {
+      msg.className = "form-msg ok"; msg.textContent = W.t("acct_saved_ok");
+      rerender();
+    });
+  });
+
+  $("signOutBtn").addEventListener("click", function () {
+    W.signOut().then(function () { location.href = "index.html"; });
+  });
+  $("deleteBtn").addEventListener("click", function () {
+    if (!window.confirm(W.t("acct_delete_confirm"))) return;
+    var p = W.db().rpc ? W.db().rpc("delete_my_account") : Promise.resolve({ error: { message: "no rpc" } });
+    p.then(function (r) {
+      if (r && r.error) { alert(W.t("acct_delete_failed")); return; }
+      return W.signOut().then(function () { location.href = "index.html"; });
+    });
+  });
 
   document.addEventListener("click", function (e) {
     var b = e.target.closest("[data-unsave]");
-    if (b) { W.savedToggle(b.getAttribute("data-unsave")); W.authReady().then(renderUser); }
-    if (e.target.id === "signOutBtn") { W.signOut().then(function () { location.href = "index.html"; }); }
-    if (e.target.id === "deleteBtn") {
-      var msg = W.t("acct_delete_confirm");
-      if (!window.confirm(msg)) return;
-      var p = W.db().rpc ? W.db().rpc("delete_my_account") : Promise.resolve({ error: { message: "no rpc" } });
-      p.then(function (r) {
-        if (r && r.error) { $("setMsg").textContent = W.t("acct_delete_failed"); return; }
-        return W.signOut().then(function () { location.href = "index.html"; });
-      });
-    }
+    if (b) { W.savedToggle(b.getAttribute("data-unsave")); rerender(); }
   });
-  document.addEventListener("submit", function (e) {
-    if (e.target.id === "nameForm") {
-      e.preventDefault();
-      var v = $("dn").value.trim();
-      W.db().auth.updateUser({ data: { display_name: v } }).then(function (r) {
-        $("setMsg").textContent = r && r.error ? W.t("auth_err_generic") : W.t("acct_saved_ok");
-        if (!r || !r.error) { $("profileName").textContent = v; $("avatar").textContent = initials(v); }
-      });
-    }
-    if (e.target.id === "pwForm") {
-      e.preventDefault();
-      var pw = $("np").value;
-      if (pw.length < 8) { $("setMsg").textContent = W.t("auth_err_password"); return; }
-      W.db().auth.updateUser({ password: pw }).then(function (r) {
-        $("setMsg").textContent = r && r.error ? W.t("auth_err_generic") : W.t("acct_password_ok");
-        if (!r || !r.error) $("np").value = "";
-      });
-    }
-  });
-  W.authReady().then(function (u) { u ? renderUser(u) : renderGuest(); });
-  W.mount({ render: function () { W.authReady().then(function (u) { u ? renderUser(u) : renderGuest(); }); } });
+
+  current().then(function (u) { u ? renderUser(u) : renderGuest(); });
+  W.mount({ render: rerender });
 });
 </script>
 </body>

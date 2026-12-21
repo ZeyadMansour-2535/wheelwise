@@ -24,8 +24,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261221-36">
-<link rel="stylesheet" href="ui.css?v=20261221-36">
+<link rel="stylesheet" href="styles.css?v=20261221-37">
+<link rel="stylesheet" href="ui.css?v=20261221-37">
 <script>
 try { var l = localStorage.getItem("ww-lang"); if (l !== "ar" && l !== "en") { l = ((navigator.language||"").toLowerCase().indexOf("ar") === 0) ? "ar" : null; if (!l) { try { l = (Intl.DateTimeFormat().resolvedOptions().timeZone === "Africa/Cairo") ? "ar" : "en"; } catch(e) { l = "en"; } } }
 document.documentElement.setAttribute("lang", l); document.documentElement.setAttribute("dir", l === "ar" ? "rtl" : "ltr"); } catch (e) { }
@@ -49,11 +49,21 @@ try { var s = localStorage.getItem("ww-theme"); document.documentElement.setAttr
       </div>
 
     <form id="authForm" novalidate>
-      <div class="field">
-        <label for="name" data-i18n="auth_name">Display name</label>
-        <input type="text" id="name" autocomplete="name">
-        <p class="field-err" id="errName" role="alert"></p>
+      <div class="set-fields">
+        <div class="field">
+          <label for="fn" data-i18n="auth_first_name">First name</label>
+          <input type="text" id="fn" autocomplete="given-name" required>
+        </div>
+        <div class="field">
+          <label for="mn" data-i18n="auth_middle_name">Middle name</label>
+          <input type="text" id="mn" autocomplete="additional-name">
+        </div>
+        <div class="field">
+          <label for="ln" data-i18n="auth_family_name">Family name</label>
+          <input type="text" id="ln" autocomplete="family-name" required>
+        </div>
       </div>
+      <p class="field-err" id="errName" role="alert"></p>
       <div class="field">
         <label for="email" data-i18n="auth_email">Email</label>
         <input type="email" id="email" autocomplete="email" inputmode="email" required>
@@ -87,9 +97,9 @@ try { var s = localStorage.getItem("ww-theme"); document.documentElement.setAttr
 </main>
 <div id="chrome-bottom"></div>
 <script src="vendor/supabase-js.js"></script>
-<script src="supabase-config.js?v=20261221-36"></script>
-<script src="i18n.js?v=20261221-36"></script>
-<script src="app.js?v=20261221-36"></script>
+<script src="supabase-config.js?v=20261221-37"></script>
+<script src="i18n.js?v=20261221-37"></script>
+<script src="app.js?v=20261221-37"></script>
 <script>
 
 document.addEventListener("DOMContentLoaded", function () {
@@ -137,7 +147,8 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   }
 
-  var name = $("name"), email = $("email"), pass = $("password"), phone = $("phone"), msg = $("authMsg"), submit = $("authSubmit");
+  var fn = $("fn"), mn = $("mn"), ln = $("ln");
+  var email = $("email"), pass = $("password"), phone = $("phone"), msg = $("authMsg"), submit = $("authSubmit");
   var meter = $("pwMeter"), meterBar = meter ? meter.querySelector("span") : null, meterLabel = $("pwLabel");
   function score(v) {
     var s = 0;
@@ -174,9 +185,13 @@ document.addEventListener("DOMContentLoaded", function () {
     e.preventDefault();
     msg.textContent = "";
     var a = validEmail(), b = validPass(), c = validPhone();
-    if (!a || !b || !c) return;
+    var n = true;
+    if (!fn.value.trim() || !ln.value.trim()) { $("errName").textContent = W.t("auth_name_required"); n = false; }
+    else { $("errName").textContent = ""; }
+    if (!a || !b || !c || !n) return;
     busy(submit, true, "auth_signup_cta");
-    W.signUp(email.value.trim(), pass.value, name.value, phone.value).then(function (res) {
+    var names = { first: fn.value.trim(), middle: mn.value.trim(), family: ln.value.trim() };
+    W.signUp(email.value.trim(), pass.value, "", phone.value, names).then(function (res) {
       busy(submit, false, "auth_signup_cta");
       if (res && res.error) { msg.textContent = friendly(res.error); return; }
       if (res && res.data && res.data.session) { location.href = "account.html"; return; }

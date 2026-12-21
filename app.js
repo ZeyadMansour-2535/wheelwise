@@ -111,7 +111,7 @@
     }
 
     function carsWord(n) {
-        if (lang === "ar") return n + " " + plural(n, "عربية", "عربيتين", "عربيات", "عربية");
+        if (lang === "ar") return n + " " + plural(n, "سيارة", "سيارتان", "سيارات", "سيارة");
         return n + (n === 1 ? " car" : " cars");
     }
 
@@ -404,10 +404,16 @@
         return "+20" + s;
     }
 
-    function signUp(email, password, displayName, phone) {
+    function signUp(email, password, displayName, phone, names) {
         var redirect = location.origin + location.pathname.replace(/[^/]*$/, "") + "account.html";
         var meta = {};
         var name = String(displayName || "").trim();
+        if (names && (names.first || names.family)) {
+            meta.first_name = String(names.first || "").trim();
+            meta.middle_name = String(names.middle || "").trim();
+            meta.family_name = String(names.family || "").trim();
+            name = [meta.first_name, meta.middle_name, meta.family_name].filter(Boolean).join(" ");
+        }
         if (!name) name = String(email || "").split("@")[0];
         if (name) meta.display_name = name;
         var tel = normalizePhone(phone);
@@ -429,10 +435,70 @@
         return db().auth.signInWithOAuth({ provider: "google", options: { redirectTo: redirect } });
     }
 
+    // The name is stored as three parts. Old accounts keep a single display_name.
+    function nameParts(user) {
+        var meta = (user && user.user_metadata) || {};
+        var first = String(meta.first_name || "").trim();
+        var middle = String(meta.middle_name || "").trim();
+        var family = String(meta.family_name || "").trim();
+        if (first || middle || family) return { first: first, middle: middle, family: family };
+        var whole = String(meta.display_name || meta.full_name || meta.name || "").trim();
+        if (!whole) return { first: "", middle: "", family: "" };
+        var bits = whole.split(/\s+/);
+        if (bits.length === 1) return { first: bits[0], middle: "", family: "" };
+        return { first: bits[0], middle: bits.slice(1, -1).join(" "), family: bits[bits.length - 1] };
+    }
+
     function displayNameOf(user) {
         if (!user) return "";
+        var p = nameParts(user);
+        var whole = [p.first, p.middle, p.family].filter(Boolean).join(" ").trim();
+        if (whole) return whole;
         var meta = user.user_metadata || {};
         return meta.display_name || meta.full_name || meta.name || String(user.email || "").split("@")[0];
+    }
+
+    function avatarOf(user) {
+        var meta = (user && user.user_metadata) || {};
+        return String(meta.avatar_url || "").trim();
+    }
+
+    function updateProfile(data) {
+        return db().auth.updateUser({ data: data });
+    }
+
+    // Uploads to the avatars bucket under the user's own folder, then stores the public URL.
+    function uploadAvatar(file) {
+        var user = state.user;
+        if (!user) return Promise.reject(new Error("not signed in"));
+        var ext = (file.type === "image/png") ? "png" : (file.type === "image/webp" ? "webp" : "jpg");
+        var path = user.id + "/avatar-" + Date.now() + "." + ext;
+        return db().storage.from("avatars").upload(path, file, { cacheControl: "3600", upsert: true, contentType: file.type })
+            .then(function (res) {
+                if (res.error) throw res.error;
+                var pub = db().storage.from("avatars").getPublicUrl(path);
+                var url = pub && pub.data && pub.data.publicUrl;
+                if (!url) throw new Error("no public url");
+                return updateProfile({ avatar_url: url }).then(function () { return url; });
+            });
+    }
+
+    // Checking the current password means signing in again with it.
+    function verifyPassword(email, password) {
+        return db().auth.signInWithPassword({ email: email, password: password });
+    }
+
+    function updatePassword(password) {
+        return db().auth.updateUser({ password: password });
+    }
+
+    function sendResetCode(email) {
+        var redirect = location.origin + location.pathname.replace(/[^/]*$/, "") + "reset.html";
+        return db().auth.resetPasswordForEmail(email, { redirectTo: redirect });
+    }
+
+    function verifyResetCode(email, token) {
+        return db().auth.verifyOtp({ email: email, token: token, type: "recovery" });
     }
 
     function signIn(email, password) {
@@ -685,6 +751,8 @@
         db: db, fetchCars: fetchCars, fetchCar: fetchCar, fetchCarsBySlugs: fetchCarsBySlugs, fetchImages: fetchImages, sourceUrl: sourceUrl,
         authReady: authReady, signUp: signUp, signIn: signIn, signOut: signOut, resetPassword: resetPassword,
         normalizePhone: normalizePhone, googleEnabled: googleEnabled, signInWithGoogle: signInWithGoogle, displayNameOf: displayNameOf,
+        nameParts: nameParts, avatarOf: avatarOf, updateProfile: updateProfile, uploadAvatar: uploadAvatar,
+        verifyPassword: verifyPassword, updatePassword: updatePassword, sendResetCode: sendResetCode, verifyResetCode: verifyResetCode,
         user: function () { return state.user; }, requireAccount: requireAccount,
         compareList: compareList, compareCount: compareCount, compareHas: compareHas,
         compareToggle: compareToggle, compareClear: compareClear,
