@@ -721,3 +721,7 @@ Object.assign(window.WW_I18N.ar, {"auth_identifier": "البريد الإلكت�
 // SIGNIN_KEYS
 Object.assign(window.WW_I18N.en, {"auth_err_signin": "The details you entered are not correct.", "auth_signing_in": "Signing in…"});
 Object.assign(window.WW_I18N.ar, {"auth_err_signin": "البيانات التي أدخلتها غير صحيحة.", "auth_signing_in": "جارٍ تسجيل الدخول…"});
+
+// RESET_LINK_KEYS
+Object.assign(window.WW_I18N.en, {"rst_link_ready": "Your reset link is verified. Choose a new password.", "rst_link_title": "Set a new password"});
+Object.assign(window.WW_I18N.ar, {"rst_link_ready": "تم التحقق من رابط إعادة التعيين. اختر كلمة مرور جديدة.", "rst_link_title": "تعيين كلمة مرور جديدة"});
