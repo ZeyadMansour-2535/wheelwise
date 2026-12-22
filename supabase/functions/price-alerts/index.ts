@@ -99,8 +99,36 @@ async function smtpSend(to: string, subject: string, html: string) {
   }
 }
 
+// Telegram: the same alert, for accounts that linked the bot. Email always goes,
+// this is additional. A failure here never stops the mail.
+const BOT = Deno.env.get("TG_BOT_TOKEN") || "";
+async function tgSend(chat: number, text: string): Promise<boolean> {
+  if (!BOT) return false;
+  try {
+    const r = await fetch("https://api.telegram.org/bot" + BOT + "/sendMessage", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chat_id: chat, text, disable_web_page_preview: true }),
+    });
+    return r.ok;
+  } catch (_) { return false; }
+}
+async function tgChatFor(userId: string): Promise<number | null> {
+  try {
+    const rows = await rest("telegram_links?select=chat_id,active&user_id=eq." + userId + "&active=eq.true&limit=1");
+    const row = (rows || [])[0];
+    return row && row.chat_id ? Number(row.chat_id) : null;
+  } catch (_) { return null; }
+}
+function tgText(c: any, prev: number | null): string {
+  const name = [c.make, c.model, c.model_year].filter(Boolean).join(" ");
+  const from = prev === null ? "" : " من " + egp(prev) + " جنيه";
+  return "تغيّر سعر " + name + from + " إلى " + egp(c.price_egp) + " جنيه.\n" +
+         SITE + "/car-" + c.slug + ".html";
+}
+
 async function run() {
-  const alerts = await rest("price_alerts?select=id,email,unsub_token,car_id&active=eq.true&limit=2000");
+  const alerts = await rest("price_alerts?select=id,email,unsub_token,car_id,user_id&active=eq.true&limit=2000");
   if (!alerts || !alerts.length) return Response.json({ ok: true, sent: 0, checked: 0 });
   const ids = [...new Set(alerts.map((a: any) => a.car_id))];
   const cars = await rest("cars?select=id,slug,make,model,model_year,trim,price_egp,price_checked_on,price_history,price_source_name&id=in.(" + ids.join(",") + ")");
@@ -122,6 +150,10 @@ async function run() {
     try {
       await smtpSend(a.email, "\u062a\u063a\u064a\u0651\u0631 \u0633\u0639\u0631 " + [c.make, c.model, c.model_year].filter(Boolean).join(" ") + " - WheelWise", body(a, c, prev));
       sent++;
+      if (a.user_id) {
+        const chat = await tgChatFor(a.user_id);
+        if (chat) { try { await tgSend(chat, tgText(c, prev)); } catch (_) { } }
+      }
     } catch (e) { failed++; lastErr = String(e && (e.message || e)); }
   }
   return Response.json({ ok: true, sent, skipped, failed, lastErr });

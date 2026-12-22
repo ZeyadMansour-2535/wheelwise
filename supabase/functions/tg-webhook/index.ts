@@ -1,0 +1,59 @@
+// Telegram bot webhook. Outbound only.
+//
+// The one inbound thing this function understands is a /start carrying a valid,
+// unused linking code. It stores that chat id against the account and burns the
+// code. Everything else - a plain /start, a command, a text message, a sticker,
+// an edited message, a callback - gets a 200 and nothing back. The bot never
+// answers, never echoes, never sends help.
+//
+// Secrets: TG_BOT_TOKEN (the bot token, never in the repo), TG_SETUP_KEY (a key
+// this function and only this function knows, used once to register the webhook).
+const SB = Deno.env.get("SUPABASE_URL")!;
+const KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const BOT = Deno.env.get("TG_BOT_TOKEN") || "";
+const SETUP = Deno.env.get("TG_SETUP_KEY") || "";
+
+const H = { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" };
+
+async function consume(code: string, chat: number): Promise<boolean> {
+  const r = await fetch(SB + "/rest/v1/rpc/tg_consume_code", {
+    method: "POST",
+    headers: H,
+    body: JSON.stringify({ p_code: code, p_chat: chat }),
+  });
+  if (!r.ok) return false;
+  return (await r.text()).trim() === "true";
+}
+
+Deno.serve(async (req) => {
+  const url = new URL(req.url);
+
+  // One-time setup: register this function as the bot's webhook.
+  if (url.searchParams.get("setup") === "1") {
+    if (!SETUP || req.headers.get("x-ww-setup") !== SETUP || !BOT) {
+      return new Response("no", { status: 403 });
+    }
+    const hook = SB + "/functions/v1/tg-webhook";
+    const r = await fetch("https://api.telegram.org/bot" + BOT + "/setWebhook", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ url: hook, allowed_updates: ["message"], drop_pending_updates: true }),
+    });
+    return new Response(await r.text(), { status: r.ok ? 200 : 500, headers: { "Content-Type": "application/json" } });
+  }
+
+  // Everything below is silent by construction: the only write is the link, and
+  // there is no call to sendMessage anywhere in this file.
+  try {
+    const update = await req.json();
+    const msg = update && update.message;
+    const text = msg && typeof msg.text === "string" ? msg.text.trim() : "";
+    const chat = msg && msg.chat && msg.chat.id;
+    if (text && chat) {
+      // "/start CODE" or "/start@WheelWiseEGBot CODE"
+      const m = text.match(/^\/start(?:@[A-Za-z0-9_]+)?\s+([A-Za-z0-9]{6,16})\s*$/);
+      if (m) await consume(m[1].toUpperCase(), Number(chat));
+    }
+  } catch (_) { /* a body we cannot read is ignored, like everything else */ }
+  return new Response("ok", { status: 200 });
+});

@@ -24,8 +24,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261221-99">
-<link rel="stylesheet" href="ui.css?v=20261221-99">
+<link rel="stylesheet" href="styles.css?v=20261221-100">
+<link rel="stylesheet" href="ui.css?v=20261221-100">
 <script>
 try { var l = localStorage.getItem("ww-lang"); if (l !== "ar" && l !== "en") { l = ((navigator.language||"").toLowerCase().indexOf("ar") === 0) ? "ar" : null; if (!l) { try { l = (Intl.DateTimeFormat().resolvedOptions().timeZone === "Africa/Cairo") ? "ar" : "en"; } catch(e) { l = "en"; } } }
 document.documentElement.setAttribute("lang", l); document.documentElement.setAttribute("dir", l === "ar" ? "rtl" : "ltr"); } catch (e) { }
@@ -68,6 +68,8 @@ gtag('config', 'G-FV39ZT3L50');
     </div>
     <button type="button" class="set-edit" id="editBtn" aria-expanded="false" aria-controls="personal" data-i18n="acct_edit_details">Edit details</button>
     <a class="btn btn-ghost" id="adminLink" href="admin.html" data-i18n="admin_link" hidden>حسابات الموقع</a>
+    <button type="button" class="btn btn-ghost" id="tgLink" data-i18n="acct_tg_connect" hidden>ربط تلجرام</button>
+    <p class="form-msg" id="tgMsg" role="status" hidden></p>
     <input type="file" id="photoInput" accept="image/jpeg,image/png,image/webp" hidden>
     <input type="file" id="cameraInput" accept="image/*" capture="user" hidden>
     <p class="form-msg" id="photoMsg" role="status"></p>
@@ -190,9 +192,9 @@ gtag('config', 'G-FV39ZT3L50');
 <div id="chrome-bottom"></div>
 
 <script src="vendor/supabase-js.js"></script>
-<script src="supabase-config.js?v=20261221-99"></script>
-<script src="i18n.js?v=20261221-99"></script>
-<script src="app.js?v=20261221-99"></script>
+<script src="supabase-config.js?v=20261221-100"></script>
+<script src="i18n.js?v=20261221-100"></script>
+<script src="app.js?v=20261221-100"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
   var W = window.WW;
@@ -230,6 +232,44 @@ document.addEventListener("DOMContentLoaded", function () {
     if (W.applyI18n) { try { W.applyI18n(document); } catch (e) { } }
   }
   function renderUser(user) {
+    // Telegram linking: one code, one press of Start, the chat id lands in the
+    // database through the bot's webhook. The page only shows the state.
+    var tgPoll = null;
+    function attachTelegram(user) {
+      var btn = $("tgLink"), msg = $("tgMsg");
+      if (!btn || !msg) return;
+      btn.hidden = false;
+      function paint(row) {
+        var linked = !!(row && row.chat_id);
+        btn.textContent = linked ? W.t("acct_tg_linked") : W.t("acct_tg_connect");
+        btn.disabled = linked;
+        if (linked) { msg.textContent = ""; msg.hidden = true; if (tgPoll) { clearInterval(tgPoll); tgPoll = null; } }
+      }
+      W.db().from("telegram_links").select("chat_id,linked_at").eq("user_id", user.id).limit(1)
+        .then(function (r) { paint((r.data || [])[0] || null); }, function () { });
+      btn.onclick = function () {
+        btn.disabled = true;
+        W.db().rpc("tg_new_code").then(function (r) {
+          var code = r.data;
+          if (r.error || !code) { msg.textContent = W.t("acct_tg_fail"); msg.hidden = false; btn.disabled = false; return; }
+          msg.textContent = W.t("acct_tg_wait"); msg.hidden = false;
+          var url = "https://t.me/" + ((window.WW_CONFIG && window.WW_CONFIG.telegramBot) || "WheelWiseEGBot") + "?start=" + encodeURIComponent(code);
+          try { window.open(url, "_blank", "noopener"); } catch (e) { location.href = url; }
+          if (tgPoll) clearInterval(tgPoll);
+          var n = 0;
+          tgPoll = setInterval(function () {
+            n++;
+            W.db().from("telegram_links").select("chat_id,linked_at").eq("user_id", user.id).limit(1)
+              .then(function (q) {
+                var row = (q.data || [])[0] || null;
+                if (row && row.chat_id) { paint(row); }
+                else if (n > 40) { clearInterval(tgPoll); tgPoll = null; btn.disabled = false; }
+              }, function () { });
+          }, 3000);
+        }, function () { msg.textContent = W.t("acct_tg_fail"); msg.hidden = false; btn.disabled = false; });
+      };
+    }
+
     var meta = user.user_metadata || {};
     var p = W.nameParts ? W.nameParts(user) : { first: "", middle: "", family: "" };
     var name = W.displayNameOf(user);
@@ -243,6 +283,7 @@ document.addEventListener("DOMContentLoaded", function () {
     // depend on the button.
     var OWNERS = ["66a55214-0c7c-4b92-9383-6959918b6480", "209126f5-fa1a-44d2-9f2d-2d22a398fe33"];
     if (adminLink) adminLink.hidden = OWNERS.indexOf(user.id) < 0;
+    attachTelegram(user);
     var bits = [];
     if (user.created_at) bits.push(W.t("acct_joined") + " " + W.fmtDate(String(user.created_at).slice(0, 10)));
     if (meta.phone) bits.push(W.normalizePhone(meta.phone) + " · " + W.t("acct_phone_unverified"));
