@@ -117,7 +117,7 @@ document.addEventListener("DOMContentLoaded", function () {
     "لا شيء مسجّل.": "Nothing recorded.",
     "البريد": "Email", "التسجيل": "Signed up", "آخر دخول": "Last sign-in", "آخر نشاط": "Last activity",
     "مشاهدات": "Views", "اختبارات": "Quizzes", "محفوظات": "Saved", "مقارنات": "Compares",
-    "آخر النشاط على الموقع": "Latest activity across the site", "آخر ما فعله": "What they did", "محفوظات": "Saved", "مقارنات": "Compare", "اختبارات": "Quizzes", "تنبيهات السعر": "Price alerts", "حدث": "events", "محفوظة": "saved", "مقارنة": "compares", "اختبار": "quizzes", "تنبيه": "alerts",
+    "آخر النشاط على الموقع": "Latest activity across the site", "آخر ما فعله": "What they did", "لا شيء محفوظ.": "Nothing saved.", "لا شيء في المقارنة.": "Nothing in compare.", "لم يكمل اختباراً.": "No quiz finished.", "لا تنبيهات سعر.": "No price alerts.", "محفوظات": "Saved", "مقارنات": "Compare", "اختبارات": "Quizzes", "تنبيهات السعر": "Price alerts", "حدث": "events", "محفوظة": "saved", "مقارنة": "compares", "اختبار": "quizzes", "تنبيه": "alerts",
     "الحالة: ": "Status: ", "تعليق": "Suspend", "حظر": "Ban", "حذف": "Delete", "استعادة": "Restore",
     "سجل الإجراءات": "Action log", "السبب ": "Reason ", "اكتب بريد الحساب للتأكيد ": "Type the account email to confirm ",
     "عدد الأيام ": "Days ", "تأكيد الإجراء": "Confirm action", "السبب مطلوب.": "A reason is required.",
@@ -284,10 +284,10 @@ document.addEventListener("DOMContentLoaded", function () {
           : (x.kind || "");
         return line(what, x.created_at);
       }).join("") + '</ul>' : '<p class="admin-empty">لا نشاط مسجّل.</p>';
-      var savedList = saved.length ? '<ul>' + saved.map(function (x) { return line(x.car_slug, x.created_at); }).join("") + '</ul>' : '<p class="admin-empty">لا محفوظات.</p>';
-      var cmpList = cmp.length ? '<ul>' + cmp.map(function (x) { return '<li><span>' + esc(x.car_slug) + '</span><span class="when"></span></li>'; }).join("") + '</ul>' : '<p class="admin-empty">لا مقارنات.</p>';
-      var qzList = qz.length ? '<ul>' + qz.map(function (x) { return line((x.top_car_slug || "بدون نتيجة"), x.created_at); }).join("") + '</ul>' : '<p class="admin-empty">لا اختبارات.</p>';
-      var alList = al.length ? '<ul>' + al.map(function (x) { return '<li><span>' + esc(x.car_id) + (x.active ? " · مفعّل" : " · موقوف") + '</span><span class="when">' + when(x.created_at) + '</span></li>'; }).join("") + '</ul>' : '<p class="admin-empty">لا تنبيهات.</p>';
+      var savedList = saved.length ? '<ul>' + saved.map(function (x) { return line(x.car_slug, x.created_at); }).join("") + '</ul>' : '<p class="admin-empty">لا شيء محفوظ.</p>';
+      var cmpList = cmp.length ? '<ul>' + cmp.map(function (x) { return '<li><span>' + esc(x.car_slug) + '</span><span class="when"></span></li>'; }).join("") + '</ul>' : '<p class="admin-empty">لا شيء في المقارنة.</p>';
+      var qzList = qz.length ? '<ul>' + qz.map(function (x) { return line((x.top_car_slug || "بدون نتيجة"), x.created_at); }).join("") + '</ul>' : '<p class="admin-empty">لم يكمل اختباراً.</p>';
+      var alList = al.length ? '<ul>' + al.map(function (x) { return '<li><span>' + esc(x.car_id) + (x.active ? " · مفعّل" : " · موقوف") + '</span><span class="when">' + when(x.created_at) + '</span></li>'; }).join("") + '</ul>' : '<p class="admin-empty">لا تنبيهات سعر.</p>';
       box.innerHTML =
         '<h3>نشاط ' + esc(email) + '</h3>' +
         '<div class="admin-kpis">' +
