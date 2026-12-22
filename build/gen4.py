@@ -143,9 +143,10 @@ def page(c):
     elif not ims:
         photo_note = ""
     return """<!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" translate="no" class="notranslate">
 <head>
 <meta charset="UTF-8">
+<meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{ttl}</title>
 <meta name="description" content="{dsc}">
