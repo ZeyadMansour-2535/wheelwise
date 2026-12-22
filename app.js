@@ -714,6 +714,21 @@
         return isFinite(n) ? n : null;
     }
 
+    // Body-type silhouettes for cars with no photo, so an empty card reads as deliberate.
+    var SIL_PATHS = {
+        sedan: "M3 27v-4c0-3 2-4 6-5l18-3 11-6c2-1 5-2 9-2h9c4 0 7 1 10 3l9 6 13 3c3 1 5 2 5 5v3z",
+        suv: "M3 27v-5c0-3 2-4 6-5l14-2 9-8c2-2 4-2 7-2h16c3 0 5 1 7 3l8 7 15 2c3 1 5 2 5 5v5z",
+        hatchback: "M3 27v-4c0-3 2-4 6-5l16-3 10-6c2-1 5-2 8-2h8c4 0 7 1 10 3l10 7 12 3c3 1 5 2 5 5v2z",
+        pickup: "M3 27v-5c0-3 2-4 6-4h20l8-7c2-2 4-2 7-2h14c3 0 5 1 7 3l7 6h6v9z",
+        van: "M3 27v-7c0-3 2-5 6-5h14l8-8c2-2 4-2 7-2h20c3 0 5 1 7 3l10 10 14 2c3 1 5 2 5 5v2z",
+        coupe: "M3 27v-4c0-3 2-4 6-5l20-3 12-6c2-1 5-2 8-2h6c4 0 7 1 10 3l12 7 14 3c3 1 5 2 5 5v2z"
+    };
+    var SIL_WHEELS = '<circle cx="22" cy="29" r="6"/><circle cx="78" cy="29" r="6"/>';
+    function silhouette(body) {
+        var d = SIL_PATHS[body] || SIL_PATHS.sedan;
+        return '<svg viewBox="0 0 100 38" aria-hidden="true" focusable="false"><path d="' + d + '"/>' + SIL_WHEELS + "</svg>";
+    }
+
     // Local photo files were collected by the same early scrape as the listing photos,
     // so their rights are unverified too. One flag turns them back on.
     var USE_LOCAL_PHOTOS = false;
@@ -724,9 +739,8 @@
         if (src) {
             return '<img src="' + escapeHtml(src) + '" alt="' + escapeHtml(title(car)) + '" loading="lazy">';
         }
-        var initial = (car.make || "?").charAt(0).toUpperCase();
         return '<div class="photo-empty' + (opts.small ? " small" : "") + '" role="img" aria-label="' + escapeHtml(t("no_photo_aria", { car: shortTitle(car) })) + '">' +
-            '<span class="pe-mark" aria-hidden="true">' + escapeHtml(initial) + "</span>" +
+            '<span class="pe-sil" aria-hidden="true">' + silhouette(car.body_type) + "</span>" +
             '<span class="pe-model">' + escapeHtml(car.model) + "</span>" +
             '<span class="pe-note">' + t("no_photo") + "</span></div>";
     }
