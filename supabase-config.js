@@ -9,5 +9,8 @@ window.WW_CONFIG = {
     // Google sign-in is live (client configured in Supabase auth providers).
     googleEnabled: true,
     // Flip this to true to require an account before the quiz and results.
-    requireAccount: false
+    requireAccount: false,
+    // The Telegram bot users connect from their account page. Public by design:
+    // it is only the bot's username, the token stays in the edge function's secrets.
+    telegramBot: "WheelWiseEGBot"
 };
