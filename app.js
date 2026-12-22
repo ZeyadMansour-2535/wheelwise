@@ -738,7 +738,7 @@
 
     function photo(car, opts) {
         opts = opts || {};
-        var src = USE_LOCAL_PHOTOS ? (car.image_path || car.hero_url) : null;
+        var src = (USE_LOCAL_PHOTOS && car.image_path) || car.hero_url;
         if (src) {
             return '<img src="' + escapeHtml(src) + '" alt="' + escapeHtml(title(car)) + '" loading="lazy">';
         }
