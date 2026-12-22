@@ -37,6 +37,18 @@
   .admin-copy { font: inherit; font-size: 0.78rem; padding: 5px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: inherit; cursor: pointer; }
   .admin-copy.done { border-color: var(--ink); }
   .up { color: #2f8f4e; } .down { color: #b3402f; }
+  /* Narrow screens: the tables become stacked rows so no number is cut off. */
+  @media (max-width: 760px) {
+    .admin-table thead { display: none; }
+    .admin-table, .admin-table tbody, .admin-table tr, .admin-table td { display: block; width: 100%; }
+    .admin-table { margin-top: 10px; }
+    .admin-table tr { padding: 10px 4px; border-bottom: 1px solid var(--line); }
+    .admin-table tr:last-child { border-bottom: 0; }
+    .admin-table td { border: 0; padding: 3px 12px; white-space: normal; display: flex; align-items: baseline; justify-content: space-between; gap: 14px; text-align: left; }
+    .admin-table td::before { content: attr(data-label); color: var(--muted); font-size: 0.76rem; text-align: right; flex: 0 0 auto; }
+    .admin-table td:first-child { font-weight: 600; }
+    .admin-scroll { overflow-x: visible; }
+  }
 </style>
 <script>
 try { var l = localStorage.getItem("ww-lang"); if (l !== "ar" && l !== "en") { l = "ar"; } document.documentElement.setAttribute("lang", l); document.documentElement.setAttribute("dir", l === "ar" ? "rtl" : "ltr"); } catch (e) { }
@@ -87,9 +99,14 @@ document.addEventListener("DOMContentLoaded", function () {
   function table(head, rows, opts) {
     opts = opts || {};
     if (!rows.length) return '<p class="admin-empty">' + (opts.empty || "لا شيء مسجّل.") + "</p>";
+    var body = rows.map(function (cells) {
+      return "<tr>" + cells.map(function (c, i) {
+        return '<td data-label="' + esc(head[i] || "") + '">' + c + "</td>";
+      }).join("") + "</tr>";
+    }).join("");
     return '<div class="admin-scroll"><table class="admin-table"><thead><tr>' +
       head.map(function (h) { return "<th>" + esc(h) + "</th>"; }).join("") +
-      "</tr></thead><tbody>" + rows.join("") + "</tbody></table></div>";
+      "</tr></thead><tbody>" + body + "</tbody></table></div>";
   }
   function rpc(name, args) {
     var q = W.db().rpc(name, args || {});
@@ -140,13 +157,13 @@ document.addEventListener("DOMContentLoaded", function () {
       if (!rows.length) { body.innerHTML = '<p class="admin-empty">لا حسابات بعد.</p>'; return; }
       var head = ["البريد", "التسجيل", "آخر دخول", "آخر نشاط", "مشاهدات", "اختبارات", "محفوظات", "مقارنات"];
       var trs = rows.map(function (r) {
-        return '<tr data-email="' + esc(r.email) + '">' +
-          '<td>' + esc(r.email) + '</td><td>' + fmt(r.signed_up) + '</td><td>' + fmt(r.last_sign_in) + '</td>' +
-          '<td>' + fmt(r.last_activity) + '</td><td>' + (r.views || 0) + '</td><td>' + (r.quizzes || 0) +
-          '</td><td>' + (r.saved || 0) + '</td><td>' + (r.compares || 0) + '</td></tr>';
+        return [esc(r.email), fmt(r.signed_up), fmt(r.last_sign_in), fmt(r.last_activity),
+                (r.views || 0), (r.quizzes || 0), (r.saved || 0), (r.compares || 0)];
       });
       body.innerHTML = table(head, trs, { empty: "لا حسابات بعد." }) + '<div id="adminDetail" class="admin-detail"></div>';
-      body.querySelectorAll("tbody tr").forEach(function (tr) {
+      var trEls = body.querySelectorAll("tbody tr");
+      trEls.forEach(function (tr, i) {
+        tr.setAttribute("data-email", rows[i].email || "");
         tr.addEventListener("click", function () { showDetail(tr.getAttribute("data-email")); });
       });
     });
@@ -186,14 +203,14 @@ document.addEventListener("DOMContentLoaded", function () {
           (cov.first_at ? ' أقدم بحث مسجّل: ' + fmt(cov.first_at) + '.' : '') +
           '</p>';
         var t1 = '<h2>الكلمات الأكثر بحثًا</h2>' + table(["الكلمة", "عدد المرات"],
-          terms.map(function (x) { return '<tr><td>' + esc(x.term) + '</td><td>' + x.hits + '</td></tr>'; }),
+          terms.map(function (x) { return [esc(x.term), x.hits]; }),
           { empty: "لا بحث مسجّل بعد." });
         var t2 = '<h2 style="margin-top:22px">بحث بلا نتائج</h2>' + table(["الكلمة", "عدد المرات"],
-          misses.map(function (x) { return '<tr><td>' + esc(x.term) + '</td><td>' + x.hits + '</td></tr>'; }),
+          misses.map(function (x) { return [esc(x.term), x.hits]; }),
           { empty: "لا بحث بلا نتيجة مسجّل بعد." });
         var t3 = '<h2 style="margin-top:22px">الطرازات الأكثر مشاهدة</h2>' + table(["الطراز", "المشاهدات"],
           cars.map(function (x) {
-            return '<tr><td><a href="' + esc(x.slug) + '.html">' + esc(x.make + " " + x.model + " " + (x.model_year || "")) + '</a></td><td>' + x.views + '</td></tr>';
+            return ['<a href="' + esc(x.slug) + '.html">' + esc(x.make + " " + x.model + " " + (x.model_year || "")) + '</a>', x.views];
           }), { empty: "لا مشاهدات مسجّلة بعد." });
         body.innerHTML = kpis + note + t1 + t2 + t3;
       });
@@ -207,11 +224,11 @@ document.addEventListener("DOMContentLoaded", function () {
         var pct = Number(r.old_price) ? (d / Number(r.old_price) * 100) : 0;
         var cls = d > 0 ? "up" : (d < 0 ? "down" : "");
         var sign = d > 0 ? "+" : "";
-        return '<tr><td>' + fmt(r.changed_on) + '</td>' +
-          '<td><a href="' + esc(r.slug) + '.html">' + esc(r.make + " " + r.model + " " + (r.model_year || "")) + '</a></td>' +
-          '<td>' + money(r.old_price) + '</td><td>' + money(r.new_price) + '</td>' +
-          '<td class="' + cls + '">' + sign + money(d) + ' (' + sign + pct.toFixed(1) + '%)</td>' +
-          '<td><button type="button" class="admin-copy" data-post="' + i + '">منشور</button></td></tr>';
+        return [fmt(r.changed_on),
+          '<a href="' + esc(r.slug) + '.html">' + esc(r.make + " " + r.model + " " + (r.model_year || "")) + '</a>',
+          money(r.old_price), money(r.new_price),
+          '<span class="' + cls + '">' + sign + money(d) + ' (' + sign + pct.toFixed(1) + '%)</span>',
+          '<button type="button" class="admin-copy" data-post="' + i + '">منشور</button>'];
       });
       body.innerHTML = table(["التاريخ", "الطراز", "السعر قبل", "السعر بعد", "الفرق", ""], trs,
         { empty: "لا سعر تحرّك بعد." }) +
@@ -245,9 +262,9 @@ document.addEventListener("DOMContentLoaded", function () {
         '<div class="admin-kpi"><b>' + rows.length + '</b><span>تنبيه مسجّل</span></div>' +
         '<div class="admin-kpi"><b>' + active + '</b><span>مفعّل الآن</span></div></div>';
       var trs = rows.map(function (r) {
-        return '<tr><td>' + esc(r.email || "—") + '</td>' +
-          '<td><a href="' + esc(r.slug || "") + '.html">' + esc((r.make || "") + " " + (r.model || "") + " " + (r.model_year || "")) + '</a></td>' +
-          '<td>' + fmt(r.created_at) + '</td><td>' + (r.active ? "مفعّل" : "موقوف") + '</td></tr>';
+        return [esc(r.email || "—"),
+          '<a href="' + esc(r.slug || "") + '.html">' + esc((r.make || "") + " " + (r.model || "") + " " + (r.model_year || "")) + '</a>',
+          fmt(r.created_at), (r.active ? "مفعّل" : "موقوف")];
       });
       body.innerHTML = kpis + table(["البريد", "الطراز", "تاريخ التنبيه", "الحالة"], trs, { empty: "لا تنبيهات بعد." });
     });
@@ -259,8 +276,8 @@ document.addEventListener("DOMContentLoaded", function () {
       var kpis = '<div class="admin-kpis">' +
         '<div class="admin-kpi"><b>' + rows.length + '</b><span>طراز بلا صورة</span></div></div>';
       var trs = rows.map(function (r) {
-        return '<tr><td><a href="' + esc(r.slug) + '.html">' + esc(r.make + " " + r.model + " " + (r.model_year || "")) + '</a></td>' +
-          '<td>' + esc(r.trim_name || "") + '</td></tr>';
+        return ['<a href="' + esc(r.slug) + '.html">' + esc(r.make + " " + r.model + " " + (r.model_year || "")) + '</a>',
+          esc(r.trim_name || "")];
       });
       body.innerHTML = kpis + table(["الطراز", "الفئة"], trs, { empty: "كل طراز له صورة." }) +
         '<p class="admin-note">هذه الطرازات تعرض لوحة الصورة البديلة بدل صورة غير مرخّصة.</p>';
