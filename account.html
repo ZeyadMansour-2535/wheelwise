@@ -296,25 +296,28 @@ document.addEventListener("DOMContentLoaded", function () {
       var other = OTHER_OWNER[user.id];
       sw.hidden = !other;
       sw.textContent = document.documentElement.lang === "en" ? "Switch to the other account" : "التبديل إلى الحساب الآخر";
-      if (other) sw.addEventListener("click", function () {
+      if (other) sw.addEventListener("click", async function () {
+        var en = document.documentElement.lang === "en";
+        var label = en ? "Switch to the other account" : "التبديل إلى الحساب الآخر";
         sw.disabled = true;
-        sw.textContent = document.documentElement.lang === "en" ? "Switching…" : "جارٍ التبديل…";
-        var s0 = null;
-        W.db().auth.getSession().then(function (r) {
-          s0 = r.data.session;
-          return fetch(window.WW_CONFIG.supabaseUrl + "/functions/v1/owner-switch", {
+        sw.textContent = en ? "Switching…" : "جارٍ التبديل…";
+        try {
+          var s0 = await W.db().auth.getSession();
+          var res = await fetch(window.WW_CONFIG.supabaseUrl + "/functions/v1/owner-switch", {
             method: "POST",
-            headers: { "Content-Type": "application/json", Authorization: "Bearer " + s0.access_token },
+            headers: { "Content-Type": "application/json", Authorization: "Bearer " + s0.data.session.access_token },
             body: JSON.stringify({ target: other })
           });
-        }).then(function (res) { return res.json(); }).then(function (j) {
+          var j = await res.json();
           if (!j || !j.token_hash) throw new Error((j && j.error) || "switch failed");
-          return W.db().auth.verifyOtp({ token_hash: j.token_hash, type: "magiclink" });
-        }).then(function () { location.reload(); }).catch(function () {
+          var v = await W.db().auth.verifyOtp({ token_hash: j.token_hash, type: "magiclink" });
+          if (v && v.error) throw new Error(v.error.message);
+          location.reload();
+        } catch (e) {
           sw.disabled = false;
-          sw.textContent = document.documentElement.lang === "en" ? "Switch to the other account" : "التبديل إلى الحساب الآخر";
-          alert(document.documentElement.lang === "en" ? "Could not switch. Try again." : "تعذّر التبديل. حاول مرة أخرى.");
-        });
+          sw.textContent = label;
+          alert((en ? "Could not switch: " : "تعذّر التبديل: ") + (e && e.message ? e.message : ""));
+        }
       });
     }
     attachTelegram(user);
