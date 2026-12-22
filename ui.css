@@ -809,6 +809,9 @@ html[data-theme="light"] .price-field .stepper button { background: #FFFFFF; col
 .photo-slot-name { font-family: var(--font-display); font-weight: 600; margin: 0; font-size: 15px; }
 .photo-slot-note { color: var(--muted); font-size: 12.5px; margin: 0; }
 
-/* No photo: drop the thumbnail frame in list cards instead of showing a cramped box. */
-.list-card .lc-photo:has(.photo-empty) { display: none; }
-.list-card .lc-photo .photo-empty { display: none; }
+/* No photo: keep the list-card frame but make it a deliberate small tile, not a squeezed panel. */
+.list-card .lc-photo .photo-empty { padding: 0; display: flex; align-items: center; justify-content: center;
+    background: var(--surface-2, #f1efec); }
+.list-card .lc-photo .photo-empty .pe-note,
+.list-card .lc-photo .photo-empty .pe-model { display: none; }
+.list-card .lc-photo .photo-empty .pe-mark { font-size: 22px; line-height: 1; opacity: .55; }
