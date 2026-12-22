@@ -42,6 +42,16 @@ Deno.serve(async (req) => {
     return new Response(await r.text(), { status: r.ok ? 200 : 500, headers: { "Content-Type": "application/json" } });
   }
 
+  // A read-only check: does the token in the environment work at all? It returns
+  // Telegram's own answer (bot username, or its error) and never the token.
+  if (url.searchParams.get("whoami") === "1") {
+    if (!SETUP || req.headers.get("x-ww-setup") !== SETUP || !BOT) {
+      return new Response("no", { status: 403 });
+    }
+    const r = await fetch("https://api.telegram.org/bot" + BOT + "/getMe");
+    return new Response(await r.text(), { status: 200, headers: { "Content-Type": "application/json" } });
+  }
+
   // Everything below is silent by construction: the only write is the link, and
   // there is no call to sendMessage anywhere in this file.
   try {
