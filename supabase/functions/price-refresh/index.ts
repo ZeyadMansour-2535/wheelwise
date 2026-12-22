@@ -676,7 +676,18 @@ function alertBody(alert, car, previous) {
 
 // Minimal SMTP over TLS using Deno's own socket: no mail library, so the function
 // cannot fail at boot on an import.
+// Every message this function sends ends with the same short line, in one place.
+// Keeping it on all outgoing mail is what teaches the receiving side that the
+// address belongs in the inbox; the same line is in the other function and in
+// the Supabase auth templates.
+const SPAM_LINE =
+  '<p style="margin:18px 0 0;font-size:12px;line-height:1.7;color:#777">لو ما لقيت هذه الرسالة في صندوق الوارد، ابحث عنها في مجلد الرسائل غير المرغوب فيها وعلّمها «ليس بريدًا مزعجًا».</p>';
+function withSpamLine(html: string): string {
+  return html.indexOf('لو ما لقيت هذه الرسالة') >= 0 ? html : html + SPAM_LINE;
+}
+
 async function smtpSend(to, subject, html) {
+  html = withSpamLine(html);
   const user = alertFrom();
   const pass = Deno.env.get("SMTP_PASS");
   if (!pass) throw new Error("SMTP_PASS is not set");
