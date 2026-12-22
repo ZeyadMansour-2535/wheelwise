@@ -326,6 +326,15 @@ function matchCars(cars, sourceRows) {
     // Same model year first. Only when the source has nothing at all for this model
     // year do we look one year either side - never two, and never when a same-year row
     // exists but simply failed to match.
+    //
+    // The fallback is deliberate, not an oversight: the owner was shown the cross-year
+    // label on a 2026 trim priced from a 2027 listing and accepted it, choosing wider
+    // coverage over dropping those prices. It is allowed only because the mismatch is
+    // disclosed: sourceStamp() writes price_source_model_year below, and year_note() in
+    // build/gen4.py prints the notice on the car page (build/gen3.py repeats it in the
+    // JSON-LD). Removing the fallback takes a price off every car that relies on it;
+    // removing the disclosure leaves a price from another model year presented as this
+    // trim's own. Neither may be removed without the other, and neither without his word.
     let candidates = [];
     for (const y of [car.year, car.year + 1, car.year - 1]) {
       const rows = index.get(`${car.make}|${car.model}|${y}`);
