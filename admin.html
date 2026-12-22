@@ -223,11 +223,12 @@ document.addEventListener("DOMContentLoaded", function () {
         var d = Number(r.new_price) - Number(r.old_price);
         var pct = Number(r.old_price) ? (d / Number(r.old_price) * 100) : 0;
         var cls = d > 0 ? "up" : (d < 0 ? "down" : "");
-        var sign = d > 0 ? "+" : "";
+        var sign = d > 0 ? "+" : (d < 0 ? "\u2212" : "");
         return [fmt(r.changed_on),
           '<a href="' + esc(r.slug) + '.html">' + esc(r.make + " " + r.model + " " + (r.model_year || "")) + '</a>',
-          money(r.old_price), money(r.new_price),
-          '<span class="' + cls + '">' + sign + money(d) + ' (' + sign + pct.toFixed(1) + '%)</span>',
+          '<span dir="ltr">' + money(r.old_price) + '</span>',
+          '<span dir="ltr">' + money(r.new_price) + '</span>',
+          '<span dir="ltr" class="' + cls + '">' + sign + money(d) + ' (' + sign + pct.toFixed(1) + '%)</span>',
           '<button type="button" class="admin-copy" data-post="' + i + '">منشور</button>'];
       });
       body.innerHTML = table(["التاريخ", "الطراز", "السعر قبل", "السعر بعد", "الفرق", ""], trs,
