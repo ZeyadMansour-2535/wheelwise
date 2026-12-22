@@ -101,8 +101,18 @@ async function smtpSend(to: string, subject: string, html: string) {
 
 // Telegram: the same alert, for accounts that linked the bot. Email always goes,
 // this is additional. A failure here never stops the mail.
-const BOT = (Deno.env.get("TG_BOT_TOKEN") || "").trim();
+async function botToken(): Promise<string> {
+  const env = (Deno.env.get("TG_BOT_TOKEN") || "").trim();
+  if (env) return env;
+  try {
+    const r = await fetch(SB + "/rest/v1/rpc/tg_bot_token", { method: "POST", headers: H, body: "{}" });
+    if (!r.ok) return "";
+    const v = await r.json();
+    return typeof v === "string" ? v.trim() : "";
+  } catch (_) { return ""; }
+}
 async function tgSend(chat: number, text: string): Promise<boolean> {
+  const BOT = await botToken();
   if (!BOT) return false;
   try {
     const r = await fetch("https://api.telegram.org/bot" + BOT + "/sendMessage", {

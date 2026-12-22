@@ -10,7 +10,18 @@
 // this function and only this function knows, used once to register the webhook).
 const SB = Deno.env.get("SUPABASE_URL")!;
 const KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const BOT = (Deno.env.get("TG_BOT_TOKEN") || "").trim();
+// The token lives in the database (public.app_settings, service-role only), not in
+// the function environment: the dashboard secrets form cannot be used from a phone.
+async function botToken(): Promise<string> {
+  const env = (Deno.env.get("TG_BOT_TOKEN") || "").trim();
+  if (env) return env;
+  try {
+    const r = await fetch(SB + "/rest/v1/rpc/tg_bot_token", { method: "POST", headers: H, body: "{}" });
+    if (!r.ok) return "";
+    const v = await r.json();
+    return typeof v === "string" ? v.trim() : "";
+  } catch (_) { return ""; }
+}
 const SETUP = Deno.env.get("TG_SETUP_KEY") || "";
 
 const H = { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" };
@@ -27,6 +38,7 @@ async function consume(code: string, chat: number): Promise<boolean> {
 
 Deno.serve(async (req) => {
   const url = new URL(req.url);
+  const BOT = await botToken();
 
   // One-time setup: register this function as the bot's webhook.
   if (url.searchParams.get("setup") === "1") {
