@@ -241,7 +241,7 @@ gtag('config', 'G-FV39ZT3L50');
            eyebrow=('<span class="lang-ar">%s</span><span class="lang-en" lang="en" dir="ltr">%s</span>' % (
                esc(" · ".join([x for x in [lab("band", c.get("budget_band"), 0), str(c["model_year"]), c.get("generation") or ""] if x])),
                esc(" · ".join([x for x in [lab("band", c.get("budget_band"), 1), str(c["model_year"]), c.get("generation") or ""] if x])))),
-           price=money(c.get("price_egp")) or "", pdate=date(c.get("price_checked_on")), psrc=esc(c.get("price_source_name") or ""),
+           price=(('<span class="lang-ar">%s</span><span class="lang-en" lang="en" dir="ltr">%s</span>' % (money(c.get("price_egp"), True), money(c.get("price_egp"), False))) if c.get("price_egp") else ""), pdate=date(c.get("price_checked_on")), psrc=esc(c.get("price_source_name") or ""),
            wa=esc(wa), wa_msg=esc(name(c) + " " + url), dar=esc(desc_ar(c)), den=esc(desc_en(c)),
            photo_note=photo_note, seller_btn=seller_btn, status_block=status_block(c), pcap_ar=price_caption(c, 0), pcap_en=price_caption(c, 1), ycap_ar=year_note(c, 0), ycap_en=year_note(c, 1), sblock_ar=spec_block(c, 0), sblock_en=spec_block(c, 1),
            hist_ar=history_block(c, 0), hist_en=history_block(c, 1), src_ar=src_line_ar, src_en=src_line_en, credits=credits,
