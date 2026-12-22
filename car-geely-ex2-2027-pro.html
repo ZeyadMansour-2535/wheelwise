@@ -20,8 +20,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261221-81">
-<link rel="stylesheet" href="ui.css?v=20261221-81">
+<link rel="stylesheet" href="styles.css?v=20261221-82">
+<link rel="stylesheet" href="ui.css?v=20261221-82">
 <script>
 try { var l = localStorage.getItem("ww-lang"); if (l !== "ar" && l !== "en") { l = ((navigator.language||"").toLowerCase().indexOf("ar") === 0) ? "ar" : null; if (!l) { try { l = (Intl.DateTimeFormat().resolvedOptions().timeZone === "Africa/Cairo") ? "ar" : "en"; } catch(e) { l = "en"; } } }
 document.documentElement.setAttribute("lang", l); document.documentElement.setAttribute("dir", l === "ar" ? "rtl" : "ltr"); } catch (e) { }
@@ -87,8 +87,17 @@ gtag('config', 'G-FV39ZT3L50');
 <a class="btn btn-primary" href="https://sayarat.trade/car/geely-ex2-a-t-pro-2026" target="_blank" rel="noopener noreferrer nofollow">شوف الإعلان الأصلي <span class="arrow">↗</span></a><span class="seller-note">sayarat · قراءة 22 ديسمبر 2026</span>
 <button class="btn btn-ghost" type="button" id="saveBtn" aria-pressed="false">احفظ هذه السيارة</button>
 <button class="btn btn-ghost" type="button" id="cmpBtn" aria-pressed="false">أضف إلى المقارنة</button>
-<a class="btn btn-ghost" href="https://wa.me/?text=Geely%20EX2%202027%20Pro%20https://zeyadmansour-2535.github.io/wheelwise" target="_blank" rel="noopener">مشاركة على واتساب</a>
+<a class="btn btn-ghost" href="https://wa.me/?text=Geely%20EX2%202027%20Pro%20https://zeyadmansour-2535.github.io/wheelwise" id="waShare" data-msg="Geely EX2 2027 Pro https://zeyadmansour-2535.github.io/wheelwise/car-geely-ex2-2027-pro.html" target="_blank" rel="noopener">مشاركة على واتساب</a>
+<span class="wa-num" id="waNum" hidden></span>
+<p class="form-msg" id="waMsg" role="status" hidden></p>
 <a class="btn btn-primary" href="quiz.html">ابدأ الاختبار <span class="arrow">→</span></a>
+</div>
+<div class="price-alert" data-pv hidden>
+<p class="pa-title">تنبيه السعر</p>
+<p class="pa-lead">نرسل رسالة على بريد حسابك كل مرة يتغير فيها سعر هذا الطراز لدى المصدر. رسالة واحدة لكل تغيير، ولا شيء غير ذلك.</p>
+<button class="btn btn-ghost" type="button" id="alertBtn" aria-pressed="false" disabled>نبّهني عند تغيّر السعر</button>
+<p class="form-msg" id="alertMsg" role="status" hidden></p>
+<p class="pa-note">توقف التنبيه في أي وقت من صفحة التنبيهات أو من رابط في الرسالة.</p>
 </div>
 </div>
 </div>
@@ -102,10 +111,10 @@ gtag('config', 'G-FV39ZT3L50');
 </main>
 <div id="chrome-bottom"></div>
 <script src="vendor/supabase-js.js"></script>
-<script src="supabase-config.js?v=20261221-81"></script>
-<script src="i18n.js?v=20261221-81"></script>
-<script src="app.js?v=20261221-81"></script>
-<script>window.WW_CAR = {"slug": "geely-ex2-2027-pro", "images": ["https://azjbxqslguijzjgdfrvb.supabase.co/storage/v1/object/public/car-photos/commons/geely-ex2-2027-pro-1.jpg"]};</script>
-<script src="car-static.js?v=20261221-81"></script>
+<script src="supabase-config.js?v=20261221-82"></script>
+<script src="i18n.js?v=20261221-82"></script>
+<script src="app.js?v=20261221-82"></script>
+<script>window.WW_CAR = {"slug": "geely-ex2-2027-pro", "id": "c725a6ba-5eb8-48ed-af10-bc86f83c870f", "images": ["https://azjbxqslguijzjgdfrvb.supabase.co/storage/v1/object/public/car-photos/commons/geely-ex2-2027-pro-1.jpg"]};</script>
+<script src="car-static.js?v=20261221-82"></script>
 </body>
 </html>

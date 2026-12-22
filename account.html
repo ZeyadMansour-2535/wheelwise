@@ -24,8 +24,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261221-81">
-<link rel="stylesheet" href="ui.css?v=20261221-81">
+<link rel="stylesheet" href="styles.css?v=20261221-82">
+<link rel="stylesheet" href="ui.css?v=20261221-82">
 <script>
 try { var l = localStorage.getItem("ww-lang"); if (l !== "ar" && l !== "en") { l = ((navigator.language||"").toLowerCase().indexOf("ar") === 0) ? "ar" : null; if (!l) { try { l = (Intl.DateTimeFormat().resolvedOptions().timeZone === "Africa/Cairo") ? "ar" : "en"; } catch(e) { l = "en"; } } }
 document.documentElement.setAttribute("lang", l); document.documentElement.setAttribute("dir", l === "ar" ? "rtl" : "ltr"); } catch (e) { }
@@ -119,7 +119,7 @@ gtag('config', 'G-FV39ZT3L50');
             </div>
             <div class="set-field">
               <label for="ph" data-i18n="acct_phone_label">Phone number</label>
-              <input type="tel" id="ph" autocomplete="tel" inputmode="tel" placeholder="+20 10 1234 5678">
+              <input type="tel" id="ph" autocomplete="tel" inputmode="tel" placeholder="+20 1••• ••• •••">
             </div>
           </div>
           <div class="set-actions">
@@ -149,12 +149,23 @@ gtag('config', 'G-FV39ZT3L50');
           <h2 data-i18n="acct_activity">Your activity</h2>
           <p class="set-lead" data-i18n="acct_activity_lead">The cars you saved, the comparisons you built and every quiz you finished.</p>
         </div>
+        <div class="act-grid" data-pv hidden>
+          <div class="act-panel"><h4 data-i18n="act_views">آخر السيارات التي عرضتها</h4><div id="actViews"><p class="muted">…</p></div></div>
+          <div class="act-panel"><h4 data-i18n="act_searches">آخر ما بحثت عنه</h4><div id="actSearches"><p class="muted">…</p></div></div>
+          <div class="act-panel"><h4 data-i18n="act_quiz">آخر اختبار</h4><div id="actQuiz"><p class="muted">…</p></div></div>
+        </div>
         <h3 class="set-sub" data-i18n="acct_saved">Saved cars</h3>
         <div class="pgrid" id="savedGrid"><p class="muted">…</p></div>
         <h3 class="set-sub" data-i18n="acct_quizzes">Quiz results</h3>
         <div id="quizList"><p class="muted">…</p></div>
         <h3 class="set-sub" data-i18n="acct_compare">Your compare list</h3>
         <div class="pgrid" id="cmpGrid"><p class="muted">…</p></div>
+      </section>
+
+      <section class="set-card" id="alerts" data-pv hidden>
+        <div class="set-card-head"><h2 data-i18n="alerts_title">تنبيهات السعر</h2>
+        <p class="set-lead" data-i18n="alerts_lead">الطرازات التي تتابع سعرها. نرسل رسالة واحدة عند كل تغيير.</p></div>
+        <div id="alertList"><p class="muted">…</p></div>
       </section>
 
       <div class="set-foot">
@@ -169,9 +180,9 @@ gtag('config', 'G-FV39ZT3L50');
 <div id="chrome-bottom"></div>
 
 <script src="vendor/supabase-js.js"></script>
-<script src="supabase-config.js?v=20261221-81"></script>
-<script src="i18n.js?v=20261221-81"></script>
-<script src="app.js?v=20261221-81"></script>
+<script src="supabase-config.js?v=20261221-82"></script>
+<script src="i18n.js?v=20261221-82"></script>
+<script src="app.js?v=20261221-82"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
   var W = window.WW;

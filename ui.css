@@ -832,3 +832,33 @@ html[data-theme="light"] .price-field .stepper button { background: #FFFFFF; col
     padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); }
 .lc-flag-gone { color: var(--danger, #8c3b3b); border-color: rgba(140, 59, 59, .35); background: rgba(140, 59, 59, .07); }
 .lc-flag-soft { color: var(--text-2, #555); background: var(--card-2, #f4f2ef); }
+
+/* preview build: activity, price alerts, WhatsApp share */
+.act-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin: 4px 0 18px; }
+.act-panel { background: var(--bg-2, rgba(255,255,255,.02)); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+.act-panel h4 { margin: 0 0 10px; font-size: 13px; letter-spacing: .01em; color: var(--muted); font-weight: 600; }
+.act-cars { display: grid; gap: 8px; }
+.act-car { display: flex; gap: 10px; align-items: center; text-decoration: none; color: inherit; padding: 6px; border-radius: 12px; transition: background .15s ease; }
+.act-car:hover { background: rgba(255,255,255,.04); }
+.act-thumb { width: 64px; height: 44px; flex: 0 0 64px; border-radius: 9px; overflow: hidden; background: rgba(255,255,255,.04); display: block; }
+.act-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.act-thumb .photo-empty { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; padding: 0; }
+.act-thumb .pe-sil svg { width: 44px; height: auto; }
+.act-thumb .pe-model, .act-thumb .pe-note { display: none; }
+.act-car-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.act-car-text strong { font-size: 13.5px; font-weight: 600; }
+.act-car-meta { font-size: 11.5px; color: var(--muted); }
+.act-car-price { font-size: 12.5px; font-weight: 600; }
+.act-x { align-self: center; }
+.act-chip { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; text-decoration: none; color: inherit; margin-bottom: 8px; }
+.act-chip:hover { border-color: var(--accent-text); }
+.act-chip-q { font-size: 13.5px; font-weight: 600; }
+.act-chip-d { font-size: 11.5px; color: var(--muted); }
+.act-quiz { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.act-quiz-date { color: var(--muted); font-size: 11.5px; }
+.act-quiz-top a { color: var(--accent-text); text-decoration: none; }
+.price-alert { margin-top: 14px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: rgba(255,255,255,.02); }
+.pa-title { margin: 0 0 6px; font-size: 13px; font-weight: 600; }
+.pa-lead { margin: 0 0 10px; font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+.pa-note { margin: 8px 0 0; font-size: 11.5px; color: var(--muted); }
+.wa-num { display: block; margin-top: 6px; font-size: 11.5px; color: var(--muted); }

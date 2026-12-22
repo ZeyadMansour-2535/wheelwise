@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>عن الموقع – WheelWise</title>
+<meta name="description" content="What WheelWise stores, where, and what it does not.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="WheelWise">
+<meta property="og:title" content="About WheelWise">
+<meta property="og:description" content="What WheelWise stores, where, and what it does not.">
+<meta property="og:url" content="https://zeyadmansour-2535.github.io/wheelwise/privacy.html">
+<meta property="og:image" content="https://zeyadmansour-2535.github.io/wheelwise/img/renault-megane-2026.jpg">
+<meta property="og:image:width" content="1050">
+<meta property="og:image:height" content="607">
+<meta property="og:locale" content="en_EG">
+<meta property="og:locale:alternate" content="ar_EG">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="About WheelWise">
+<meta name="twitter:description" content="What WheelWise stores, where, and what it does not.">
+<meta name="twitter:image" content="https://zeyadmansour-2535.github.io/wheelwise/img/renault-megane-2026.jpg">
+<meta name="theme-color" content="#08090A">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=20261221-82">
+<link rel="stylesheet" href="ui.css?v=20261221-82">
+<script>
+try { var l = localStorage.getItem("ww-lang"); if (l !== "ar" && l !== "en") { l = ((navigator.language||"").toLowerCase().indexOf("ar") === 0) ? "ar" : null; if (!l) { try { l = (Intl.DateTimeFormat().resolvedOptions().timeZone === "Africa/Cairo") ? "ar" : "en"; } catch(e) { l = "en"; } } }
+document.documentElement.setAttribute("lang", l); document.documentElement.setAttribute("dir", l === "ar" ? "rtl" : "ltr"); } catch (e) { }
+try { var st = localStorage.getItem("ww-theme"), sys = (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) ? "light" : "dark"; document.documentElement.setAttribute("data-theme", (st === "light" || st === "dark") ? st : sys); } catch (e) { }
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-FV39ZT3L50"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-FV39ZT3L50');
+</script>
+</head>
+<body>
+<div id="chrome-top"></div>
+<main class="wrap legal-page">
+<h1>تنبيهات السعر</h1>
+
+<div id="unsubBox" hidden>
+  <p class="legal-lead" id="unsubText">…</p>
+  <p><a class="btn btn-ghost" href="cars.html">كل السيارات</a></p>
+</div>
+
+<div id="listBox">
+  <p class="legal-lead lang-ar">هنا تجد الطرازات التي تتابع سعرها. نرسل رسالة واحدة على بريد حسابك كل مرة يتغير فيها السعر لدى المصدر، ولا نرسل أكثر من رسالة واحدة عن التغيير نفسه.</p>
+  <p class="legal-lead lang-en" lang="en" dir="ltr">This page lists the trims whose price you follow. We send one message to your account email each time the source changes the price, and never more than one message for the same change.</p>
+  <div id="alertList"><p class="muted">…</p></div>
+  <p class="muted" id="signinHint" hidden><a href="signin.html">سجّل الدخول</a> لعرض تنبيهاتك.</p>
+</div>
+</main>
+<div id="chrome-bottom"></div>
+<script src="vendor/supabase-js.js"></script>
+<script src="supabase-config.js?v=20261221-82"></script>
+<script src="i18n.js?v=20261221-82"></script>
+<script src="app.js?v=20261221-82"></script>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  var W = window.WW; if (!W) return;
+  W.mount({ render: function () { } });
+  var token = new URLSearchParams(location.search).get("unsub");
+  if (token) {
+    document.getElementById("listBox").hidden = true;
+    var box = document.getElementById("unsubBox"), txt = document.getElementById("unsubText");
+    box.hidden = false;
+    txt.textContent = "جارٍ إيقاف التنبيه…";
+    W.db().rpc("unsubscribe_price_alert", { p_token: token }).then(function (res) {
+      if (res.error) { txt.textContent = "تعذّر إيقاف التنبيه. حاول مرة أخرى، أو أوقفه من صفحة التنبيهات في حسابك."; return; }
+      txt.textContent = res.data
+        ? "تم إيقاف التنبيه على " + res.data + ". لن تصلك رسائل أخرى عن هذا الطراز."
+        : "هذا الرابط لم يعد صالحاً: التنبيه موقوف بالفعل أو غير موجود.";
+    }, function () { txt.textContent = "تعذّر إيقاف التنبيه. حاول مرة أخرى."; });
+    return;
+  }
+  W.authReady().then(function (u) {
+    if (!u) { document.getElementById("alertList").hidden = true; document.getElementById("signinHint").hidden = false; return; }
+    document.getElementById("alertList").innerHTML = '<p class="muted">…</p>';
+    W.db().from("price_alerts").select("id,car_id,active").eq("user_id", u.id).eq("active", true).limit(50).then(function (res) {
+      var rows = res.data || [];
+      var box = document.getElementById("alertList");
+      if (res.error || !rows.length) { box.innerHTML = '<p class="muted">لا توجد تنبيهات مفعّلة.</p>'; return; }
+      W.fetchCars().then(function (cars) {
+        var by = {}; cars.forEach(function (c) { by[c.id] = c; });
+        box.innerHTML = '<ul class="al-list">' + rows.map(function (r) {
+          var c = by[r.car_id]; if (!c) return "";
+          return '<li><a href="car-' + c.slug + '.html">' + W.escapeHtml(W.shortTitle(c)) + "</a> <span class=\"muted\">" + W.fmtEGP(c.price_egp) + "</span> " +
+            '<button class="pill-btn" type="button" data-stop="' + W.escapeHtml(r.id) + '">إيقاف</button></li>';
+        }).join("") + "</ul>";
+        box.querySelectorAll("[data-stop]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            b.disabled = true;
+            W.db().from("price_alerts").update({ active: false }).eq("id", b.getAttribute("data-stop")).then(function () { location.reload(); }, function () { b.disabled = false; });
+          });
+        });
+      });
+    });
+  });
+});
+</script>
+
+</body>
+</html>

@@ -20,8 +20,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261221-81">
-<link rel="stylesheet" href="ui.css?v=20261221-81">
+<link rel="stylesheet" href="styles.css?v=20261221-82">
+<link rel="stylesheet" href="ui.css?v=20261221-82">
 <script>
 try { var l = localStorage.getItem("ww-lang"); if (l !== "ar" && l !== "en") { l = ((navigator.language||"").toLowerCase().indexOf("ar") === 0) ? "ar" : null; if (!l) { try { l = (Intl.DateTimeFormat().resolvedOptions().timeZone === "Africa/Cairo") ? "ar" : "en"; } catch(e) { l = "en"; } } }
 document.documentElement.setAttribute("lang", l); document.documentElement.setAttribute("dir", l === "ar" ? "rtl" : "ltr"); } catch (e) { }
@@ -106,8 +106,17 @@ gtag('config', 'G-FV39ZT3L50');
 <a class="btn btn-primary" href="https://www.contactcars.com/en/new-cars/volvo-xc_60/df8bcedb4cec" target="_blank" rel="noopener noreferrer nofollow">شوف الإعلان الأصلي <span class="arrow">↗</span></a><span class="seller-note">contactcars.com · قراءة 22 ديسمبر 2026</span>
 <button class="btn btn-ghost" type="button" id="saveBtn" aria-pressed="false">احفظ هذه السيارة</button>
 <button class="btn btn-ghost" type="button" id="cmpBtn" aria-pressed="false">أضف إلى المقارنة</button>
-<a class="btn btn-ghost" href="https://wa.me/?text=Volvo%20XC%2060%202026%20Black%20Edition%20https://zeyadmansour-2535.github.io/wheelwise" target="_blank" rel="noopener">مشاركة على واتساب</a>
+<a class="btn btn-ghost" href="https://wa.me/?text=Volvo%20XC%2060%202026%20Black%20Edition%20https://zeyadmansour-2535.github.io/wheelwise" id="waShare" data-msg="Volvo XC 60 2026 Black Edition https://zeyadmansour-2535.github.io/wheelwise/car-volvo-xc-60-2026-black-edition.html" target="_blank" rel="noopener">مشاركة على واتساب</a>
+<span class="wa-num" id="waNum" hidden></span>
+<p class="form-msg" id="waMsg" role="status" hidden></p>
 <a class="btn btn-primary" href="quiz.html">ابدأ الاختبار <span class="arrow">→</span></a>
+</div>
+<div class="price-alert" data-pv hidden>
+<p class="pa-title">تنبيه السعر</p>
+<p class="pa-lead">نرسل رسالة على بريد حسابك كل مرة يتغير فيها سعر هذا الطراز لدى المصدر. رسالة واحدة لكل تغيير، ولا شيء غير ذلك.</p>
+<button class="btn btn-ghost" type="button" id="alertBtn" aria-pressed="false" disabled>نبّهني عند تغيّر السعر</button>
+<p class="form-msg" id="alertMsg" role="status" hidden></p>
+<p class="pa-note">توقف التنبيه في أي وقت من صفحة التنبيهات أو من رابط في الرسالة.</p>
 </div>
 </div>
 </div>
@@ -121,10 +130,10 @@ gtag('config', 'G-FV39ZT3L50');
 </main>
 <div id="chrome-bottom"></div>
 <script src="vendor/supabase-js.js"></script>
-<script src="supabase-config.js?v=20261221-81"></script>
-<script src="i18n.js?v=20261221-81"></script>
-<script src="app.js?v=20261221-81"></script>
-<script>window.WW_CAR = {"slug": "volvo-xc-60-2026-black-edition", "images": ["https://upload.wikimedia.org/wikipedia/commons/e/e7/2026_Volvo_XC60_%28SPA%29_DSC_2675.jpg", "https://upload.wikimedia.org/wikipedia/commons/e/e0/2026_Volvo_XC60_%28SPA%29_DSC_2676.jpg"]};</script>
-<script src="car-static.js?v=20261221-81"></script>
+<script src="supabase-config.js?v=20261221-82"></script>
+<script src="i18n.js?v=20261221-82"></script>
+<script src="app.js?v=20261221-82"></script>
+<script>window.WW_CAR = {"slug": "volvo-xc-60-2026-black-edition", "id": "a0186ab2-3083-480c-9f1e-f876d63ec9b6", "images": ["https://upload.wikimedia.org/wikipedia/commons/e/e7/2026_Volvo_XC60_%28SPA%29_DSC_2675.jpg", "https://upload.wikimedia.org/wikipedia/commons/e/e0/2026_Volvo_XC60_%28SPA%29_DSC_2676.jpg"]};</script>
+<script src="car-static.js?v=20261221-82"></script>
 </body>
 </html>

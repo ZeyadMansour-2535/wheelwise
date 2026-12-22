@@ -746,3 +746,45 @@ Object.assign(window.WW_I18N.en, {
     card_not_listed: "No longer listed at the source \u00b7 last known price",
     card_unverified: "Unverified price"
 });
+
+/* preview build: activity, price alerts, WhatsApp share */
+Object.assign(window.WW_I18N.ar, {
+  act_views: "آخر السيارات التي عرضتها",
+  act_searches: "آخر ما بحثت عنه",
+  act_quiz: "آخر اختبار",
+  act_views_empty: "لم تعرض أي سيارة بعد.",
+  act_searches_empty: "لم تبحث عن شيء بعد.",
+  act_quiz_empty: "لم تكمل اختباراً بعد.",
+  act_quiz_top: "أول نتيجة:",
+  alerts_title: "تنبيهات السعر",
+  alerts_lead: "الطرازات التي تتابع سعرها. نرسل رسالة واحدة عند كل تغيير.",
+  alerts_empty: "لا توجد تنبيهات. افتح أي سيارة واضغط «نبّهني عند تغيّر السعر».",
+  alerts_stop: "إيقاف",
+  alert_add: "نبّهني عند تغيّر السعر",
+  alert_on: "التنبيه مفعّل — أوقفه",
+  alert_saved: "تم. نرسل رسالة عند أول تغيّر في السعر.",
+  alert_removed: "تم إيقاف التنبيه.",
+  alert_fail: "تعذّر حفظ التنبيه. حاول مرة أخرى.",
+  wa_own_number: "يفتح واتساب على رقمك {n}",
+  wa_bad_number: "الرقم المسجل غير صالح لواتساب. راجع رقمك في صفحة الحساب."
+});
+Object.assign(window.WW_I18N.en, {
+  act_views: "Cars you viewed recently",
+  act_searches: "Your recent searches",
+  act_quiz: "Your last quiz",
+  act_views_empty: "You have not opened a car yet.",
+  act_searches_empty: "You have not searched yet.",
+  act_quiz_empty: "You have not finished a quiz yet.",
+  act_quiz_top: "First result:",
+  alerts_title: "Price alerts",
+  alerts_lead: "The trims you follow. One message per change.",
+  alerts_empty: "No alerts yet. Open any car and press \"Alert me on price changes\".",
+  alerts_stop: "Stop",
+  alert_add: "Alert me on price changes",
+  alert_on: "Alert is on - turn it off",
+  alert_saved: "Done. We will email you on the first change.",
+  alert_removed: "Alert turned off.",
+  alert_fail: "Could not save the alert. Try again.",
+  wa_own_number: "Opens WhatsApp on your number {n}",
+  wa_bad_number: "The saved number is not a valid WhatsApp number. Check it on your account page."
+});

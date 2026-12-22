@@ -914,3 +914,223 @@
     window.WW.BUDGET_LABEL = { b1: "700,000 EGP", b2: "1,000,000 EGP", b3: "1,400,000 EGP", b4: "2,000,000 EGP", b5: "3,000,000 EGP", b6: "no ceiling" };
     window.WW.toggleTheme = toggleTheme;
 })();
+/* ---------------- preview gate, activity log, price alerts, WhatsApp share ---------------- */
+(function () {
+    var W = window.WW;
+    if (!W) return;
+    var PREVIEW = /(^|[?&])preview=1(&|$)/.test(location.search);
+    window.WW_PREVIEW = PREVIEW;
+    var DOT = "\u2022";
+
+    function reveal() {
+        var nodes = document.querySelectorAll("[data-pv]");
+        for (var i = 0; i < nodes.length; i++) { nodes[i].hidden = false; nodes[i].removeAttribute("data-pv"); }
+    }
+    if (PREVIEW) document.addEventListener("DOMContentLoaded", reveal);
+
+    function digits(p) { return String(p || "").replace(/[^0-9]/g, ""); }
+    function phoneOf(u) { var m = (u && u.user_metadata) || {}; return String(m.phone || m.phone_number || ""); }
+    function maskedPhone(p) {
+        var d = digits(p);
+        if (!d) return "";
+        var tail = d.slice(-9), cc = d.slice(0, d.length - 9);
+        return (cc ? "+" + cc + " " : "") + tail.slice(0, 1) + DOT + DOT + DOT + " " + DOT + DOT + DOT + " " + DOT + DOT + DOT;
+    }
+    // Egypt: country code 20 plus a 10-digit mobile starting 10, 11, 12 or 15.
+    function validEg(p) {
+        var d = digits(p);
+        if (d.indexOf("0020") === 0) d = d.slice(4);
+        else if (d.indexOf("20") === 0) d = d.slice(2);
+        else if (d.indexOf("0") === 0) d = d.slice(1);
+        return /^1[0125][0-9]{8}$/.test(d);
+    }
+    function waNumber(p) {
+        var d = digits(p);
+        if (d.indexOf("00") === 0) d = d.slice(2);
+        if (d.indexOf("20") !== 0) d = "20" + d.replace(/^0+/, "");
+        return d;
+    }
+    window.WW_MASK_PHONE = maskedPhone;
+    window.WW_VALID_EG = validEg;
+
+    /* activity rows: the raw material for the account page's "نشاطي" section */
+    function logActivity(kind, data) {
+        var u = W.user(); if (!u) return;
+        var row = { user_id: u.id, kind: kind };
+        if (data && data.slug) row.slug = String(data.slug);
+        if (data && data.query) row.query = String(data.query).slice(0, 80);
+        try { W.db().from("activity").insert(row).then(function () { }, function () { }); } catch (e) { }
+    }
+    window.WW_LOG_ACTIVITY = logActivity;
+
+    var lastQ = null, qTimer = null;
+    function watchSearch() {
+        var q = document.getElementById("q");
+        if (!q || q.className.indexOf("cmp-search") < 0) return;
+        q.addEventListener("input", function () {
+            clearTimeout(qTimer);
+            qTimer = setTimeout(function () {
+                var v = String(q.value || "").trim();
+                if (v.length < 2 || v === lastQ) return;
+                lastQ = v;
+                logActivity("search", { query: v });
+            }, 1200);
+        });
+    }
+
+    function paintShare(u) {
+        if (!PREVIEW) return;
+        var a = document.getElementById("waShare");
+        if (!a) return;
+        var span = document.getElementById("waNum"), msgEl = document.getElementById("waMsg");
+        var num = phoneOf(u);
+        if (!num) return;
+        if (!validEg(num)) {
+            a.addEventListener("click", function (e) {
+                e.preventDefault();
+                if (msgEl) { msgEl.textContent = W.t("wa_bad_number"); msgEl.hidden = false; }
+            });
+            if (span) { span.hidden = false; span.textContent = W.t("wa_bad_number"); }
+            return;
+        }
+        var text = a.getAttribute("data-msg") || document.title;
+        a.href = "https://wa.me/" + waNumber(num) + "?text=" + encodeURIComponent(text);
+        if (span) { span.hidden = false; span.textContent = W.t("wa_own_number", { n: maskedPhone(num) }); }
+    }
+
+    function paintAlert(u) {
+        if (!PREVIEW) return;
+        var b = document.getElementById("alertBtn");
+        if (!b || !window.WW_CAR || !window.WW_CAR.id) return;
+        var msg = document.getElementById("alertMsg");
+        function setState(on) {
+            b.textContent = on ? W.t("alert_on") : W.t("alert_add");
+            b.setAttribute("aria-pressed", on ? "true" : "false");
+        }
+        if (!u) {
+            setState(false);
+            b.addEventListener("click", function () { location.href = "signin.html?next=" + encodeURIComponent(location.pathname); });
+            return;
+        }
+        W.db().from("price_alerts").select("id,active").eq("user_id", u.id).eq("car_id", window.WW_CAR.id).limit(1)
+            .then(function (res) {
+                var row = (res.data || [])[0] || null;
+                setState(!!(row && row.active));
+                b.disabled = false;
+                b.addEventListener("click", function () {
+                    b.disabled = true;
+                    var on = b.getAttribute("aria-pressed") === "true";
+                    var op;
+                    if (!row) {
+                        op = W.db().from("price_alerts").insert({ user_id: u.id, car_id: window.WW_CAR.id, email: u.email, active: true })
+                            .select("id,active").then(function (r) { row = (r.data || [])[0] || null; });
+                    } else {
+                        op = W.db().from("price_alerts").update({ active: !on }).eq("id", row.id).then(function () { row.active = !on; });
+                    }
+                    op.then(function () {
+                        setState(!on);
+                        if (msg) { msg.textContent = !on ? W.t("alert_saved") : W.t("alert_removed"); msg.hidden = false; }
+                    }, function () {
+                        if (msg) { msg.textContent = W.t("alert_fail"); msg.hidden = false; }
+                    }).then(function () { b.disabled = false; });
+                });
+            }, function () { b.disabled = false; });
+    }
+
+    function carTile(c, extra) {
+        return '<a class="act-car" href="car.html?slug=' + encodeURIComponent(c.slug) + '">' +
+            '<span class="act-thumb">' + W.photo(c, { small: true }) + "</span>" +
+            '<span class="act-car-text"><strong>' + W.escapeHtml(W.shortTitle(c)) + "</strong>" +
+            '<span class="act-car-meta">' + W.escapeHtml(W.metaLine([W.bodyLabel(c.body_type), W.fuelLabel(c.fuel_type)])) + "</span>" +
+            '<span class="act-car-price">' + W.fmtEGP(c.price_egp) + "</span></span></a>" + (extra || "");
+    }
+
+    function renderAlerts(u) {
+        var box = document.getElementById("alertList");
+        if (!box) return;
+        W.db().from("price_alerts").select("id,car_id,active,created_at").eq("user_id", u.id).eq("active", true).order("created_at", { ascending: false }).limit(20)
+            .then(function (res) {
+                var rows = res.data || [];
+                if (res.error || !rows.length) { box.innerHTML = '<p class="muted">' + W.t("alerts_empty") + "</p>"; return; }
+                W.fetchCars().then(function (cars) {
+                    var by = {}; cars.forEach(function (c) { by[c.id] = c; });
+                    box.innerHTML = '<div class="act-cars">' + rows.map(function (r) {
+                        var c = by[r.car_id];
+                        if (!c) return "";
+                        return carTile(c, '<button class="pill-btn act-x" type="button" data-unalert="' + W.escapeHtml(r.id) + '">' + W.t("alerts_stop") + "</button>");
+                    }).join("") + "</div>";
+                    box.querySelectorAll("[data-unalert]").forEach(function (btn) {
+                        btn.addEventListener("click", function () {
+                            var id = btn.getAttribute("data-unalert");
+                            btn.disabled = true;
+                            W.db().from("price_alerts").update({ active: false }).eq("id", id).then(function () { renderAlerts(u); }, function () { btn.disabled = false; });
+                        });
+                    });
+                });
+            }, function () { box.innerHTML = '<p class="muted">' + W.t("alerts_empty") + "</p>"; });
+    }
+
+    function renderActivity(u) {
+        var viewsBox = document.getElementById("actViews");
+        var searchBox = document.getElementById("actSearches");
+        var quizBox = document.getElementById("actQuiz");
+        if (!viewsBox && !searchBox && !quizBox) return;
+        W.db().from("activity").select("kind,slug,query,created_at").eq("user_id", u.id).order("created_at", { ascending: false }).limit(40)
+            .then(function (res) {
+                var rows = res.data || [], seenV = {}, seenS = {}, views = [], searches = [];
+                rows.forEach(function (r) {
+                    if (r.kind === "viewed" && r.slug && !seenV[r.slug] && views.length < 3) { seenV[r.slug] = 1; views.push(r); }
+                    if (r.kind === "search" && r.query && !seenS[r.query] && searches.length < 3) { seenS[r.query] = 1; searches.push(r); }
+                });
+                if (searchBox) {
+                    searchBox.innerHTML = searches.length
+                        ? searches.map(function (s) {
+                            return '<a class="act-chip" href="cars.html?q=' + encodeURIComponent(s.query) + '">' +
+                                '<span class="act-chip-q">' + W.escapeHtml(s.query) + "</span>" +
+                                '<span class="act-chip-d">' + W.fmtDate(String(s.created_at).slice(0, 10)) + "</span></a>";
+                        }).join("")
+                        : '<p class="muted">' + W.t("act_searches_empty") + "</p>";
+                }
+                if (viewsBox) {
+                    if (!views.length) { viewsBox.innerHTML = '<p class="muted">' + W.t("act_views_empty") + "</p>"; }
+                    else {
+                        W.fetchCarsBySlugs(views.map(function (v) { return v.slug; })).then(function (cars) {
+                            var by = {}; cars.forEach(function (c) { by[c.slug] = c; });
+                            viewsBox.innerHTML = '<div class="act-cars">' + views.map(function (v) {
+                                return by[v.slug] ? carTile(by[v.slug]) : "";
+                            }).join("") + "</div>";
+                        }, function () { viewsBox.innerHTML = '<p class="muted">' + W.t("act_views_empty") + "</p>"; });
+                    }
+                }
+                if (quizBox) {
+                    W.db().from("quiz_results").select("created_at,top_car_slug").eq("user_id", u.id).order("created_at", { ascending: false }).limit(1)
+                        .then(function (q) {
+                            var r = (q.data || [])[0];
+                            if (!r) { quizBox.innerHTML = '<p class="muted">' + W.t("act_quiz_empty") + "</p>"; return; }
+                            quizBox.innerHTML = '<div class="act-quiz"><span class="act-quiz-date">' + W.fmtDate(String(r.created_at).slice(0, 10)) + "</span>" +
+                                '<span class="act-quiz-top" id="actQuizTop">' + W.t("act_quiz_top") + " " + (r.top_car_slug ? W.escapeHtml(r.top_car_slug) : W.t("na")) + "</span></div>";
+                            if (r.top_car_slug) {
+                                W.fetchCarsBySlugs([r.top_car_slug]).then(function (cars) {
+                                    var c = cars && cars[0];
+                                    if (!c) return;
+                                    var el = document.getElementById("actQuizTop");
+                                    if (el) el.innerHTML = W.t("act_quiz_top") + ' <a href="car.html?slug=' + encodeURIComponent(c.slug) + '">' + W.escapeHtml(W.shortTitle(c)) + "</a>";
+                                });
+                            }
+                        }, function () { quizBox.innerHTML = '<p class="muted">' + W.t("act_quiz_empty") + "</p>"; });
+                }
+            }, function () { });
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+        watchSearch();
+        W.authReady().then(function (u) {
+            if (!u) return;
+            if (window.WW_CAR && window.WW_CAR.slug) logActivity("viewed", { slug: window.WW_CAR.slug });
+            paintShare(u);
+            paintAlert(u);
+            if (document.getElementById("alertList")) renderAlerts(u);
+            if (document.getElementById("actViews")) renderActivity(u);
+        }).catch(function () { });
+    });
+})();
