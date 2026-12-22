@@ -169,11 +169,11 @@ document.addEventListener("DOMContentLoaded", function () {
     if (!rows.length) return '<p class="admin-empty">' + (opts.empty || "لا شيء مسجّل.") + "</p>";
     var body = rows.map(function (cells) {
       return "<tr>" + cells.map(function (c, i) {
-        return '<td data-label="' + esc(head[i] || "") + '">' + c + "</td>";
+        return '<td data-label="' + esc(tr(head[i] || "")) + '">' + c + "</td>";
       }).join("") + "</tr>";
     }).join("");
     return '<div class="admin-scroll"><table class="admin-table"><thead><tr>' +
-      head.map(function (h) { return "<th>" + esc(h) + "</th>"; }).join("") +
+      head.map(function (h) { return "<th>" + esc(tr(h)) + "</th>"; }).join("") +
       "</tr></thead><tbody>" + body + "</tbody></table></div>";
   }
   function rpc(name, args) {
@@ -202,7 +202,7 @@ document.addEventListener("DOMContentLoaded", function () {
     mo.observe(document.getElementById("adminBody"), { childList: true, subtree: true });
     localize(document.body);
     tabs.innerHTML = SECTIONS.map(function (s, i) {
-      return '<button type="button" class="admin-tab" data-sec="' + s.id + '" aria-selected="' + (i === 0 ? "true" : "false") + '">' + esc(s.label) + "</button>";
+      return '<button type="button" class="admin-tab" data-sec="' + s.id + '" aria-selected="' + (i === 0 ? "true" : "false") + '">' + esc(tr(s.label)) + "</button>";
     }).join("");
     tabs.querySelectorAll(".admin-tab").forEach(function (b) {
       b.addEventListener("click", function () { show(b.getAttribute("data-sec")); });
@@ -215,7 +215,7 @@ document.addEventListener("DOMContentLoaded", function () {
     tabs.querySelectorAll(".admin-tab").forEach(function (b) {
       b.setAttribute("aria-selected", b.getAttribute("data-sec") === sec.id ? "true" : "false");
     });
-    sub.textContent = sec.note;
+    sub.textContent = tr(sec.note);
     body.innerHTML = '<p class="loading">…</p>';
     if (sec.id === "accounts") accounts();
     else if (sec.id === "search") search();
