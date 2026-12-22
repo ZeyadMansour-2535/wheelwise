@@ -98,6 +98,11 @@ def price_caption(c, lang=0):
     return ("قراءة السعر: %s · المصدر: %s · السعر إرشادي وليس عرضاً" % (date(c.get("price_checked_on")), esc(c.get("price_source_name") or ""))) if lang == 0 \
         else ("Price read: %s · source: %s · indicative, not an offer" % (date(c.get("price_checked_on"), 1), esc(c.get("price_source_name") or "")))
 
+def bi(ar, en):
+    """Two labels in one element; CSS shows the one that matches the page language."""
+    return ('<span class="lang-ar">%s</span><span class="lang-en" lang="en" dir="ltr">%s</span>' % (ar, en))
+
+
 def page(c):
     slug = c["slug"]; ims = by.get(c["id"], [])
     listing_ims, commons_ims = photos_split(ims)
@@ -123,19 +128,23 @@ def page(c):
     if not ims:
         route = ""
         if lurl:
-            route = ('<a class="btn btn-primary" href="%s" target="_blank" rel="noopener noreferrer nofollow">شوف الإعلان الأصلي <span class="arrow">↗</span></a>'
-                     '<span class="seller-note">%s · قراءة %s</span>' % (esc(lurl), esc(lname), date(c.get("price_checked_on"))))
+            read_bi = bi("قراءة " + date(c.get("price_checked_on"), 0), "read " + date(c.get("price_checked_on"), 1))
+            route = ('<a class="btn btn-primary" href="%s" target="_blank" rel="noopener noreferrer nofollow">' % esc(lurl)
+                     + bi("شوف الإعلان الأصلي", "See the original listing")
+                     + ' <span class="arrow">↗</span></a>'
+                     + '<span class="seller-note">%s · %s</span>' % (esc(lname), read_bi))
         slot = ('<div class="gallery"><div class="photo-slot"><div class="photo-slot-inner">'
                 '<span class="photo-slot-sil">%s</span>'
                 '<p class="photo-slot-name">%s</p>'
                 '<p class="photo-slot-note">لا توجد صور متاحة لهذا الطراز على الموقع.</p>'
                 '%s</div></div></div>' % (sil(c), esc(name(c)), route))
     if lurl and ims:
-        label = "شوف الإعلان الأصلي" if lexact else "صفحة الماركة على contactcars"
+        label = bi("شوف الإعلان الأصلي", "See the original listing") if lexact else bi("صفحة الماركة على contactcars", "The brand page on contactcars")
         seller_btn = ('<a class="btn btn-primary" href="%s" target="_blank" rel="noopener noreferrer nofollow">'
                       '%s <span class="arrow">↗</span></a>'
-                      '<span class="seller-note">%s · قراءة %s</span>'
-                      % (esc(lurl), label, esc(lname), date(c.get("price_checked_on"))))
+                      '<span class="seller-note">%s · %s</span>'
+                      % (esc(lurl), label, esc(lname),
+                         bi("قراءة " + date(c.get("price_checked_on"), 0), "read " + date(c.get("price_checked_on"), 1))))
     photo_note = ""
     if illustrative:
         photo_note = ('<p class="photo-flag"><strong>صورة توضيحية.</strong> '
@@ -194,16 +203,16 @@ gtag('config', 'G-FV39ZT3L50');
 <div class="lang-ar">{ycap_ar}</div><div class="lang-en">{ycap_en}</div>
 <div class="car-actions">
 {seller_btn}
-<button class="btn btn-ghost" type="button" id="saveBtn" aria-pressed="false">احفظ هذه السيارة</button>
-<button class="btn btn-ghost" type="button" id="cmpBtn" aria-pressed="false">أضف إلى المقارنة</button>
-<a class="btn btn-ghost" href="{wa}" id="waShare" data-msg="{wa_msg}" target="_blank" rel="noopener">مشاركة على واتساب</a>
+<button class="btn btn-ghost" type="button" id="saveBtn" aria-pressed="false"><span class="lang-ar">احفظ هذه السيارة</span><span class="lang-en" lang="en" dir="ltr">Save this car</span></button>
+<button class="btn btn-ghost" type="button" id="cmpBtn" aria-pressed="false"><span class="lang-ar">أضف إلى المقارنة</span><span class="lang-en" lang="en" dir="ltr">Add to compare</span></button>
+<a class="btn btn-ghost" href="{wa}" id="waShare" data-msg="{wa_msg}" target="_blank" rel="noopener"><span class="lang-ar">مشاركة على واتساب</span><span class="lang-en" lang="en" dir="ltr">Share on WhatsApp</span></a>
 <span class="wa-num" id="waNum" hidden></span>
 <p class="form-msg" id="waMsg" role="status" hidden></p>
-<a class="btn btn-primary" href="quiz.html">ابدأ الاختبار <span class="arrow">→</span></a>
+<a class="btn btn-primary" href="quiz.html"><span class="lang-ar">ابدأ الاختبار</span><span class="lang-en" lang="en" dir="ltr">Start the quiz</span> <span class="arrow">→</span></a>
 </div>
 <div class="price-alert">
-<p class="pa-title">تنبيه السعر</p>
-<p class="pa-lead">نرسل رسالة على بريد حسابك كل مرة يتغير فيها سعر هذا الطراز لدى المصدر. رسالة واحدة لكل تغيير، ولا شيء غير ذلك.</p>
+<p class="pa-title"><span class="lang-ar">تنبيه السعر</span><span class="lang-en" lang="en" dir="ltr">Price alert</span></p>
+<p class="pa-lead"><span class="lang-ar">نرسل رسالة على بريد حسابك كل مرة يتغير فيها سعر هذا الطراز لدى المصدر. رسالة واحدة لكل تغيير، ولا شيء غير ذلك.</span><span class="lang-en" lang="en" dir="ltr">We email your account each time the source changes this trim's price. One message per change, nothing else.</span></p>
 <button class="btn btn-ghost" type="button" id="alertBtn" aria-pressed="false" disabled>نبّهني عند تغيّر السعر</button>
 <p class="form-msg" id="alertMsg" role="status" hidden></p>
 <p class="pa-note">توقف التنبيه في أي وقت من صفحة التنبيهات أو من رابط في الرسالة.</p>
@@ -229,7 +238,9 @@ gtag('config', 'G-FV39ZT3L50');
 </html>
 """.format(ttl=esc(ttl), dsc=esc(dsc), url=url, name=esc(name(c)), img0=esc(img0), V=V, HEAD_SCRIPT=HEAD_SCRIPT,
            ld=jsonld(c, ims, url), gallery=gallery(c, ims, slot),
-           eyebrow=esc(" · ".join([x for x in [lab("band", c.get("budget_band"), 0), str(c["model_year"]), c.get("generation") or ""] if x])),
+           eyebrow=('<span class="lang-ar">%s</span><span class="lang-en" lang="en" dir="ltr">%s</span>' % (
+               esc(" · ".join([x for x in [lab("band", c.get("budget_band"), 0), str(c["model_year"]), c.get("generation") or ""] if x])),
+               esc(" · ".join([x for x in [lab("band", c.get("budget_band"), 1), str(c["model_year"]), c.get("generation") or ""] if x])))),
            price=money(c.get("price_egp")) or "", pdate=date(c.get("price_checked_on")), psrc=esc(c.get("price_source_name") or ""),
            wa=esc(wa), wa_msg=esc(name(c) + " " + url), dar=esc(desc_ar(c)), den=esc(desc_en(c)),
            photo_note=photo_note, seller_btn=seller_btn, status_block=status_block(c), pcap_ar=price_caption(c, 0), pcap_en=price_caption(c, 1), ycap_ar=year_note(c, 0), ycap_en=year_note(c, 1), sblock_ar=spec_block(c, 0), sblock_en=spec_block(c, 1),
