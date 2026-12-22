@@ -138,6 +138,7 @@ document.addEventListener("DOMContentLoaded", function () {
     "شاهد ": "Viewed "
   };
   function tr(text) {
+    if (document.documentElement.getAttribute("lang") !== "en") return text;
     var out = String(text);
     for (var k in EN) { if (out.indexOf(k) >= 0) out = out.split(k).join(EN[k]); }
     return out;
