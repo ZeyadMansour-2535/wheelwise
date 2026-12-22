@@ -808,3 +808,7 @@ html[data-theme="light"] .price-field .stepper button { background: #FFFFFF; col
 }
 .photo-slot-name { font-family: var(--font-display); font-weight: 600; margin: 0; font-size: 15px; }
 .photo-slot-note { color: var(--muted); font-size: 12.5px; margin: 0; }
+
+/* No photo: drop the thumbnail frame in list cards instead of showing a cramped box. */
+.list-card .lc-photo:has(.photo-empty) { display: none; }
+.list-card .lc-photo .photo-empty { display: none; }
