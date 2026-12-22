@@ -870,3 +870,5 @@ html[data-theme="light"] .price-field .stepper button { background: #FFFFFF; col
 .act-chip span, .act-chip .act-chip-q, .act-chip .act-chip-d { border: 0; background: transparent; }
 .act-thumb .photo-empty { background: rgba(255,255,255,.05); }
 .act-thumb .pe-sil svg path, .act-thumb .pe-sil svg circle { fill: currentColor; }
+.act-thumb .pe-sil svg { width: 54px; opacity: .9; }
+.act-chip { box-shadow: none; }
