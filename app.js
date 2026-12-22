@@ -1038,14 +1038,30 @@
     }
 
     function carTile(c, extra) {
+        var sil = '<span class="act-sil" aria-hidden="true">' + (W.silhouette ? W.silhouette(c.body_type) : "") + "</span>";
         var thumb = c.hero_url
             ? '<img src="' + W.escapeHtml(c.hero_url) + '" alt="" loading="lazy">'
-            : '<span class="act-sil" aria-hidden="true">' + (W.silhouette ? W.silhouette(c.body_type) : "") + "</span>";
+            : sil;
         return '<a class="act-car" href="car.html?slug=' + encodeURIComponent(c.slug) + '">' +
-            '<span class="act-thumb">' + thumb + "</span>" +
+            '<span class="act-thumb" data-sil="' + W.escapeHtml(sil) + '">' + thumb + "</span>" +
             '<span class="act-car-text"><strong>' + W.escapeHtml(W.shortTitle(c)) + "</strong>" +
             '<span class="act-car-meta">' + W.escapeHtml(W.metaLine([W.bodyLabel(c.body_type), W.fuelLabel(c.fuel_type)])) + "</span>" +
             '<span class="act-car-price">' + W.fmtEGP(c.price_egp) + "</span></span></a>" + (extra || "");
+    }
+
+    // A hero URL can point at a file the source has since removed; fall back to the
+    // silhouette rather than leave a blank tile.
+    function fixThumbs(root) {
+        if (!root) return;
+        root.querySelectorAll(".act-thumb img").forEach(function (img) {
+            function fallback() {
+                var host = img.parentNode;
+                if (!host || host.querySelector(".act-sil")) return;
+                host.innerHTML = host.getAttribute("data-sil") || "";
+            }
+            if (img.complete && img.naturalWidth === 0) fallback();
+            else img.addEventListener("error", fallback);
+        });
     }
 
     function renderAlerts(u) {
@@ -1062,6 +1078,7 @@
                         if (!c) return "";
                         return carTile(c, '<button class="pill-btn act-x" type="button" data-unalert="' + W.escapeHtml(r.id) + '">' + W.t("alerts_stop") + "</button>");
                     }).join("") + "</div>";
+                    fixThumbs(box);
                     box.querySelectorAll("[data-unalert]").forEach(function (btn) {
                         btn.addEventListener("click", function () {
                             var id = btn.getAttribute("data-unalert");
@@ -1102,6 +1119,7 @@
                             viewsBox.innerHTML = '<div class="act-cars">' + views.map(function (v) {
                                 return by[v.slug] ? carTile(by[v.slug]) : "";
                             }).join("") + "</div>";
+                            fixThumbs(viewsBox);
                         }, function () { viewsBox.innerHTML = '<p class="muted">' + W.t("act_views_empty") + "</p>"; });
                     }
                 }
