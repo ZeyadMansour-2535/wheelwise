@@ -879,7 +879,12 @@
         onAuth(function () {
             if (opts.render) opts.render();
         });
-        if (opts.lang) onLang(opts.lang);
+        // Every page re-renders its own text when the language changes, otherwise JS-built
+        // strings (counts, badges, meta lines) stay in the language the page was loaded in.
+        onLang(function () {
+            if (opts.lang) { try { opts.lang(); } catch (e) { } }
+            if (opts.render) { try { opts.render(); } catch (e) { } }
+        });
     }
 
     window.WW = {
