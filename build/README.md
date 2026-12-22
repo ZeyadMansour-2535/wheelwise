@@ -27,3 +27,17 @@ data. After any database change, refetch them before regenerating. The anon key 
 so hiding a photo is a data change, not a code change.
 
 Never hand-edit a `car-*.html`: regenerate it.
+
+## ContactCars photos: the one-step way back
+
+The 4,157 ContactCars listing photos are shown at the owner's decision, while he asks
+ContactCars in writing. Their site asserts all rights reserved. To take them down again the
+same day, run this once and regenerate:
+
+    update public.car_images
+       set hidden = true, hidden_reason = 'contactcars_rights'
+     where source_name = 'contactcars.com';
+
+Then refetch `images.json`, run `python3 gen4.py`, `python3 make_sitemap.py`, bump the asset
+version and push. The licensed Commons photos are unaffected: they are filtered separately by
+generation, recorded as `hidden_reason = 'generation_mismatch'`.
