@@ -1,3 +1,6 @@
+-- Licensed Commons photos: hotlinked from upload.wikimedia.org, nothing stored in our bucket.
+alter table public.car_images alter column storage_path drop not null;
+
 insert into public.car_images (car_id, position, storage_path, public_url, source_url, source_name, read_on, width, height, byte_size, credit_author, credit_license, credit_license_url, credit_text, hidden, hidden_reason) values
 ('89b70e2c-53d7-4f5b-ae02-d371e73193ba',1,null,'https://upload.wikimedia.org/wikipedia/commons/0/0a/%28CHN-Guangdong%29_Showcar_Arcfox_Alpha_T5_No-plate_2024-05-24.jpg','https://commons.wikimedia.org/wiki/File:(CHN-Guangdong)_Showcar_Arcfox_Alpha_T5_No-plate_2024-05-24.jpg','Wikimedia Commons','2026-12-22',null,null,220119,'S5A-0043','CC BY 2.0','https://creativecommons.org/licenses/by/2.0','Photo: S5A-0043 / Wikimedia Commons, CC BY 2.0',false,null),
 ('35ada105-7596-4e13-bf40-35dd94d95d58',1,null,'https://upload.wikimedia.org/wikipedia/commons/0/0a/%28CHN-Guangdong%29_Showcar_Arcfox_Alpha_T5_No-plate_2024-05-24.jpg','https://commons.wikimedia.org/wiki/File:(CHN-Guangdong)_Showcar_Arcfox_Alpha_T5_No-plate_2024-05-24.jpg','Wikimedia Commons','2026-12-22',null,null,220119,'S5A-0043','CC BY 2.0','https://creativecommons.org/licenses/by/2.0','Photo: S5A-0043 / Wikimedia Commons, CC BY 2.0',false,null),
