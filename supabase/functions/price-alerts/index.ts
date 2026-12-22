@@ -1,6 +1,5 @@
 // Price alerts: one message per real price change, never two for the same change.
 // Secrets: SMTP_USER, SMTP_PASS. Nothing secret is stored here.
-import nodemailer from "npm:nodemailer@6.9.13";
 const SB = Deno.env.get("SUPABASE_URL")!;
 const KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const FROM = Deno.env.get("SMTP_USER") || "wheelwise.eg@gmail.com";
@@ -33,6 +32,62 @@ Deno.serve(async () => {
   }
 });
 
+
+// Minimal SMTP over TLS using Deno's own socket, so the function depends on no
+// external mail library and cannot fail at boot on an import.
+async function smtpSend(to: string, subject: string, html: string) {
+  const user = FROM;
+  const pass = Deno.env.get("SMTP_PASS")!;
+  const conn = await Deno.connectTls({ hostname: "smtp.gmail.com", port: 465 });
+  const enc = new TextEncoder();
+  const dec = new TextDecoder();
+  let buf = "";
+  const complete = () => {
+    const lines = buf.split("\r\n");
+    for (let i = 0; i < lines.length - 1; i++) {
+      if (/^\d{3} /.test(lines[i])) return lines.slice(0, i + 1).join("\r\n").length + 2;
+    }
+    return -1;
+  };
+  async function reply(): Promise<string> {
+    for (;;) {
+      const end = complete();
+      if (end > 0) { const out = buf.slice(0, end); buf = buf.slice(end); return out; }
+      const b = new Uint8Array(4096);
+      const n = await conn.read(b);
+      if (n === null) return buf;
+      buf += dec.decode(b.subarray(0, n));
+    }
+  }
+  async function cmd(line: string, expect: string) {
+    await conn.write(enc.encode(line + "\r\n"));
+    const r = await reply();
+    if (!r.startsWith(expect)) throw new Error(line.split(" ")[0] + " -> " + r.trim().slice(0, 120));
+    return r;
+  }
+  try {
+    const greet = await reply();
+    if (!greet.startsWith("220")) throw new Error("greeting -> " + greet.trim().slice(0, 120));
+    await cmd("EHLO wheelwise", "250");
+    await cmd("AUTH LOGIN", "334");
+    await cmd(btoa(user), "334");
+    await cmd(btoa(pass), "235");
+    await cmd("MAIL FROM:<" + user + ">", "250");
+    await cmd("RCPT TO:<" + to + ">", "250");
+    await cmd("DATA", "354");
+    const subj = "=?UTF-8?B?" + btoa(unescape(encodeURIComponent(subject))) + "?=";
+    const head = ["From: WheelWise <" + user + ">", "To: " + to, "Subject: " + subj,
+      "MIME-Version: 1.0", "Content-Type: text/html; charset=UTF-8", "Content-Transfer-Encoding: base64"];
+    const payload = head.join("\r\n") + "\r\n\r\n" + btoa(unescape(encodeURIComponent(html))) + "\r\n.";
+    await conn.write(enc.encode(payload + "\r\n"));
+    const done = await reply();
+    if (!done.startsWith("250")) throw new Error("data -> " + done.trim().slice(0, 120));
+    try { await conn.write(enc.encode("QUIT\r\n")); } catch (_) {}
+  } finally {
+    try { conn.close(); } catch (_) {}
+  }
+}
+
 async function run() {
   const alerts = await rest("price_alerts?select=id,email,unsub_token,car_id&active=eq.true&limit=2000");
   if (!alerts || !alerts.length) return Response.json({ ok: true, sent: 0, checked: 0 });
@@ -40,10 +95,6 @@ async function run() {
   const cars = await rest("cars?select=id,slug,make,model,model_year,trim,price_egp,price_checked_on,price_history,price_source_name&id=in.(" + ids.join(",") + ")");
   const by: Record<string, any> = {};
   (cars || []).forEach((c: any) => { by[c.id] = c; });
-  const transport = nodemailer.createTransport({
-    host: "smtp.gmail.com", port: 465, secure: true,
-    auth: { user: FROM, pass: Deno.env.get("SMTP_PASS")! },
-  });
   let sent = 0, skipped = 0, failed = 0, lastErr = "";
   for (const a of alerts) {
     const c = by[a.car_id];
@@ -58,9 +109,7 @@ async function run() {
     try { claimed = (await rest("rpc/claim_alert_change", { method: "POST", body: JSON.stringify({ p_alert_id: a.id, p_change_id: changeId }) })) === true; } catch (_) { failed++; continue; }
     if (!claimed) { skipped++; continue; }
     try {
-      await transport.sendMail({ from: "WheelWise <" + FROM + ">", to: a.email,
-        subject: "\u062a\u063a\u064a\u0651\u0631 \u0633\u0639\u0631 " + [c.make, c.model, c.model_year].filter(Boolean).join(" ") + " - WheelWise",
-        html: body(a, c, prev) });
+      await smtpSend(a.email, "\u062a\u063a\u064a\u0651\u0631 \u0633\u0639\u0631 " + [c.make, c.model, c.model_year].filter(Boolean).join(" ") + " - WheelWise", body(a, c, prev));
       sent++;
     } catch (e) { failed++; lastErr = String(e && (e.message || e)); }
   }
