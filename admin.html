@@ -117,7 +117,7 @@ document.addEventListener("DOMContentLoaded", function () {
     "لا شيء مسجّل.": "Nothing recorded.",
     "البريد": "Email", "التسجيل": "Signed up", "آخر دخول": "Last sign-in", "آخر نشاط": "Last activity",
     "مشاهدات": "Views", "اختبارات": "Quizzes", "محفوظات": "Saved", "مقارنات": "Compares",
-    "آخر النشاط على الموقع": "Latest activity across the site",
+    "آخر النشاط على الموقع": "Latest activity across the site", "آخر ما فعله": "What they did", "محفوظات": "Saved", "مقارنات": "Compare", "اختبارات": "Quizzes", "تنبيهات السعر": "Price alerts", "حدث": "events", "محفوظة": "saved", "مقارنة": "compares", "اختبار": "quizzes", "تنبيه": "alerts",
     "الحالة: ": "Status: ", "تعليق": "Suspend", "حظر": "Ban", "حذف": "Delete", "استعادة": "Restore",
     "سجل الإجراءات": "Action log", "السبب ": "Reason ", "اكتب بريد الحساب للتأكيد ": "Type the account email to confirm ",
     "عدد الأيام ": "Days ", "تأكيد الإجراء": "Confirm action", "السبب مطلوب.": "A reason is required.",
@@ -271,18 +271,40 @@ document.addEventListener("DOMContentLoaded", function () {
     if (!box) return;
     box.innerHTML = '<p class="loading">…</p>';
     var acc = ACCOUNTS[String(email || "").toLowerCase()] || {};
-    W.db().from("activity").select("kind,slug,query,created_at").order("created_at", { ascending: false }).limit(200)
-      .then(function (res) {
-        var rows = (res.data || []);
-        var list = rows.length
-          ? '<ul>' + rows.map(function (r) {
-              var what = r.kind === "viewed" ? ("شاهد " + (r.slug || "")) : (r.kind + (r.query ? " · " + r.query : ""));
-              return '<li><span>' + esc(what) + '</span><span class="when">' + fmt(r.created_at) + " · " + fmtTime(r.created_at) + '</span></li>';
-            }).join("") + '</ul>'
-          : '<p class="admin-empty">لا نشاط مسجّل.</p>';
-        box.innerHTML = '<h3>آخر النشاط على الموقع</h3>' + list + modBlock(email, acc);
-        wireMod(email, acc);
-      }, function () { box.innerHTML = '<p class="admin-empty">تعذّر تحميل النشاط.</p>'; });
+    if (!acc.user_id) { box.innerHTML = '<p class="admin-empty">لا حساب مطابق.</p>'; return; }
+    W.db().rpc("admin_account_activity", { p_target: acc.user_id, p_limit: 60 }).then(function (r) {
+      if (r.error) { box.innerHTML = '<p class="admin-empty">تعذّر تحميل النشاط.</p>'; return; }
+      var d = r.data || {};
+      var act = d.activity || [], saved = d.saved || [], cmp = d.compares || [], qz = d.quizzes || [], al = d.alerts || [];
+      function when(x) { return fmt(x) + " · " + fmtTime(x); }
+      function line(main, ts) { return '<li><span>' + esc(main) + '</span><span class="when">' + when(ts) + '</span></li>'; }
+      var actList = act.length ? '<ul>' + act.map(function (x) {
+        var what = x.kind === "viewed" ? ("شاهد " + (x.slug || ""))
+          : x.kind === "search" ? ("بحث: " + (x.query || "") + (x.results === null || x.results === undefined ? "" : " · " + x.results + " نتيجة"))
+          : (x.kind || "");
+        return line(what, x.created_at);
+      }).join("") + '</ul>' : '<p class="admin-empty">لا نشاط مسجّل.</p>';
+      var savedList = saved.length ? '<ul>' + saved.map(function (x) { return line(x.car_slug, x.created_at); }).join("") + '</ul>' : '<p class="admin-empty">لا محفوظات.</p>';
+      var cmpList = cmp.length ? '<ul>' + cmp.map(function (x) { return '<li><span>' + esc(x.car_slug) + '</span><span class="when"></span></li>'; }).join("") + '</ul>' : '<p class="admin-empty">لا مقارنات.</p>';
+      var qzList = qz.length ? '<ul>' + qz.map(function (x) { return line((x.top_car_slug || "بدون نتيجة"), x.created_at); }).join("") + '</ul>' : '<p class="admin-empty">لا اختبارات.</p>';
+      var alList = al.length ? '<ul>' + al.map(function (x) { return '<li><span>' + esc(x.car_id) + (x.active ? " · مفعّل" : " · موقوف") + '</span><span class="when">' + when(x.created_at) + '</span></li>'; }).join("") + '</ul>' : '<p class="admin-empty">لا تنبيهات.</p>';
+      box.innerHTML =
+        '<h3>نشاط ' + esc(email) + '</h3>' +
+        '<div class="admin-kpis">' +
+          '<div class="admin-kpi"><b>' + act.length + '</b><span>حدث</span></div>' +
+          '<div class="admin-kpi"><b>' + saved.length + '</b><span>محفوظة</span></div>' +
+          '<div class="admin-kpi"><b>' + cmp.length + '</b><span>مقارنة</span></div>' +
+          '<div class="admin-kpi"><b>' + qz.length + '</b><span>اختبار</span></div>' +
+          '<div class="admin-kpi"><b>' + al.length + '</b><span>تنبيه</span></div>' +
+        '</div>' +
+        '<h4>آخر ما فعله</h4>' + actList +
+        '<h4>محفوظات</h4>' + savedList +
+        '<h4>مقارنات</h4>' + cmpList +
+        '<h4>اختبارات</h4>' + qzList +
+        '<h4>تنبيهات السعر</h4>' + alList +
+        modBlock(email, acc);
+      wireMod(email, acc);
+    }, function () { box.innerHTML = '<p class="admin-empty">تعذّر تحميل النشاط.</p>'; });
   }
 
   function modBlock(email, acc) {
