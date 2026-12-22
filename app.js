@@ -979,7 +979,6 @@
     }
 
     function paintShare(u) {
-        if (!PREVIEW) return;
         var a = document.getElementById("waShare");
         if (!a) return;
         var span = document.getElementById("waNum"), msgEl = document.getElementById("waMsg");
@@ -999,7 +998,6 @@
     }
 
     function paintAlert(u) {
-        if (!PREVIEW) return;
         var b = document.getElementById("alertBtn");
         if (!b || !window.WW_CAR || !window.WW_CAR.id) return;
         var msg = document.getElementById("alertMsg");

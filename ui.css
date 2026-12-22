@@ -879,3 +879,7 @@ html[data-theme="light"] .price-field .stepper button { background: #FFFFFF; col
 .set-sub-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .set-confirm { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin: 8px 0 12px; background: rgba(255,255,255,.02); }
 .set-confirm p { margin: 0 0 10px; font-size: 13px; }
+
+.qh-car { color: var(--accent-text); text-decoration: none; font-weight: 600; }
+.qh-car:hover { text-decoration: underline; }
+.qh-missing { color: var(--muted); }

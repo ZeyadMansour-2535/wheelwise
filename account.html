@@ -24,8 +24,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261221-89">
-<link rel="stylesheet" href="ui.css?v=20261221-89">
+<link rel="stylesheet" href="styles.css?v=20261221-91">
+<link rel="stylesheet" href="ui.css?v=20261221-91">
 <script>
 try { var l = localStorage.getItem("ww-lang"); if (l !== "ar" && l !== "en") { l = ((navigator.language||"").toLowerCase().indexOf("ar") === 0) ? "ar" : null; if (!l) { try { l = (Intl.DateTimeFormat().resolvedOptions().timeZone === "Africa/Cairo") ? "ar" : "en"; } catch(e) { l = "en"; } } }
 document.documentElement.setAttribute("lang", l); document.documentElement.setAttribute("dir", l === "ar" ? "rtl" : "ltr"); } catch (e) { }
@@ -149,7 +149,7 @@ gtag('config', 'G-FV39ZT3L50');
           <h2 data-i18n="acct_activity">Your activity</h2>
           <p class="set-lead" data-i18n="acct_activity_lead">The cars you saved, the comparisons you built and every quiz you finished.</p>
         </div>
-        <div class="act-grid" data-pv hidden>
+        <div class="act-grid">
           <div class="act-panel"><h4 data-i18n="act_views">آخر السيارات التي عرضتها</h4><div id="actViews"><p class="muted">…</p></div></div>
           <div class="act-panel"><h4 data-i18n="act_searches">آخر ما بحثت عنه</h4><div id="actSearches"><p class="muted">…</p></div></div>
           <div class="act-panel"><h4 data-i18n="act_quiz">آخر اختبار</h4><div id="actQuiz"><p class="muted">…</p></div></div>
@@ -157,7 +157,7 @@ gtag('config', 'G-FV39ZT3L50');
         <h3 class="set-sub" data-i18n="acct_saved">Saved cars</h3>
         <div class="pgrid" id="savedGrid"><p class="muted">…</p></div>
         <div class="set-sub-row"><h3 class="set-sub" data-i18n="acct_quizzes">Quiz results</h3>
-          <button class="set-mini set-mini-danger" type="button" id="quizClear" data-pv hidden data-i18n="acct_quiz_clear">امسح سجل الاختبارات</button>
+          <button class="set-mini set-mini-danger" type="button" id="quizClear" data-i18n="acct_quiz_clear">امسح سجل الاختبارات</button>
         </div>
         <div class="set-confirm" id="quizConfirm" hidden>
           <p id="quizConfirmText"></p>
@@ -171,7 +171,7 @@ gtag('config', 'G-FV39ZT3L50');
         <div class="pgrid" id="cmpGrid"><p class="muted">…</p></div>
       </section>
 
-      <section class="set-card" id="alerts" data-pv hidden>
+      <section class="set-card" id="alerts">
         <div class="set-card-head"><h2 data-i18n="alerts_title">تنبيهات السعر</h2>
         <p class="set-lead" data-i18n="alerts_lead">الطرازات التي تتابع سعرها. نرسل رسالة واحدة عند كل تغيير.</p></div>
         <div id="alertList"><p class="muted">…</p></div>
@@ -189,9 +189,9 @@ gtag('config', 'G-FV39ZT3L50');
 <div id="chrome-bottom"></div>
 
 <script src="vendor/supabase-js.js"></script>
-<script src="supabase-config.js?v=20261221-89"></script>
-<script src="i18n.js?v=20261221-89"></script>
-<script src="app.js?v=20261221-89"></script>
+<script src="supabase-config.js?v=20261221-91"></script>
+<script src="i18n.js?v=20261221-91"></script>
+<script src="app.js?v=20261221-91"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
   var W = window.WW;
@@ -270,14 +270,28 @@ document.addEventListener("DOMContentLoaded", function () {
       .then(function (res) {
         var box = $("quizList"); if (!box) return;
         if (res.error || !res.data || !res.data.length) { box.innerHTML = '<p class="muted">' + W.t("acct_quizzes_empty") + "</p>"; return; }
-        box.innerHTML = '<ul class="quiz-history">' + res.data.map(function (r) {
-          var budget = r.answers && r.answers.q1 && window.WWQ ? window.WWQ.budgetLabel(r.answers.q1) : W.t("na");
-          var score = r.scores && r.scores.length ? Math.max.apply(null, r.scores.map(function (s) { return Number(s.score || s) || 0; })) : null;
-          return '<li><div><strong>' + W.escapeHtml(budget) + "</strong>" +
-            '<span class="qh-meta">' + W.fmtDate(String(r.created_at).slice(0, 10)) +
-            (score !== null ? " · " + W.t("acct_score") + " " + Math.round(score) + "%" : "") + "</span></div>" +
-            '<a class="btn btn-ghost" href="results.html?r=' + encodeURIComponent(r.id) + '">' + W.t("acct_reopen") + "</a></li>";
-        }).join("") + "</ul>";
+        W.fetchCars().then(function (cars) {
+          var by = {};
+          (cars || []).forEach(function (c) { by[c.slug] = c; });
+          box.innerHTML = '<ul class="quiz-history">' + res.data.map(function (r) {
+            var score = r.scores && r.scores.length ? Math.max.apply(null, r.scores.map(function (s) { return Number(s.score || s) || 0; })) : null;
+            var slug = r.top_car_slug || (r.scores && r.scores.length ? (r.scores[0].slug || "") : "");
+            var car = slug ? by[slug] : null;
+            var name = car
+              ? '<a class="qh-car" href="car.html?slug=' + encodeURIComponent(car.slug) + '">' + W.escapeHtml(W.shortTitle(car)) + "</a>"
+              : (slug ? '<span class="qh-missing">' + W.t("acct_quiz_no_result") + "</span>" : '<span class="qh-missing">' + W.t("acct_quiz_no_result") + "</span>");
+            return '<li><div><strong>' + W.escapeHtml(W.fmtDate(String(r.created_at).slice(0, 10))) + "</strong>" +
+              (score !== null ? ' <span class="qh-meta">· ' + W.t("acct_score") + " " + Math.round(score) + "%</span>" : "") +
+              ' <span class="qh-meta">·</span> ' + name + "</div>" +
+              '<a class="btn btn-ghost" href="results.html?r=' + encodeURIComponent(r.id) + '">' + W.t("acct_reopen") + "</a></li>";
+          }).join("") + "</ul>";
+        }, function () {
+          box.innerHTML = '<ul class="quiz-history">' + res.data.map(function (r) {
+            return '<li><div><strong>' + W.escapeHtml(W.fmtDate(String(r.created_at).slice(0, 10))) + "</strong> " +
+              '<span class="qh-meta">·</span> <span class="qh-missing">' + W.t("acct_quiz_no_result") + "</span></div>" +
+              '<a class="btn btn-ghost" href="results.html?r=' + encodeURIComponent(r.id) + '">' + W.t("acct_reopen") + "</a></li>";
+          }).join("") + "</ul>";
+        });
       });
     if (W.applyI18n) { try { W.applyI18n(document); } catch (e) { } }
   }

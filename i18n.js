@@ -772,7 +772,8 @@ Object.assign(window.WW_I18N.ar, {
   acct_quiz_clear_none: "لا يوجد سجل اختبارات لحذفه.",
   acct_quiz_clear_yes: "امسح السجل",
   acct_quiz_clear_no: "إلغاء",
-  acct_quiz_clear_fail: "تعذّر الحذف. حاول مرة أخرى."
+  acct_quiz_clear_fail: "تعذّر الحذف. حاول مرة أخرى.",
+  acct_quiz_no_result: "لم تُحفظ النتيجة"
 });
 Object.assign(window.WW_I18N.en, {
   act_views: "Cars you viewed recently",
@@ -798,5 +799,6 @@ Object.assign(window.WW_I18N.en, {
   acct_quiz_clear_none: "There is no quiz history to delete.",
   acct_quiz_clear_yes: "Clear it",
   acct_quiz_clear_no: "Cancel",
-  acct_quiz_clear_fail: "Could not delete. Try again."
+  acct_quiz_clear_fail: "Could not delete. Try again.",
+  acct_quiz_no_result: "No result saved"
 });
