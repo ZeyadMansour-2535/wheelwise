@@ -24,8 +24,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261221-93">
-<link rel="stylesheet" href="ui.css?v=20261221-93">
+<link rel="stylesheet" href="styles.css?v=20261221-98">
+<link rel="stylesheet" href="ui.css?v=20261221-98">
 <script>
 try { var l = localStorage.getItem("ww-lang"); if (l !== "ar" && l !== "en") { l = ((navigator.language||"").toLowerCase().indexOf("ar") === 0) ? "ar" : null; if (!l) { try { l = (Intl.DateTimeFormat().resolvedOptions().timeZone === "Africa/Cairo") ? "ar" : "en"; } catch(e) { l = "en"; } } }
 document.documentElement.setAttribute("lang", l); document.documentElement.setAttribute("dir", l === "ar" ? "rtl" : "ltr"); } catch (e) { }
@@ -97,24 +97,33 @@ gtag('config', 'G-FV39ZT3L50');
 </main>
 <div id="chrome-bottom"></div>
 <script src="vendor/supabase-js.js"></script>
-<script src="supabase-config.js?v=20261221-93"></script>
-<script src="i18n.js?v=20261221-93"></script>
-<script src="app.js?v=20261221-93"></script>
-<script src="chat.js?v=20261221-93"></script>
+<script src="supabase-config.js?v=20261221-98"></script>
+<script src="i18n.js?v=20261221-98"></script>
+<script src="app.js?v=20261221-98"></script>
+<script src="chat.js?v=20261221-98"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
   var W = window.WW, cars = [];
+  // Shop-window rule, one switch: the landing page shows only models that have a real
+  // photo, so the showcase never opens on a silhouette panel. Quiz results, the car
+  // filters, search and chat answers are untouched and stay complete. Set this to
+  // false to put every model back on the landing page.
+  var SHOWCASE_ONLY_WITH_PHOTO = true;
   function renderHome() {
     W.fetchCars().then(function (rows) {
       cars = rows;
       var groups = W.groupModels(rows);
       var brands = {}; rows.forEach(function (c) { brands[c.make] = true; });
       document.getElementById("showroom-sub").textContent = W.t("showroom_sub", { models: W.modelsWord(groups.length), trims: W.trimsWord(rows.length) });
-      // Cars we can show first, so the landing page never opens on empty photo boxes.
+      // The showcase itself: only models with a real photo when the rule above is on.
       var withPhoto = groups.filter(function (g) { return g.image_path; });
-      var withoutPhoto = groups.filter(function (g) { return !g.image_path; });
-      var ordered = withPhoto.concat(withoutPhoto);
-      var feature = withPhoto[Math.floor(withPhoto.length / 2)] || groups[0];
+      var ordered = SHOWCASE_ONLY_WITH_PHOTO ? withPhoto : groups;
+      var feature = ordered[Math.floor(ordered.length / 2)] || null;
+      if (!feature) {
+        document.getElementById("feature").innerHTML = "";
+        document.getElementById("grid").innerHTML = "";
+        return;
+      }
       var f = feature.rep;
       document.getElementById("feature").innerHTML = W.photo(f) +
         '<span class="feature-badge">' + W.t("featured_this_week") + '</span>' +
