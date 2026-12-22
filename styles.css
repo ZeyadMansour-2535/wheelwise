@@ -1123,6 +1123,13 @@ label:focus-within {
     .compare-controls select { flex: 0 0 auto; }
     #sort { min-width: 13.5rem; }
 }
+
+/* Keep the two price fields together once the row has room. Below 768px the
+   wrapper is display:contents, so those two fields lay out exactly as before. */
+.price-pair { display: contents; }
+@media (min-width: 768px) {
+    .price-pair { display: flex; gap: 10px; flex: 0 0 auto; }
+}
 .compare-controls .cmp-price { min-width: 120px; }
 .pager {
     display: flex;

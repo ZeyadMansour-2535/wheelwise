@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 from gen3 import *
-OUT = "/workspace/wwrepo"
+OUT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 
 SIL_PATHS = {
     "sedan": "M3 27v-4c0-3 2-4 6-5l18-3 11-6c2-1 5-2 9-2h9c4 0 7 1 10 3l9 6 13 3c3 1 5 2 5 5v3z",
