@@ -1094,7 +1094,7 @@
                 if (viewsBox) {
                     if (!views.length) { viewsBox.innerHTML = '<p class="muted">' + W.t("act_views_empty") + "</p>"; }
                     else {
-                        W.fetchCarsBySlugs(views.map(function (v) { return v.slug; })).then(function (cars) {
+                        W.fetchCars().then(function (cars) {
                             var by = {}; cars.forEach(function (c) { by[c.slug] = c; });
                             viewsBox.innerHTML = '<div class="act-cars">' + views.map(function (v) {
                                 return by[v.slug] ? carTile(by[v.slug]) : "";

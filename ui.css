@@ -837,10 +837,12 @@ html[data-theme="light"] .price-field .stepper button { background: #FFFFFF; col
 .act-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin: 4px 0 18px; }
 .act-panel { background: var(--bg-2, rgba(255,255,255,.02)); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
 .act-panel h4 { margin: 0 0 10px; font-size: 13px; letter-spacing: .01em; color: var(--muted); font-weight: 600; }
-.act-cars { display: grid; gap: 8px; }
+.act-cars { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; }
+.act-car { grid-column: 1; }
+.act-x { grid-column: 2; width: auto; justify-self: end; }
 .act-car { display: flex; gap: 10px; align-items: center; text-decoration: none; color: inherit; padding: 6px; border-radius: 12px; transition: background .15s ease; }
 .act-car:hover { background: rgba(255,255,255,.04); }
-.act-thumb { width: 64px; height: 44px; flex: 0 0 64px; border-radius: 9px; overflow: hidden; background: rgba(255,255,255,.04); display: block; }
+.act-thumb { width: 64px; height: 44px; flex: 0 0 64px; flex: 0 0 64px; border-radius: 9px; overflow: hidden; background: rgba(255,255,255,.04); display: block; }
 .act-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .act-thumb .photo-empty { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; padding: 0; }
 .act-thumb .pe-sil svg { width: 44px; height: auto; }
