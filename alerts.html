@@ -25,8 +25,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261222-202">
-<link rel="stylesheet" href="ui.css?v=20261222-202">
+<link rel="stylesheet" href="styles.css?v=20261222-203">
+<link rel="stylesheet" href="ui.css?v=20261222-203">
 <script>
 try { var l = localStorage.getItem("ww-lang"); if (l !== "ar" && l !== "en") { l = "en"; }
 document.documentElement.setAttribute("lang", l); document.documentElement.setAttribute("dir", l === "ar" ? "rtl" : "ltr"); } catch (e) { }
@@ -43,25 +43,25 @@ gtag('config', 'G-FV39ZT3L50');
 <body>
 <div id="chrome-top"></div>
 <main class="wrap legal-page">
-<h1>تنبيهات السعر</h1>
+<h1><span class="lang-ar">تنبيهات السعر</span><span class="lang-en" lang="en" dir="ltr">Price alerts</span></h1>
 
 <div id="unsubBox" hidden>
   <p class="legal-lead" id="unsubText">…</p>
-  <p><a class="btn btn-ghost" href="cars.html">كل السيارات</a></p>
+  <p><a class="btn btn-ghost" href="cars.html"><span class="lang-ar">كل السيارات</span><span class="lang-en" lang="en" dir="ltr">All cars</span></a></p>
 </div>
 
 <div id="listBox">
   <p class="legal-lead lang-ar">هنا تجد الطرازات التي تتابع سعرها. نرسل رسالة واحدة على بريد حسابك كل مرة يتغير فيها السعر لدى المصدر، ولا نرسل أكثر من رسالة واحدة عن التغيير نفسه.</p>
   <p class="legal-lead lang-en" lang="en" dir="ltr">This page lists the trims whose price you follow. We send one message to your account email each time the source changes the price, and never more than one message for the same change.</p>
   <div id="alertList"><p class="muted">…</p></div>
-  <p class="muted" id="signinHint" hidden><a href="signin.html">سجّل الدخول</a> لعرض تنبيهاتك.</p>
+  <p class="muted" id="signinHint" hidden><span class="lang-ar"><a href="signin.html">سجّل الدخول</a> لعرض تنبيهاتك.</span><span class="lang-en" lang="en" dir="ltr"><a href="signin.html">Sign in</a> to see your alerts.</span></p>
 </div>
 </main>
 <div id="chrome-bottom"></div>
 <script src="vendor/supabase-js.js"></script>
-<script src="supabase-config.js?v=20261222-202"></script>
-<script src="i18n.js?v=20261222-202"></script>
-<script src="app.js?v=20261222-202"></script>
+<script src="supabase-config.js?v=20261222-203"></script>
+<script src="i18n.js?v=20261222-203"></script>
+<script src="app.js?v=20261222-203"></script>
 
 
 <script>
@@ -88,7 +88,7 @@ document.addEventListener("DOMContentLoaded", function () {
     W.db().from("price_alerts").select("id,car_id,active").eq("user_id", u.id).eq("active", true).limit(50).then(function (res) {
       var rows = res.data || [];
       var box = document.getElementById("alertList");
-      if (res.error || !rows.length) { box.innerHTML = '<p class="muted">لا توجد تنبيهات مفعّلة.</p>'; return; }
+      if (res.error || !rows.length) { box.innerHTML = '<p class="muted">' + (document.documentElement.lang === "en" ? "No active alerts yet." : "لا توجد تنبيهات مفعّلة.") + '</p>'; return; }
       W.fetchCars().then(function (cars) {
         var by = {}; cars.forEach(function (c) { by[c.id] = c; });
         box.innerHTML = '<ul class="al-list">' + rows.map(function (r) {

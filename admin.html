@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261222-202">
-<link rel="stylesheet" href="ui.css?v=20261222-202">
+<link rel="stylesheet" href="styles.css?v=20261222-203">
+<link rel="stylesheet" href="ui.css?v=20261222-203">
 <style>
   .admin-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; margin-top: 14px; }
   .admin-table th, .admin-table td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
@@ -69,9 +69,9 @@ try { var st = localStorage.getItem("ww-theme"), sys = (window.matchMedia && win
 </main>
 <div id="chrome-bottom"></div>
 <script src="vendor/supabase-js.js"></script>
-<script src="supabase-config.js?v=20261222-202"></script>
-<script src="i18n.js?v=20261222-202"></script>
-<script src="app.js?v=20261222-202"></script>
+<script src="supabase-config.js?v=20261222-203"></script>
+<script src="i18n.js?v=20261222-203"></script>
+<script src="app.js?v=20261222-203"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
   var W = window.WW;
@@ -109,6 +109,11 @@ document.addEventListener("DOMContentLoaded", function () {
     "البريد": "Email", "التسجيل": "Signed up", "آخر دخول": "Last sign-in", "آخر نشاط": "Last activity",
     "مشاهدات": "Views", "اختبارات": "Quizzes", "محفوظات": "Saved", "مقارنات": "Compares",
     "آخر النشاط على الموقع": "Latest activity across the site",
+    "الحالة: ": "Status: ", "تعليق": "Suspend", "حظر": "Ban", "حذف": "Delete", "استعادة": "Restore",
+    "سجل الإجراءات": "Action log", "السبب ": "Reason ", "اكتب بريد الحساب للتأكيد ": "Type the account email to confirm ",
+    "عدد الأيام ": "Days ", "تأكيد الإجراء": "Confirm action", "السبب مطلوب.": "A reason is required.",
+    "البريد المكتوب لا يطابق الحساب.": "The typed email does not match.", "لا إجراءات بعد.": "No actions yet.",
+    "تعذّر تحميل السجل.": "Could not load the log.",
     "بحث مسجّل": "Searches recorded", "كلمة مختلفة": "Distinct terms", "بحث مع نتيجة مسجّلة": "With a result recorded",
     "بحث بلا نتائج": "With no result", "الكلمة": "Term", "عدد المرات": "Times",
     "الكلمات الأكثر بحثًا": "Most searched terms",
@@ -227,6 +232,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
   /* 1. accounts */
   function accounts() {
+    W.db().rpc("admin_account_ids").then(function (r) {
+      (r.data || []).forEach(function (x) { ACCOUNTS[String(x.email || "").toLowerCase()] = x; });
+    });
     rpc("admin_overview").then(function (rows) {
       if (!rows.length) { body.innerHTML = '<p class="admin-empty">لا حسابات بعد.</p>'; return; }
       var head = ["البريد", "التسجيل", "آخر دخول", "آخر نشاط", "مشاهدات", "اختبارات", "محفوظات", "مقارنات"];
@@ -234,7 +242,11 @@ document.addEventListener("DOMContentLoaded", function () {
         return [esc(r.email), fmt(r.signed_up), fmt(r.last_sign_in), fmt(r.last_activity),
                 (r.views || 0), (r.quizzes || 0), (r.saved || 0), (r.compares || 0)];
       });
-      body.innerHTML = table(head, trs, { empty: "لا حسابات بعد." }) + '<div id="adminDetail" class="admin-detail"></div>';
+      body.innerHTML = table(head, trs, { empty: "لا حسابات بعد." }) +
+        '<p><button type="button" class="btn-ghost" id="logBtn">سجل الإجراءات</button></p>' +
+        '<div id="adminDetail" class="admin-detail"></div>';
+      var lb = document.getElementById("logBtn");
+      if (lb) lb.addEventListener("click", actionLog);
       var trEls = body.querySelectorAll("tbody tr");
       trEls.forEach(function (tr, i) {
         tr.setAttribute("data-email", rows[i].email || "");
@@ -243,19 +255,88 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   }
 
+  var ACCOUNTS = {};
+
   function showDetail(email) {
     var box = document.getElementById("adminDetail");
     if (!box) return;
     box.innerHTML = '<p class="loading">…</p>';
+    var acc = ACCOUNTS[String(email || "").toLowerCase()] || {};
     W.db().from("activity").select("kind,slug,query,created_at").order("created_at", { ascending: false }).limit(200)
       .then(function (res) {
         var rows = (res.data || []);
-        if (!rows.length) { box.innerHTML = '<p class="admin-empty">لا نشاط مسجّل.</p>'; return; }
-        box.innerHTML = '<h3>آخر النشاط على الموقع</h3><ul>' + rows.map(function (r) {
-          var what = r.kind === "viewed" ? ("شاهد " + (r.slug || "")) : (r.kind + (r.query ? " · " + r.query : ""));
-          return '<li><span>' + esc(what) + '</span><span class="when">' + fmt(r.created_at) + " · " + fmtTime(r.created_at) + '</span></li>';
-        }).join("") + '</ul>';
+        var list = rows.length
+          ? '<ul>' + rows.map(function (r) {
+              var what = r.kind === "viewed" ? ("شاهد " + (r.slug || "")) : (r.kind + (r.query ? " · " + r.query : ""));
+              return '<li><span>' + esc(what) + '</span><span class="when">' + fmt(r.created_at) + " · " + fmtTime(r.created_at) + '</span></li>';
+            }).join("") + '</ul>'
+          : '<p class="admin-empty">لا نشاط مسجّل.</p>';
+        box.innerHTML = '<h3>آخر النشاط على الموقع</h3>' + list + modBlock(email, acc);
+        wireMod(email, acc);
       }, function () { box.innerHTML = '<p class="admin-empty">تعذّر تحميل النشاط.</p>'; });
+  }
+
+  function modBlock(email, acc) {
+    if (!acc.user_id) return "";
+    return '<div class="admin-mod">' +
+      '<p>الحالة: <b>' + esc(acc.status || "active") + '</b></p>' +
+      '<div class="mod-actions">' +
+        '<button type="button" class="btn-ghost" data-act="suspend">تعليق</button>' +
+        '<button type="button" class="btn-ghost" data-act="ban">حظر</button>' +
+        '<button type="button" class="btn-ghost" data-act="delete">حذف</button>' +
+        '<button type="button" class="btn-ghost" data-act="restore">استعادة</button>' +
+      '</div>' +
+      '<div class="mod-form" hidden>' +
+        '<label>السبب <input type="text" id="modReason" maxlength="200"></label>' +
+        '<label>اكتب بريد الحساب للتأكيد <input type="text" id="modEmail" autocomplete="off"></label>' +
+        '<label>عدد الأيام <input type="number" id="modDays" min="1" max="365" value="30"></label>' +
+        '<button type="button" id="modGo">تأكيد الإجراء</button>' +
+        '<p class="mod-msg" id="modMsg"></p>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function wireMod(email, acc) {
+    var wrap = document.querySelector(".admin-mod");
+    if (!wrap) return;
+    var form = wrap.querySelector(".mod-form");
+    var msg = wrap.querySelector("#modMsg");
+    var act = null;
+    wrap.querySelectorAll("[data-act]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        act = b.getAttribute("data-act");
+        form.hidden = false;
+        msg.textContent = "";
+        wrap.querySelector("#modReason").focus();
+      });
+    });
+    wrap.querySelector("#modGo").addEventListener("click", function () {
+      var reason = wrap.querySelector("#modReason").value.trim();
+      var typed = wrap.querySelector("#modEmail").value.trim();
+      var days = Number(wrap.querySelector("#modDays").value) || 30;
+      if (!reason) { msg.textContent = "السبب مطلوب."; return; }
+      if (typed.toLowerCase() !== String(email).toLowerCase()) { msg.textContent = "البريد المكتوب لا يطابق الحساب."; return; }
+      msg.textContent = "…";
+      W.db().rpc("admin_account_action", { p_target: acc.user_id, p_action: act, p_reason: reason, p_confirm_email: typed, p_days: days })
+        .then(function (r) {
+          if (r.error) { msg.textContent = r.error.message; return; }
+          msg.textContent = "تم: " + act;
+          setTimeout(function () { accounts(); }, 900);
+        }, function (e) { msg.textContent = "تعذّر تنفيذ الإجراء."; });
+    });
+  }
+
+  function actionLog() {
+    var box = document.getElementById("adminDetail");
+    if (!box) return;
+    W.db().rpc("admin_action_log", { p_limit: 40 }).then(function (r) {
+      var rows = r.data || [];
+      if (!rows.length) { box.innerHTML = '<h3>سجل الإجراءات</h3><p class="admin-empty">لا إجراءات بعد.</p>'; return; }
+      box.innerHTML = '<h3>سجل الإجراءات</h3><ul>' + rows.map(function (x) {
+        return '<li><span>' + esc(x.action) + ' · ' + esc(x.target || "") + ' · ' + esc(x.reason || "") +
+          '</span><span class="when">' + fmt(x.at) + " · " + fmtTime(x.at) + '</span></li>';
+      }).join("") + '</ul>';
+    }, function () { box.innerHTML = '<p class="admin-empty">تعذّر تحميل السجل.</p>'; });
   }
 
   /* 2. search */
