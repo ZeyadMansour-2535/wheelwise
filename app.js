@@ -14,11 +14,8 @@
             var saved = localStorage.getItem(LANG_KEY);
             if (saved === "en" || saved === "ar") return saved;
         } catch (e) { }
-        try {
-            var tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
-            var nav = (navigator.language || "").toLowerCase();
-            if (nav.indexOf("ar") === 0 || tz === "Africa/Cairo") return "ar";
-        } catch (e) { }
+        // A first visit opens in English. The owner asked for this explicitly: the site's own
+        // switch is the only thing that changes the language, never the browser or the timezone.
         return "en";
     }
 
