@@ -766,7 +766,13 @@ Object.assign(window.WW_I18N.ar, {
   alert_removed: "تم إيقاف التنبيه.",
   alert_fail: "تعذّر حفظ التنبيه. حاول مرة أخرى.",
   wa_own_number: "يفتح واتساب على رقمك {n}",
-  wa_bad_number: "الرقم المسجل غير صالح لواتساب. راجع رقمك في صفحة الحساب."
+  wa_bad_number: "الرقم المسجل غير صالح لواتساب. راجع رقمك في صفحة الحساب.",
+  acct_quiz_clear: "امسح سجل الاختبارات",
+  acct_quiz_clear_confirm: "سيُحذف {n} من نتائج اختباراتك، مع سجلها في نشاطك. لا يمكن التراجع.",
+  acct_quiz_clear_none: "لا يوجد سجل اختبارات لحذفه.",
+  acct_quiz_clear_yes: "امسح السجل",
+  acct_quiz_clear_no: "إلغاء",
+  acct_quiz_clear_fail: "تعذّر الحذف. حاول مرة أخرى."
 });
 Object.assign(window.WW_I18N.en, {
   act_views: "Cars you viewed recently",
@@ -786,5 +792,11 @@ Object.assign(window.WW_I18N.en, {
   alert_removed: "Alert turned off.",
   alert_fail: "Could not save the alert. Try again.",
   wa_own_number: "Opens WhatsApp on your number {n}",
-  wa_bad_number: "The saved number is not a valid WhatsApp number. Check it on your account page."
+  wa_bad_number: "The saved number is not a valid WhatsApp number. Check it on your account page.",
+  acct_quiz_clear: "Clear quiz history",
+  acct_quiz_clear_confirm: "This deletes {n} quiz results and their entries in your activity. It cannot be undone.",
+  acct_quiz_clear_none: "There is no quiz history to delete.",
+  acct_quiz_clear_yes: "Clear it",
+  acct_quiz_clear_no: "Cancel",
+  acct_quiz_clear_fail: "Could not delete. Try again."
 });

@@ -24,8 +24,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261221-88">
-<link rel="stylesheet" href="ui.css?v=20261221-88">
+<link rel="stylesheet" href="styles.css?v=20261221-89">
+<link rel="stylesheet" href="ui.css?v=20261221-89">
 <script>
 try { var l = localStorage.getItem("ww-lang"); if (l !== "ar" && l !== "en") { l = ((navigator.language||"").toLowerCase().indexOf("ar") === 0) ? "ar" : null; if (!l) { try { l = (Intl.DateTimeFormat().resolvedOptions().timeZone === "Africa/Cairo") ? "ar" : "en"; } catch(e) { l = "en"; } } }
 document.documentElement.setAttribute("lang", l); document.documentElement.setAttribute("dir", l === "ar" ? "rtl" : "ltr"); } catch (e) { }
@@ -156,7 +156,16 @@ gtag('config', 'G-FV39ZT3L50');
         </div>
         <h3 class="set-sub" data-i18n="acct_saved">Saved cars</h3>
         <div class="pgrid" id="savedGrid"><p class="muted">…</p></div>
-        <h3 class="set-sub" data-i18n="acct_quizzes">Quiz results</h3>
+        <div class="set-sub-row"><h3 class="set-sub" data-i18n="acct_quizzes">Quiz results</h3>
+          <button class="set-mini set-mini-danger" type="button" id="quizClear" data-pv hidden data-i18n="acct_quiz_clear">امسح سجل الاختبارات</button>
+        </div>
+        <div class="set-confirm" id="quizConfirm" hidden>
+          <p id="quizConfirmText"></p>
+          <div class="set-actions">
+            <button class="btn btn-primary" type="button" id="quizClearYes" data-i18n="acct_quiz_clear_yes">امسح السجل</button>
+            <button class="btn btn-ghost" type="button" id="quizClearNo" data-i18n="acct_quiz_clear_no">إلغاء</button>
+          </div>
+        </div>
         <div id="quizList"><p class="muted">…</p></div>
         <h3 class="set-sub" data-i18n="acct_compare">Your compare list</h3>
         <div class="pgrid" id="cmpGrid"><p class="muted">…</p></div>
@@ -180,9 +189,9 @@ gtag('config', 'G-FV39ZT3L50');
 <div id="chrome-bottom"></div>
 
 <script src="vendor/supabase-js.js"></script>
-<script src="supabase-config.js?v=20261221-88"></script>
-<script src="i18n.js?v=20261221-88"></script>
-<script src="app.js?v=20261221-88"></script>
+<script src="supabase-config.js?v=20261221-89"></script>
+<script src="i18n.js?v=20261221-89"></script>
+<script src="app.js?v=20261221-89"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
   var W = window.WW;

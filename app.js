@@ -1064,6 +1064,45 @@
         });
     }
 
+    // Clearing quiz history: scoped to the signed-in user's own rows through their
+    // session, never an id from the page. One confirmation step, nothing else touched.
+    function wireQuizClear(u) {
+        var btn = document.getElementById("quizClear");
+        if (!btn) return;
+        var box = document.getElementById("quizConfirm");
+        var txt = document.getElementById("quizConfirmText");
+        var yes = document.getElementById("quizClearYes");
+        var no = document.getElementById("quizClearNo");
+        btn.addEventListener("click", function () {
+            W.db().from("quiz_results").select("id", { count: "exact", head: true }).eq("user_id", u.id)
+                .then(function (res) {
+                    var n = res.count || 0;
+                    txt.textContent = n ? W.t("acct_quiz_clear_confirm", { n: n }) : W.t("acct_quiz_clear_none");
+                    box.hidden = false;
+                    yes.hidden = !n;
+                    btn.hidden = true;
+                }, function () { });
+        });
+        no.addEventListener("click", function () { box.hidden = true; btn.hidden = false; });
+        yes.addEventListener("click", function () {
+            yes.disabled = true;
+            W.db().from("quiz_results").delete().eq("user_id", u.id)
+                .then(function () {
+                    return W.db().from("activity").delete().eq("user_id", u.id).eq("kind", "quiz");
+                })
+                .then(function () {
+                    box.hidden = true; btn.hidden = false; yes.disabled = false; yes.hidden = false;
+                    var list = document.getElementById("quizList");
+                    if (list) list.innerHTML = '<p class="muted">' + W.t("acct_quizzes_empty") + "</p>";
+                    var qb = document.getElementById("actQuiz");
+                    if (qb) qb.innerHTML = '<p class="muted">' + W.t("act_quiz_empty") + "</p>";
+                }, function () {
+                    yes.disabled = false;
+                    txt.textContent = W.t("acct_quiz_clear_fail");
+                });
+        });
+    }
+
     function renderAlerts(u) {
         var box = document.getElementById("alertList");
         if (!box) return;
@@ -1151,6 +1190,7 @@
             paintShare(u);
             paintAlert(u);
             if (document.getElementById("alertList")) renderAlerts(u);
+            if (document.getElementById("quizClear")) wireQuizClear(u);
             if (document.getElementById("actViews")) renderActivity(u);
         }).catch(function () { });
     });
