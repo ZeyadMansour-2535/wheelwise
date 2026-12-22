@@ -67,6 +67,27 @@ Deno.serve(async (req) => {
     return new Response(await r.text(), { status: 200, headers: { "Content-Type": "application/json" } });
   }
 
+  // A guarded delivery check: send one short message to a chat id that is already
+  // linked in telegram_links, so the send path can be proven without waiting for a
+  // price to move. Never sends to an unlinked chat, never echoes an inbound message.
+  if (url.searchParams.get("say") === "1") {
+    if (!SETUP || req.headers.get("x-ww-setup") !== SETUP || !BOT) {
+      return new Response("no", { status: 403 });
+    }
+    const wanted = Number(url.searchParams.get("chat") || "0");
+    if (!wanted) return new Response("no chat", { status: 400 });
+    const linked = await fetch(SB + "/rest/v1/telegram_links?select=chat_id&chat_id=eq." + wanted + "&active=eq.true&limit=1", { headers: H });
+    const rows = linked.ok ? await linked.json() : [];
+    if (!rows || !rows.length) return new Response("not linked", { status: 403 });
+    const text = url.searchParams.get("text") || "رسالة تجريبية من WheelWise للتأكد من وصول التنبيهات.";
+    const r = await fetch("https://api.telegram.org/bot" + BOT + "/sendMessage", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chat_id: wanted, text, disable_web_page_preview: true }),
+    });
+    return new Response(await r.text(), { status: 200, headers: { "Content-Type": "application/json" } });
+  }
+
   // Everything below is silent by construction: the only write is the link, and
   // there is no call to sendMessage anywhere in this file.
   try {
