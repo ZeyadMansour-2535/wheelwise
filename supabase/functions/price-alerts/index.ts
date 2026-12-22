@@ -103,7 +103,7 @@ async function run() {
     if (!hist.length) { skipped++; continue; }
     const last = hist[hist.length - 1];
     const prev = hist.length > 1 ? Number(hist[hist.length - 2].price) : null;
-    if (prev !== null && Number(last.price) === prev) { skipped++; continue; }
+    if (prev === null || Number(last.price) === prev) { skipped++; continue; }
     const changeId = c.id + ":" + last.checked_on + ":" + last.price;
     let claimed = false;
     try { claimed = (await rest("rpc/claim_alert_change", { method: "POST", body: JSON.stringify({ p_alert_id: a.id, p_change_id: changeId }) })) === true; } catch (_) { failed++; continue; }
