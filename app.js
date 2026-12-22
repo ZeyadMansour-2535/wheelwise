@@ -690,6 +690,10 @@
         return { saved: i < 0, count: list.length };
     }
 
+    // Pages that draw saved/compare state register here so they can redraw once the account copy is loaded.
+    var syncHooks = [];
+    function onSync(cb) { if (typeof cb === "function") syncHooks.push(cb); }
+
     // Merge whatever this browser did while signed out into the account, then keep the account copy.
     function syncAccount() {
         if (!state.user) return Promise.resolve();
@@ -707,6 +711,7 @@
             if (res[0] && !res[0].error) writeList(COMPARE_KEY, (res[0].data || []).map(function (r) { return r.car_slug; }).slice(0, 3));
             if (res[1] && !res[1].error) writeList(SAVED_KEY, (res[1].data || []).map(function (r) { return r.car_slug; }));
             renderChrome();
+            for (var i = 0; i < syncHooks.length; i++) { try { syncHooks[i](); } catch (e) { } }
         }).catch(function () { });
     }
 
@@ -896,7 +901,7 @@
         user: function () { return state.user; }, requireAccount: requireAccount,
         compareList: compareList, compareCount: compareCount, compareHas: compareHas,
         compareToggle: compareToggle, compareClear: compareClear,
-        showWelcome: showWelcome, savedList: savedList, savedHas: savedHas, savedToggle: savedToggle,
+        showWelcome: showWelcome, savedList: savedList, savedHas: savedHas, savedToggle: savedToggle, onSync: onSync,
         num: num, renderChrome: renderChrome
     };
 
