@@ -215,7 +215,7 @@ gtag('config', 'G-FV39ZT3L50');
 <p class="pa-lead"><span class="lang-ar">نرسل رسالة على بريد حسابك كل مرة يتغير فيها سعر هذا الطراز لدى المصدر. رسالة واحدة لكل تغيير، ولا شيء غير ذلك.</span><span class="lang-en" lang="en" dir="ltr">We email your account each time the source changes this trim's price. One message per change, nothing else.</span></p>
 <button class="btn btn-ghost" type="button" id="alertBtn" aria-pressed="false" disabled><span class="lang-ar">نبّهني عند تغيّر السعر</span><span class="lang-en" lang="en" dir="ltr">Alert me on price changes</span></button>
 <p class="form-msg" id="alertMsg" role="status" hidden></p>
-<p class="pa-note">توقف التنبيه في أي وقت من صفحة التنبيهات أو من رابط في الرسالة.</p>
+<p class="pa-note"><span class="lang-ar">توقف التنبيه في أي وقت من صفحة التنبيهات أو من رابط في الرسالة.</span><span class="lang-en" lang="en" dir="ltr">You can stop an alert at any time from the alerts page or from the link in the email.</span></p>
 </div>
 </div>
 </div>
@@ -225,7 +225,7 @@ gtag('config', 'G-FV39ZT3L50');
 <section class="lang-en" lang="en" dir="ltr"><h2>Price history</h2>{hist_en}</section>
 <section class="lang-ar attr"><h2>المصدر والحقوق</h2><p>{src_ar}</p><ul class="attr-list">{credits}</ul><p class="spec-note">صور هذا الطراز من مصدرها المذكور أعلاه، وحقوقها لأصحابها. الأسعار والمواصفات تُقرأ من المصدر بتاريخه المذكور، وقد تتغير.</p></section>
 <section class="lang-en attr" lang="en" dir="ltr"><h2>Source and credits</h2><p>{src_en}</p><p class="spec-note">Photos come from the sources listed above and remain the property of their owners. Prices and specifications are read from the source on the dates shown and may change.</p></section>
-<div class="car-actions"><a class="btn btn-ghost" href="cars.html">كل السيارات</a><a class="btn btn-ghost" href="about.html">عن الموقع</a></div>
+<div class="car-actions"><a class="btn btn-ghost" href="cars.html"><span class="lang-ar">كل السيارات</span><span class="lang-en" lang="en" dir="ltr">All cars</span></a><a class="btn btn-ghost" href="about.html"><span class="lang-ar">عن الموقع</span><span class="lang-en" lang="en" dir="ltr">About the site</span></a></div>
 </main>
 <div id="chrome-bottom"></div>
 <script src="vendor/supabase-js.js"></script>
