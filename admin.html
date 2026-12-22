@@ -260,7 +260,7 @@ document.addEventListener("DOMContentLoaded", function () {
         '<div class="admin-kpi"><b>' + rows.length + '</b><span>طراز بلا صورة</span></div></div>';
       var trs = rows.map(function (r) {
         return '<tr><td><a href="' + esc(r.slug) + '.html">' + esc(r.make + " " + r.model + " " + (r.model_year || "")) + '</a></td>' +
-          '<td>' + esc(r.trim || "") + '</td></tr>';
+          '<td>' + esc(r.trim_name || "") + '</td></tr>';
       });
       body.innerHTML = kpis + table(["الطراز", "الفئة"], trs, { empty: "كل طراز له صورة." }) +
         '<p class="admin-note">هذه الطرازات تعرض لوحة الصورة البديلة بدل صورة غير مرخّصة.</p>';
