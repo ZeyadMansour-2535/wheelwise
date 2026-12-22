@@ -10,8 +10,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261221-98">
-<link rel="stylesheet" href="ui.css?v=20261221-98">
+<link rel="stylesheet" href="styles.css?v=20261221-99">
+<link rel="stylesheet" href="ui.css?v=20261221-99">
 <style>
   .admin-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; margin-top: 14px; }
   .admin-table th, .admin-table td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
@@ -68,9 +68,9 @@ try { var st = localStorage.getItem("ww-theme"), sys = (window.matchMedia && win
 </main>
 <div id="chrome-bottom"></div>
 <script src="vendor/supabase-js.js"></script>
-<script src="supabase-config.js?v=20261221-98"></script>
-<script src="i18n.js?v=20261221-98"></script>
-<script src="app.js?v=20261221-98"></script>
+<script src="supabase-config.js?v=20261221-99"></script>
+<script src="i18n.js?v=20261221-99"></script>
+<script src="app.js?v=20261221-99"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
   var W = window.WW;
@@ -78,7 +78,9 @@ document.addEventListener("DOMContentLoaded", function () {
   // guarded by auth.uid() = the owner's id, and the tables behind it carry
   // admin_read_* policies with the same condition. Another account calling these
   // functions directly gets nothing back.
-  var OWNER = "66a55214-0c7c-4b92-9383-6959918b6480";
+  // Owners, the same list the database holds in public.is_owner(). The page only
+  // decides what to draw; the rows come back empty for anyone else.
+  var OWNERS = ["66a55214-0c7c-4b92-9383-6959918b6480", "209126f5-fa1a-44d2-9f2d-2d22a398fe33"];
   var body = document.getElementById("adminBody");
   var tabs = document.getElementById("adminTabs");
   var sub = document.getElementById("sub");
@@ -122,7 +124,7 @@ document.addEventListener("DOMContentLoaded", function () {
   ];
 
   W.authReady().then(function (u) {
-    if (!u || u.id !== OWNER) {
+    if (!u || OWNERS.indexOf(u.id) < 0) {
       sub.textContent = "";
       body.innerHTML = '<p class="admin-empty">لا شيء هنا.</p>';
       return;
