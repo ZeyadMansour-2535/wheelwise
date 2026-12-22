@@ -108,7 +108,7 @@ document.addEventListener("DOMContentLoaded", function () {
     "لا شيء مسجّل.": "Nothing recorded.",
     "البريد": "Email", "التسجيل": "Signed up", "آخر دخول": "Last sign-in", "آخر نشاط": "Last activity",
     "مشاهدات": "Views", "اختبارات": "Quizzes", "محفوظات": "Saved", "مقارنات": "Compares",
-    "نشاط ": "Activity for ",
+    "آخر النشاط على الموقع": "Latest activity across the site",
     "بحث مسجّل": "Searches recorded", "كلمة مختلفة": "Distinct terms", "بحث مع نتيجة مسجّلة": "With a result recorded",
     "بحث بلا نتائج": "With no result", "الكلمة": "Term", "عدد المرات": "Times",
     "الكلمات الأكثر بحثًا": "Most searched terms",
@@ -251,7 +251,7 @@ document.addEventListener("DOMContentLoaded", function () {
       .then(function (res) {
         var rows = (res.data || []);
         if (!rows.length) { box.innerHTML = '<p class="admin-empty">لا نشاط مسجّل.</p>'; return; }
-        box.innerHTML = '<h3>نشاط ' + esc(email) + '</h3><ul>' + rows.map(function (r) {
+        box.innerHTML = '<h3>آخر النشاط على الموقع</h3><ul>' + rows.map(function (r) {
           var what = r.kind === "viewed" ? ("شاهد " + (r.slug || "")) : (r.kind + (r.query ? " · " + r.query : ""));
           return '<li><span>' + esc(what) + '</span><span class="when">' + fmt(r.created_at) + " · " + fmtTime(r.created_at) + '</span></li>';
         }).join("") + '</ul>';
