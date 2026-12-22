@@ -820,3 +820,9 @@ html[data-theme="light"] .price-field .stepper button { background: #FFFFFF; col
 
 .photo-slot-sil { display: block; color: var(--muted); }
 .photo-slot-sil svg { width: 132px; height: auto; display: block; margin: 0 auto; fill: currentColor; opacity: .45; }
+
+/* Price that comes from another model year: say it plainly, next to the price. */
+.price-year { margin: 8px 0 0; font-size: .82rem; line-height: 1.6; color: var(--text-2, #4a4a4a);
+    background: var(--card-2, #f4f2ef); border-inline-start: 3px solid var(--accent, #8c3b3b);
+    border-radius: 8px; padding: 8px 12px; }
+.price-year strong { color: var(--text, #1b1b1b); font-weight: 600; }
