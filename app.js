@@ -357,16 +357,23 @@
     function attachHeroes(rows) {
         var need = (rows || []).filter(function (r) { return r.id; }).map(function (r) { return r.id; });
         if (!need.length) return Promise.resolve(rows);
-        return db().from("car_images").select("car_id,public_url,storage_path,position").eq("hidden", false).in("car_id", need).order("position", { ascending: true })
-            .then(function (res) {
-                var map = {};
-                (res.data || []).forEach(function (r) {
+        // Ask in small batches: a single in(...) with every car id makes too long a URL.
+        var batches = [];
+        for (var i = 0; i < need.length; i += 80) batches.push(need.slice(i, i + 80));
+        return Promise.all(batches.map(function (batch) {
+            return db().from("car_images").select("car_id,public_url,storage_path,position").eq("hidden", false).in("car_id", batch).order("position", { ascending: true })
+                .then(function (res) { return res.data || []; }, function () { return []; });
+        })).then(function (lists) {
+            var map = {};
+            lists.forEach(function (data) {
+                data.forEach(function (r) {
                     var u = r.public_url || r.storage_path;
                     if (u && !map[r.car_id]) map[r.car_id] = u;   // lowest visible position wins
                 });
-                rows.forEach(function (r) { if (map[r.id]) r.hero_url = map[r.id]; });
-                return rows;
-            }).catch(function () { return rows; });
+            });
+            rows.forEach(function (r) { if (map[r.id]) r.hero_url = map[r.id]; });
+            return rows;
+        });
     }
 
 
