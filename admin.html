@@ -87,6 +87,71 @@ document.addEventListener("DOMContentLoaded", function () {
   var sub = document.getElementById("sub");
 
   function esc(s) { return W.escapeHtml(s == null ? "" : String(s)); }
+
+  // The owner page follows the site's language. Arabic is the source text; this map
+  // is the English side of every label, section title, table header and status word.
+  var EN = {
+    "لوحة المالك": "Owner",
+    "لوحة الموقع": "Site dashboard",
+    "كل حساب سجّل في الموقع، وماذا فعل.": "Every account that signed up, and what it did.",
+    "الحسابات": "Accounts", "البحث": "Search", "تغيّر الأسعار": "Price changes",
+    "التنبيهات": "Alerts", "صور ناقصة": "Missing photos",
+    "ما يبحث عنه الناس في الكتالوج.": "What people search for in the catalogue.",
+    "كل سعر تحرّك، بتاريخه وقيمته القديمة والجديدة.": "Every price that moved, with its date, old and new value.",
+    "من يراقب أي طراز، وبأي بريد، ومنذ متى.": "Who watches which trim, with which email, and since when.",
+    "الطرازات التي لا صورة لها بعد.": "Trims with no photo yet.",
+    "لا شيء هنا.": "Nothing here.",
+    "لا حسابات بعد.": "No accounts yet.",
+    "تعذّر تحميل البيانات.": "Couldn't load the data.",
+    "لا نشاط مسجّل.": "No recorded activity.",
+    "تعذّر تحميل النشاط.": "Couldn't load the activity.",
+    "لا شيء مسجّل.": "Nothing recorded.",
+    "البريد": "Email", "التسجيل": "Signed up", "آخر دخول": "Last sign-in", "آخر نشاط": "Last activity",
+    "مشاهدات": "Views", "اختبارات": "Quizzes", "محفوظات": "Saved", "مقارنات": "Compares",
+    "نشاط ": "Activity for ",
+    "بحث مسجّل": "Searches recorded", "كلمة مختلفة": "Distinct terms", "بحث مع نتيجة مسجّلة": "With a result recorded",
+    "بحث بلا نتائج": "With no result", "الكلمة": "Term", "عدد المرات": "Times",
+    "الكلمات الأكثر بحثًا": "Most searched terms",
+    "الطرازات الأكثر مشاهدة": "Most viewed trims", "الطراز": "Trim", "المشاهدات": "Views",
+    "لا بحث مسجّل بعد.": "No searches recorded yet.",
+    "لا بحث بلا نتيجة مسجّل بعد.": "No zero-result searches recorded yet.",
+    "لا مشاهدات مسجّلة بعد.": "No views recorded yet.",
+    "التاريخ": "Date", "السعر قبل": "Price before", "السعر بعد": "Price after", "الفرق": "Difference",
+    "منشور": "Post", "تم النسخ": "Copied",
+    "لا سعر تحرّك بعد.": "No price has moved yet.",
+    "كل صف قراءة حقيقية من المصدر: النقطة تُضاف فقط حين يتغيّر السعر المعلن، ولا يُقدَّر سعر.":
+      "Every row is a real reading from the source: a point is added only when the listed price changes, and no price is estimated.",
+    "تنبيه مسجّل": "Alerts", "مفعّل الآن": "Active now", "تاريخ التنبيه": "Set on", "الحالة": "State",
+    "مفعّل": "Active", "موقوف": "Paused",
+    "لا تنبيهات بعد.": "No alerts yet.",
+    "طراز بلا صورة": "Trims without a photo", "الفئة": "Trim level",
+    "كل طراز له صورة.": "Every trim has a photo.",
+    "هذه الطرازات تعرض لوحة الصورة البديلة بدل صورة غير مرخّصة.":
+      "These trims show the placeholder panel instead of an unlicensed image.",
+    "يسجّل الموقع كلمة البحث فقط للحسابات المسجّلة، لا للزائر غير المسجّل. ":
+      "The site records a search only for signed-in accounts, not for anonymous visitors. ",
+    "عدد النتائج لم يكن يُسجَّل قبل اليوم، فالبحث «بلا نتائج» يبدأ من الآن؛ ":
+      "The result count was not recorded before today, so the no-result list starts from now; ",
+    "ما قبله معروف كلمةً وتاريخًا ولا يُعرف إن كان قد أعاد نتيجة.":
+      "earlier searches are known by word and date, but not whether they returned anything.",
+    " أقدم بحث مسجّل: ": " Oldest recorded search: ",
+    "شاهد ": "Viewed "
+  };
+  function tr(text) {
+    var out = String(text);
+    for (var k in EN) { if (out.indexOf(k) >= 0) out = out.split(k).join(EN[k]); }
+    return out;
+  }
+  // The page is written in Arabic and translated in place when the site is in
+  // English, so the two languages cannot drift apart.
+  function localize(root) {
+    if (document.documentElement.getAttribute("lang") !== "en") return;
+    var walker = document.createTreeWalker(root || document.body, NodeFilter.SHOW_TEXT, null);
+    var nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(function (n) { var t = tr(n.nodeValue); if (t !== n.nodeValue) n.nodeValue = t; });
+  }
+
   function fmt(ts) {
     if (!ts) return "—";
     try { return W.fmtDate(String(ts).slice(0, 10)); } catch (e) { return String(ts).slice(0, 10); }
@@ -116,6 +181,9 @@ document.addEventListener("DOMContentLoaded", function () {
     return q.then(function (r) { return (r && r.data) || []; }, function () { return []; });
   }
 
+  // Re-translate after every render: the sections rebuild the body from Arabic
+  // source strings, so the observer is the single hook that keeps English in step.
+  var mo = new MutationObserver(function () { localize(document.getElementById("adminBody")); localize(document.getElementById("adminTabs")); });
   var SECTIONS = [
     { id: "accounts", label: "الحسابات", note: "كل حساب سجّل في الموقع، وماذا فعل." },
     { id: "search", label: "البحث", note: "ما يبحث عنه الناس في الكتالوج." },
@@ -131,6 +199,8 @@ document.addEventListener("DOMContentLoaded", function () {
       return;
     }
     tabs.hidden = false;
+    mo.observe(document.getElementById("adminBody"), { childList: true, subtree: true });
+    localize(document.body);
     tabs.innerHTML = SECTIONS.map(function (s, i) {
       return '<button type="button" class="admin-tab" data-sec="' + s.id + '" aria-selected="' + (i === 0 ? "true" : "false") + '">' + esc(s.label) + "</button>";
     }).join("");
