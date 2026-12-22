@@ -2,7 +2,7 @@
 from gen2 import *
 import json, os
 
-V = "20261221-91"
+V = "20261221-93"
 BASE = "https://zeyadmansour-2535.github.io/wheelwise"
 HEAD_SCRIPT = '''<script>
 try { var l = localStorage.getItem("ww-lang"); if (l !== "ar" && l !== "en") { l = ((navigator.language||"").toLowerCase().indexOf("ar") === 0) ? "ar" : null; if (!l) { try { l = (Intl.DateTimeFormat().resolvedOptions().timeZone === "Africa/Cairo") ? "ar" : "en"; } catch(e) { l = "en"; } } }

@@ -492,6 +492,13 @@ html[data-theme="light"] textarea::placeholder {
     background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px;
 }
 .qh-meta { display: block; color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+
+/* Above the mobile layout a quiz row reads on one line: date, score, car name.
+   Each meta span used to be a block, so the bare separator sat on a line of
+   its own. Mobile keeps the stacked version. */
+@media (min-width: 768px) {
+    .qh-meta { display: inline; margin-top: 0; }
+}
 .psettings { display: grid; gap: 10px; }
 .prow {
     display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
@@ -880,6 +887,9 @@ html[data-theme="light"] .price-field .stepper button { background: #FFFFFF; col
 .set-confirm { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin: 8px 0 12px; background: rgba(255,255,255,.02); }
 .set-confirm p { margin: 0 0 10px; font-size: 13px; }
 
+/* The separator before the car name is drawn by CSS so it can never sit on a
+   line of its own, at any width. */
+.qh-car::before, .qh-missing::before { content: "· "; color: var(--muted); font-weight: 400; }
 .qh-car { color: var(--accent-text); text-decoration: none; font-weight: 600; }
 .qh-car:hover { text-decoration: underline; }
 .qh-missing { color: var(--muted); }

@@ -1114,6 +1114,15 @@ label:focus-within {
     min-width: 140px;
 }
 .compare-controls .cmp-search { flex: 1 1 240px; }
+
+/* The sort label is the longest in the row. On desktop the shared 140px floor
+   plus flex shrink used to cut it inside its own box, so let the selects size
+   to their content and give the sort select a floor that fits its text.
+   Below 768px nothing changes, which keeps the approved mobile layout. */
+@media (min-width: 768px) {
+    .compare-controls select { flex: 0 0 auto; }
+    #sort { min-width: 13.5rem; }
+}
 .compare-controls .cmp-price { min-width: 120px; }
 .pager {
     display: flex;
