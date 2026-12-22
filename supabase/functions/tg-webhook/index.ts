@@ -76,9 +76,11 @@ Deno.serve(async (req) => {
     }
     const wanted = Number(url.searchParams.get("chat") || "0");
     if (!wanted) return new Response("no chat", { status: 400 });
-    const linked = await fetch(SB + "/rest/v1/telegram_links?select=chat_id&chat_id=eq." + wanted + "&active=eq.true&limit=1", { headers: H });
-    const rows = linked.ok ? await linked.json() : [];
-    if (!rows || !rows.length) return new Response("not linked", { status: 403 });
+    const check = await fetch(SB + "/rest/v1/rpc/tg_is_linked", {
+      method: "POST", headers: H, body: JSON.stringify({ p_chat: wanted }),
+    });
+    const isLinked = check.ok ? (await check.text()).trim() === "true" : false;
+    if (!isLinked) return new Response("not linked", { status: 403 });
     const text = url.searchParams.get("text") || "رسالة تجريبية من WheelWise للتأكد من وصول التنبيهات.";
     const r = await fetch("https://api.telegram.org/bot" + BOT + "/sendMessage", {
       method: "POST",
