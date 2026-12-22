@@ -357,10 +357,13 @@
     function attachHeroes(rows) {
         var need = (rows || []).filter(function (r) { return !r.image_path && r.id; }).map(function (r) { return r.id; });
         if (!need.length) return Promise.resolve(rows);
-        return db().from("car_images").select("car_id,public_url,storage_path,position").eq("position", 1).eq("hidden", false).in("car_id", need)
+        return db().from("car_images").select("car_id,public_url,storage_path,position").eq("hidden", false).in("car_id", need).order("position", { ascending: true })
             .then(function (res) {
                 var map = {};
-                (res.data || []).forEach(function (r) { map[r.car_id] = r.public_url || r.storage_path; });
+                (res.data || []).forEach(function (r) {
+                    var u = r.public_url || r.storage_path;
+                    if (u && !map[r.car_id]) map[r.car_id] = u;   // lowest visible position wins
+                });
                 rows.forEach(function (r) { if (!r.image_path && map[r.id]) r.hero_url = map[r.id]; });
                 return rows;
             }).catch(function () { return rows; });
