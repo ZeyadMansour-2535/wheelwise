@@ -959,6 +959,7 @@
         var row = { user_id: u.id, kind: kind };
         if (data && data.slug) row.slug = String(data.slug);
         if (data && data.query) row.query = String(data.query).slice(0, 80);
+        if (data && typeof data.results === "number") row.results = data.results;
         try { W.db().from("activity").insert(row).then(function () { }, function () { }); } catch (e) { }
     }
     window.WW_LOG_ACTIVITY = logActivity;
@@ -973,7 +974,7 @@
                 var v = String(q.value || "").trim();
                 if (v.length < 2 || v === lastQ) return;
                 lastQ = v;
-                logActivity("search", { query: v });
+                logActivity("search", { query: v, results: (typeof window.WW_LAST_RESULTS === "number" ? window.WW_LAST_RESULTS : null) });
             }, 1200);
         });
     }

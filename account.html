@@ -24,8 +24,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261221-97">
-<link rel="stylesheet" href="ui.css?v=20261221-97">
+<link rel="stylesheet" href="styles.css?v=20261221-98">
+<link rel="stylesheet" href="ui.css?v=20261221-98">
 <script>
 try { var l = localStorage.getItem("ww-lang"); if (l !== "ar" && l !== "en") { l = ((navigator.language||"").toLowerCase().indexOf("ar") === 0) ? "ar" : null; if (!l) { try { l = (Intl.DateTimeFormat().resolvedOptions().timeZone === "Africa/Cairo") ? "ar" : "en"; } catch(e) { l = "en"; } } }
 document.documentElement.setAttribute("lang", l); document.documentElement.setAttribute("dir", l === "ar" ? "rtl" : "ltr"); } catch (e) { }
@@ -67,6 +67,7 @@ gtag('config', 'G-FV39ZT3L50');
       <p class="set-meta" id="profileMeta"></p>
     </div>
     <button type="button" class="set-edit" id="editBtn" aria-expanded="false" aria-controls="personal" data-i18n="acct_edit_details">Edit details</button>
+    <a class="btn btn-ghost" id="adminLink" href="admin.html" hidden>حسابات الموقع</a>
     <input type="file" id="photoInput" accept="image/jpeg,image/png,image/webp" hidden>
     <input type="file" id="cameraInput" accept="image/*" capture="user" hidden>
     <p class="form-msg" id="photoMsg" role="status"></p>
@@ -189,9 +190,9 @@ gtag('config', 'G-FV39ZT3L50');
 <div id="chrome-bottom"></div>
 
 <script src="vendor/supabase-js.js"></script>
-<script src="supabase-config.js?v=20261221-97"></script>
-<script src="i18n.js?v=20261221-97"></script>
-<script src="app.js?v=20261221-97"></script>
+<script src="supabase-config.js?v=20261221-98"></script>
+<script src="i18n.js?v=20261221-98"></script>
+<script src="app.js?v=20261221-98"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
   var W = window.WW;
@@ -234,6 +235,10 @@ document.addEventListener("DOMContentLoaded", function () {
     var name = W.displayNameOf(user);
     $("profileName").textContent = name;
     $("profileEmail").textContent = user.email || "";
+    // Owner only. The page itself is gated in the database, this only decides whether
+    // the link is worth showing; hiding it is not what protects the data.
+    var adminLink = $("adminLink");
+    if (adminLink) adminLink.hidden = (user.id !== "66a55214-0c7c-4b92-9383-6959918b6480");
     var bits = [];
     if (user.created_at) bits.push(W.t("acct_joined") + " " + W.fmtDate(String(user.created_at).slice(0, 10)));
     if (meta.phone) bits.push(W.normalizePhone(meta.phone) + " · " + W.t("acct_phone_unverified"));

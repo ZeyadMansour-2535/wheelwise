@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة المالك – WheelWise</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#08090A">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=20261221-98">
+<link rel="stylesheet" href="ui.css?v=20261221-98">
+<style>
+  .admin-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; margin-top: 14px; }
+  .admin-table th, .admin-table td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+  .admin-table th { color: var(--muted); font-weight: 600; font-size: 0.78rem; }
+  .admin-table tbody tr { cursor: pointer; }
+  .admin-table tbody tr:hover { background: var(--bg-soft); }
+  .admin-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+  .admin-empty { color: var(--muted); padding: 18px 0; }
+  .admin-detail { margin-top: 18px; }
+  .admin-detail ul { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 6px; font-size: 0.86rem; }
+  .admin-detail li { display: flex; gap: 10px; justify-content: space-between; border-bottom: 1px solid var(--line); padding: 6px 0; }
+  .admin-detail .when { color: var(--muted); font-size: 0.8rem; }
+  .admin-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 18px 0 4px; }
+  .admin-tab { font: inherit; font-size: 0.86rem; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: inherit; cursor: pointer; }
+  .admin-tab[aria-selected="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .admin-section { margin-top: 20px; }
+  .admin-section h2 { font-size: 1.15rem; margin: 0 0 4px; }
+  .admin-note { color: var(--muted); font-size: 0.82rem; margin: 6px 0 0; line-height: 1.7; }
+  .admin-kpis { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 12px; }
+  .admin-kpi { border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; background: var(--card); min-width: 110px; }
+  .admin-kpi b { display: block; font-size: 1.25rem; font-family: "Inter Tight", sans-serif; }
+  .admin-kpi span { color: var(--muted); font-size: 0.76rem; }
+  .admin-copy { font: inherit; font-size: 0.78rem; padding: 5px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: inherit; cursor: pointer; }
+  .admin-copy.done { border-color: var(--ink); }
+  .up { color: #2f8f4e; } .down { color: #b3402f; }
+</style>
+<script>
+try { var l = localStorage.getItem("ww-lang"); if (l !== "ar" && l !== "en") { l = "ar"; } document.documentElement.setAttribute("lang", l); document.documentElement.setAttribute("dir", l === "ar" ? "rtl" : "ltr"); } catch (e) { }
+try { var st = localStorage.getItem("ww-theme"), sys = (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) ? "light" : "dark"; document.documentElement.setAttribute("data-theme", (st === "light" || st === "dark") ? st : sys); } catch (e) { }
+</script>
+</head>
+<body>
+<div id="chrome-top"></div>
+<main class="wrap">
+  <div class="page-head">
+    <div class="eyebrow">لوحة المالك</div>
+    <h1>لوحة الموقع</h1>
+    <p id="sub" class="muted"></p>
+  </div>
+  <div id="adminTabs" class="admin-tabs" hidden></div>
+  <div id="adminBody"><p class="loading">…</p></div>
+</main>
+<div id="chrome-bottom"></div>
+<script src="vendor/supabase-js.js"></script>
+<script src="supabase-config.js?v=20261221-98"></script>
+<script src="i18n.js?v=20261221-98"></script>
+<script src="app.js?v=20261221-98"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  var W = window.WW;
+  // This page is not the gate. Every number below comes from a database function
+  // guarded by auth.uid() = the owner's id, and the tables behind it carry
+  // admin_read_* policies with the same condition. Another account calling these
+  // functions directly gets nothing back.
+  var OWNER = "66a55214-0c7c-4b92-9383-6959918b6480";
+  var body = document.getElementById("adminBody");
+  var tabs = document.getElementById("adminTabs");
+  var sub = document.getElementById("sub");
+
+  function esc(s) { return W.escapeHtml(s == null ? "" : String(s)); }
+  function fmt(ts) {
+    if (!ts) return "—";
+    try { return W.fmtDate(String(ts).slice(0, 10)); } catch (e) { return String(ts).slice(0, 10); }
+  }
+  function fmtTime(ts) {
+    if (!ts) return "—";
+    try { return new Date(ts).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" }); } catch (e) { return ""; }
+  }
+  function money(n) {
+    if (n == null) return "—";
+    return Number(n).toLocaleString("en-US");
+  }
+  function table(head, rows, opts) {
+    opts = opts || {};
+    if (!rows.length) return '<p class="admin-empty">' + (opts.empty || "لا شيء مسجّل.") + "</p>";
+    return '<div class="admin-scroll"><table class="admin-table"><thead><tr>' +
+      head.map(function (h) { return "<th>" + esc(h) + "</th>"; }).join("") +
+      "</tr></thead><tbody>" + rows.join("") + "</tbody></table></div>";
+  }
+  function rpc(name, args) {
+    var q = W.db().rpc(name, args || {});
+    return q.then(function (r) { return (r && r.data) || []; }, function () { return []; });
+  }
+
+  var SECTIONS = [
+    { id: "accounts", label: "الحسابات", note: "كل حساب سجّل في الموقع، وماذا فعل." },
+    { id: "search", label: "البحث", note: "ما يبحث عنه الناس في الكتالوج." },
+    { id: "prices", label: "تغيّر الأسعار", note: "كل سعر تحرّك، بتاريخه وقيمته القديمة والجديدة." },
+    { id: "alerts", label: "التنبيهات", note: "من يراقب أي طراز، وبأي بريد، ومنذ متى." },
+    { id: "photos", label: "صور ناقصة", note: "الطرازات التي لا صورة لها بعد." }
+  ];
+
+  W.authReady().then(function (u) {
+    if (!u || u.id !== OWNER) {
+      sub.textContent = "";
+      body.innerHTML = '<p class="admin-empty">لا شيء هنا.</p>';
+      return;
+    }
+    tabs.hidden = false;
+    tabs.innerHTML = SECTIONS.map(function (s, i) {
+      return '<button type="button" class="admin-tab" data-sec="' + s.id + '" aria-selected="' + (i === 0 ? "true" : "false") + '">' + esc(s.label) + "</button>";
+    }).join("");
+    tabs.querySelectorAll(".admin-tab").forEach(function (b) {
+      b.addEventListener("click", function () { show(b.getAttribute("data-sec")); });
+    });
+    show("accounts");
+  });
+
+  function show(id) {
+    var sec = SECTIONS.filter(function (s) { return s.id === id; })[0] || SECTIONS[0];
+    tabs.querySelectorAll(".admin-tab").forEach(function (b) {
+      b.setAttribute("aria-selected", b.getAttribute("data-sec") === sec.id ? "true" : "false");
+    });
+    sub.textContent = sec.note;
+    body.innerHTML = '<p class="loading">…</p>';
+    if (sec.id === "accounts") accounts();
+    else if (sec.id === "search") search();
+    else if (sec.id === "prices") prices();
+    else if (sec.id === "alerts") alerts();
+    else if (sec.id === "photos") photos();
+  }
+
+  /* 1. accounts */
+  function accounts() {
+    rpc("admin_overview").then(function (rows) {
+      if (!rows.length) { body.innerHTML = '<p class="admin-empty">لا حسابات بعد.</p>'; return; }
+      var head = ["البريد", "التسجيل", "آخر دخول", "آخر نشاط", "مشاهدات", "اختبارات", "محفوظات", "مقارنات"];
+      var trs = rows.map(function (r) {
+        return '<tr data-email="' + esc(r.email) + '">' +
+          '<td>' + esc(r.email) + '</td><td>' + fmt(r.signed_up) + '</td><td>' + fmt(r.last_sign_in) + '</td>' +
+          '<td>' + fmt(r.last_activity) + '</td><td>' + (r.views || 0) + '</td><td>' + (r.quizzes || 0) +
+          '</td><td>' + (r.saved || 0) + '</td><td>' + (r.compares || 0) + '</td></tr>';
+      });
+      body.innerHTML = table(head, trs, { empty: "لا حسابات بعد." }) + '<div id="adminDetail" class="admin-detail"></div>';
+      body.querySelectorAll("tbody tr").forEach(function (tr) {
+        tr.addEventListener("click", function () { showDetail(tr.getAttribute("data-email")); });
+      });
+    });
+  }
+
+  function showDetail(email) {
+    var box = document.getElementById("adminDetail");
+    if (!box) return;
+    box.innerHTML = '<p class="loading">…</p>';
+    W.db().from("activity").select("kind,slug,query,created_at").order("created_at", { ascending: false }).limit(200)
+      .then(function (res) {
+        var rows = (res.data || []);
+        if (!rows.length) { box.innerHTML = '<p class="admin-empty">لا نشاط مسجّل.</p>'; return; }
+        box.innerHTML = '<h3>نشاط ' + esc(email) + '</h3><ul>' + rows.map(function (r) {
+          var what = r.kind === "viewed" ? ("شاهد " + (r.slug || "")) : (r.kind + (r.query ? " · " + r.query : ""));
+          return '<li><span>' + esc(what) + '</span><span class="when">' + fmt(r.created_at) + " · " + fmtTime(r.created_at) + '</span></li>';
+        }).join("") + '</ul>';
+      }, function () { box.innerHTML = '<p class="admin-empty">تعذّر تحميل النشاط.</p>'; });
+  }
+
+  /* 2. search */
+  function search() {
+    Promise.all([rpc("admin_search_coverage"), rpc("admin_search_terms"), rpc("admin_search_misses"), rpc("admin_top_cars")])
+      .then(function (r) {
+        var cov = (r[0] || [])[0] || {};
+        var terms = r[1] || [], misses = r[2] || [], cars = r[3] || [];
+        var kpis = '<div class="admin-kpis">' +
+          '<div class="admin-kpi"><b>' + (cov.searches || 0) + '</b><span>بحث مسجّل</span></div>' +
+          '<div class="admin-kpi"><b>' + (cov.terms || 0) + '</b><span>كلمة مختلفة</span></div>' +
+          '<div class="admin-kpi"><b>' + (cov.with_results || 0) + '</b><span>بحث مع نتيجة مسجّلة</span></div>' +
+          '<div class="admin-kpi"><b>' + (cov.no_results || 0) + '</b><span>بحث بلا نتائج</span></div>' +
+          '</div>';
+        var note = '<p class="admin-note">' +
+          'يسجّل الموقع كلمة البحث فقط للحسابات المسجّلة، لا للزائر غير المسجّل. ' +
+          'عدد النتائج لم يكن يُسجَّل قبل اليوم، فالبحث «بلا نتائج» يبدأ من الآن؛ ' +
+          'ما قبله معروف كلمةً وتاريخًا ولا يُعرف إن كان قد أعاد نتيجة.' +
+          (cov.first_at ? ' أقدم بحث مسجّل: ' + fmt(cov.first_at) + '.' : '') +
+          '</p>';
+        var t1 = '<h2>الكلمات الأكثر بحثًا</h2>' + table(["الكلمة", "عدد المرات"],
+          terms.map(function (x) { return '<tr><td>' + esc(x.term) + '</td><td>' + x.hits + '</td></tr>'; }),
+          { empty: "لا بحث مسجّل بعد." });
+        var t2 = '<h2 style="margin-top:22px">بحث بلا نتائج</h2>' + table(["الكلمة", "عدد المرات"],
+          misses.map(function (x) { return '<tr><td>' + esc(x.term) + '</td><td>' + x.hits + '</td></tr>'; }),
+          { empty: "لا بحث بلا نتيجة مسجّل بعد." });
+        var t3 = '<h2 style="margin-top:22px">الطرازات الأكثر مشاهدة</h2>' + table(["الطراز", "المشاهدات"],
+          cars.map(function (x) {
+            return '<tr><td><a href="' + esc(x.slug) + '.html">' + esc(x.make + " " + x.model + " " + (x.model_year || "")) + '</a></td><td>' + x.views + '</td></tr>';
+          }), { empty: "لا مشاهدات مسجّلة بعد." });
+        body.innerHTML = kpis + note + t1 + t2 + t3;
+      });
+  }
+
+  /* 3. price changes */
+  function prices() {
+    rpc("admin_price_changes").then(function (rows) {
+      var trs = rows.map(function (r, i) {
+        var d = Number(r.new_price) - Number(r.old_price);
+        var pct = Number(r.old_price) ? (d / Number(r.old_price) * 100) : 0;
+        var cls = d > 0 ? "up" : (d < 0 ? "down" : "");
+        var sign = d > 0 ? "+" : "";
+        return '<tr><td>' + fmt(r.changed_on) + '</td>' +
+          '<td><a href="' + esc(r.slug) + '.html">' + esc(r.make + " " + r.model + " " + (r.model_year || "")) + '</a></td>' +
+          '<td>' + money(r.old_price) + '</td><td>' + money(r.new_price) + '</td>' +
+          '<td class="' + cls + '">' + sign + money(d) + ' (' + sign + pct.toFixed(1) + '%)</td>' +
+          '<td><button type="button" class="admin-copy" data-post="' + i + '">منشور</button></td></tr>';
+      });
+      body.innerHTML = table(["التاريخ", "الطراز", "السعر قبل", "السعر بعد", "الفرق", ""], trs,
+        { empty: "لا سعر تحرّك بعد." }) +
+        '<p class="admin-note">كل صف قراءة حقيقية من المصدر: النقطة تُضاف فقط حين يتغيّر السعر المعلن، ولا يُقدَّر سعر.</p>';
+      var posts = rows.map(function (r) {
+        var d = Number(r.new_price) - Number(r.old_price);
+        var pct = Number(r.old_price) ? Math.abs(d / Number(r.old_price) * 100).toFixed(1) : "0";
+        var word = d > 0 ? "ارتفع" : "انخفض";
+        var url = "https://zeyadmansour-2535.github.io/wheelwise/" + r.slug + ".html";
+        return "تغيّر سعر " + r.make + " " + r.model + " " + (r.model_year || "") + ": " + word + " من " +
+          money(r.old_price) + " إلى " + money(r.new_price) + " جنيه (" + pct + "%).\n" +
+          "قراءة " + String(r.changed_on).slice(0, 10) + " · " + url;
+      });
+      body.querySelectorAll("[data-post]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var txt = posts[Number(b.getAttribute("data-post"))] || "";
+          var done = function () { b.textContent = "تم النسخ"; b.classList.add("done"); setTimeout(function () { b.textContent = "منشور"; b.classList.remove("done"); }, 2000); };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(txt).then(done, function () { window.prompt("انسخ المنشور:", txt); });
+          } else { window.prompt("انسخ المنشور:", txt); }
+        });
+      });
+    });
+  }
+
+  /* 4. alerts */
+  function alerts() {
+    rpc("admin_alerts").then(function (rows) {
+      var active = rows.filter(function (r) { return r.active; }).length;
+      var kpis = '<div class="admin-kpis">' +
+        '<div class="admin-kpi"><b>' + rows.length + '</b><span>تنبيه مسجّل</span></div>' +
+        '<div class="admin-kpi"><b>' + active + '</b><span>مفعّل الآن</span></div></div>';
+      var trs = rows.map(function (r) {
+        return '<tr><td>' + esc(r.email || "—") + '</td>' +
+          '<td><a href="' + esc(r.slug || "") + '.html">' + esc((r.make || "") + " " + (r.model || "") + " " + (r.model_year || "")) + '</a></td>' +
+          '<td>' + fmt(r.created_at) + '</td><td>' + (r.active ? "مفعّل" : "موقوف") + '</td></tr>';
+      });
+      body.innerHTML = kpis + table(["البريد", "الطراز", "تاريخ التنبيه", "الحالة"], trs, { empty: "لا تنبيهات بعد." });
+    });
+  }
+
+  /* 5. photo gaps */
+  function photos() {
+    rpc("admin_photo_gaps").then(function (rows) {
+      var kpis = '<div class="admin-kpis">' +
+        '<div class="admin-kpi"><b>' + rows.length + '</b><span>طراز بلا صورة</span></div></div>';
+      var trs = rows.map(function (r) {
+        return '<tr><td><a href="' + esc(r.slug) + '.html">' + esc(r.make + " " + r.model + " " + (r.model_year || "")) + '</a></td>' +
+          '<td>' + esc(r.trim || "") + '</td></tr>';
+      });
+      body.innerHTML = kpis + table(["الطراز", "الفئة"], trs, { empty: "كل طراز له صورة." }) +
+        '<p class="admin-note">هذه الطرازات تعرض لوحة الصورة البديلة بدل صورة غير مرخّصة.</p>';
+    });
+  }
+});
+</script>
+</body>
+</html>
