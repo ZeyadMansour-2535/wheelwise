@@ -10,7 +10,7 @@
 // this function and only this function knows, used once to register the webhook).
 const SB = Deno.env.get("SUPABASE_URL")!;
 const KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const BOT = Deno.env.get("TG_BOT_TOKEN") || "";
+const BOT = (Deno.env.get("TG_BOT_TOKEN") || "").trim();
 const SETUP = Deno.env.get("TG_SETUP_KEY") || "";
 
 const H = { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" };

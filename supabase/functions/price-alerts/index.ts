@@ -101,7 +101,7 @@ async function smtpSend(to: string, subject: string, html: string) {
 
 // Telegram: the same alert, for accounts that linked the bot. Email always goes,
 // this is additional. A failure here never stops the mail.
-const BOT = Deno.env.get("TG_BOT_TOKEN") || "";
+const BOT = (Deno.env.get("TG_BOT_TOKEN") || "").trim();
 async function tgSend(chat: number, text: string): Promise<boolean> {
   if (!BOT) return false;
   try {
