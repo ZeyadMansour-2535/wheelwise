@@ -737,3 +737,12 @@ Object.assign(window.WW_I18N.en, {"acct_saved_no_username": "Your details are sa
 Object.assign(window.WW_I18N.ar, {"acct_saved_no_username": "حُفظت بياناتك، ولم يتغيّر اسم المستخدم."});
 Object.assign(window.WW_I18N.en, {"about_site": "About the site", "contact_us": "Contact us"});
 Object.assign(window.WW_I18N.ar, {"about_site": "عن الموقع", "contact_us": "تواصل معنا"});
+
+Object.assign(window.WW_I18N.ar, {
+    card_not_listed: "لم يعد معروضاً على المصدر · آخر سعر معروف",
+    card_unverified: "سعر غير متحقق منه"
+});
+Object.assign(window.WW_I18N.en, {
+    card_not_listed: "No longer listed at the source \u00b7 last known price",
+    card_unverified: "Unverified price"
+});

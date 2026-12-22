@@ -826,3 +826,9 @@ html[data-theme="light"] .price-field .stepper button { background: #FFFFFF; col
     background: var(--card-2, #f4f2ef); border-inline-start: 3px solid var(--accent, #8c3b3b);
     border-radius: 8px; padding: 8px 12px; }
 .price-year strong { color: var(--text, #1b1b1b); font-weight: 600; }
+
+/* Card price honesty: say what the number is before the visitor opens the page. */
+.lc-flag { display: inline-block; margin: 2px 0 6px; font-size: .72rem; line-height: 1.5;
+    padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); }
+.lc-flag-gone { color: var(--danger, #8c3b3b); border-color: rgba(140, 59, 59, .35); background: rgba(140, 59, 59, .07); }
+.lc-flag-soft { color: var(--text-2, #555); background: var(--card-2, #f4f2ef); }

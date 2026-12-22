@@ -24,8 +24,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261221-80">
-<link rel="stylesheet" href="ui.css?v=20261221-80">
+<link rel="stylesheet" href="styles.css?v=20261221-81">
+<link rel="stylesheet" href="ui.css?v=20261221-81">
 <script>
 try { var l = localStorage.getItem("ww-lang"); if (l !== "ar" && l !== "en") { l = ((navigator.language||"").toLowerCase().indexOf("ar") === 0) ? "ar" : null; if (!l) { try { l = (Intl.DateTimeFormat().resolvedOptions().timeZone === "Africa/Cairo") ? "ar" : "en"; } catch(e) { l = "en"; } } }
 document.documentElement.setAttribute("lang", l); document.documentElement.setAttribute("dir", l === "ar" ? "rtl" : "ltr"); } catch (e) { }
@@ -78,9 +78,9 @@ gtag('config', 'G-FV39ZT3L50');
 </main>
 <div id="chrome-bottom"></div>
 <script src="vendor/supabase-js.js"></script>
-<script src="supabase-config.js?v=20261221-80"></script>
-<script src="i18n.js?v=20261221-80"></script>
-<script src="app.js?v=20261221-80"></script>
+<script src="supabase-config.js?v=20261221-81"></script>
+<script src="i18n.js?v=20261221-81"></script>
+<script src="app.js?v=20261221-81"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
   var W = window.WW;
@@ -179,10 +179,18 @@ document.addEventListener("DOMContentLoaded", function () {
       '<td class="row-actions"><a class="btn btn-ghost" href="car.html?slug=' + encodeURIComponent(car.slug) + '">' + W.t("cars_view") + '</a>' + cmpBtn(car.slug) + '</td>' +
       '</tr>';
   }
+  // A number is only worth showing if the card says what it is: last known, or unverified.
+  function priceFlag(car) {
+    var st = (car.price_listing_status || "").trim();
+    if (st === "not_listed") return '<div class="lc-flag lc-flag-gone">' + W.t("card_not_listed") + '</div>';
+    if (st === "unverified") return '<div class="lc-flag lc-flag-soft">' + W.t("card_unverified") + '</div>';
+    return "";
+  }
   function cardHtml(car) {
     return '<article class="list-card"><div class="lc-photo">' + W.photo(car, { small: true }) + '</div><div class="lc-body">' +
       '<h3>' + W.escapeHtml(W.title(car)) + '</h3>' +
       '<div class="lc-price">' + W.fmtEGP(car.price_egp) + '</div>' +
+      priceFlag(car) +
       '<div class="lc-meta">' + W.escapeHtml(W.metaLine([String(car.model_year), W.bodyLabel(car.body_type), W.fuelLabel(car.fuel_type), W.gearboxLabel(car.transmission), car.seats ? car.seats + " " + W.t("seats_word") : null])) + '</div>' +
       '<div class="lc-actions"><a class="btn btn-ghost" href="car.html?slug=' + encodeURIComponent(car.slug) + '">' + W.t("cars_view") + '</a>' + cmpBtn(car.slug) + '</div>' +
       '</div></article>';
