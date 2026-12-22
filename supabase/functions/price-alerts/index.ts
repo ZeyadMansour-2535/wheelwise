@@ -1,6 +1,6 @@
 // Price alerts: one message per real price change, never two for the same change.
 // Secrets: SMTP_USER, SMTP_PASS. Nothing secret is stored here.
-import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
+import nodemailer from "npm:nodemailer@6.9.13";
 const SB = Deno.env.get("SUPABASE_URL")!;
 const KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const FROM = Deno.env.get("SMTP_USER") || "wheelwise.eg@gmail.com";
@@ -26,14 +26,25 @@ function body(a: any, c: any, prev: number | null) {
     '<p style="font-size:13px;color:#555" lang="en" dir="ltr">One message about this change only. To stop: <a href="' + unsub + '">turn this alert off</a>.</p></div>';
 }
 Deno.serve(async () => {
+  try {
+    return await run();
+  } catch (e) {
+    return Response.json({ ok: false, error: String(e && (e.stack || e.message || e)) }, { status: 200 });
+  }
+});
+
+async function run() {
   const alerts = await rest("price_alerts?select=id,email,unsub_token,car_id&active=eq.true&limit=2000");
   if (!alerts || !alerts.length) return Response.json({ ok: true, sent: 0, checked: 0 });
   const ids = [...new Set(alerts.map((a: any) => a.car_id))];
   const cars = await rest("cars?select=id,slug,make,model,model_year,trim,price_egp,price_checked_on,price_history,price_source_name&id=in.(" + ids.join(",") + ")");
   const by: Record<string, any> = {};
   (cars || []).forEach((c: any) => { by[c.id] = c; });
-  const client = new SMTPClient({ connection: { hostname: "smtp.gmail.com", port: 465, tls: true, auth: { username: FROM, password: Deno.env.get("SMTP_PASS")! } } });
-  let sent = 0, skipped = 0, failed = 0;
+  const transport = nodemailer.createTransport({
+    host: "smtp.gmail.com", port: 465, secure: true,
+    auth: { user: FROM, pass: Deno.env.get("SMTP_PASS")! },
+  });
+  let sent = 0, skipped = 0, failed = 0, lastErr = "";
   for (const a of alerts) {
     const c = by[a.car_id];
     if (!c) { skipped++; continue; }
@@ -47,12 +58,11 @@ Deno.serve(async () => {
     try { claimed = (await rest("rpc/claim_alert_change", { method: "POST", body: JSON.stringify({ p_alert_id: a.id, p_change_id: changeId }) })) === true; } catch (_) { failed++; continue; }
     if (!claimed) { skipped++; continue; }
     try {
-      await client.send({ from: "WheelWise <" + FROM + ">", to: a.email,
-        subject: "تغيّر سعر " + [c.make, c.model, c.model_year].filter(Boolean).join(" ") + " على WheelWise",
-        content: "auto", html: body(a, c, prev) });
+      await transport.sendMail({ from: "WheelWise <" + FROM + ">", to: a.email,
+        subject: "\u062a\u063a\u064a\u0651\u0631 \u0633\u0639\u0631 " + [c.make, c.model, c.model_year].filter(Boolean).join(" ") + " - WheelWise",
+        html: body(a, c, prev) });
       sent++;
-    } catch (_) { failed++; }
+    } catch (e) { failed++; lastErr = String(e && (e.message || e)); }
   }
-  try { await client.close(); } catch (_) {}
-  return Response.json({ ok: true, sent, skipped, failed });
-});
+  return Response.json({ ok: true, sent, skipped, failed, lastErr });
+}
