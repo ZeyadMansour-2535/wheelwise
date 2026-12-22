@@ -714,9 +714,13 @@
         return isFinite(n) ? n : null;
     }
 
+    // Local photo files were collected by the same early scrape as the listing photos,
+    // so their rights are unverified too. One flag turns them back on.
+    var USE_LOCAL_PHOTOS = false;
+
     function photo(car, opts) {
         opts = opts || {};
-        var src = car.image_path || car.hero_url;
+        var src = USE_LOCAL_PHOTOS ? (car.image_path || car.hero_url) : null;
         if (src) {
             return '<img src="' + escapeHtml(src) + '" alt="' + escapeHtml(title(car)) + '" loading="lazy">';
         }
