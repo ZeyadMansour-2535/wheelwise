@@ -885,7 +885,7 @@
         lang: function () { return lang; }, applySystemTheme: applySystemTheme, systemTheme: systemTheme,
         fmtEGP: fmtEGP, fmtNum: fmtNum, fmtDate: fmtDate, escapeHtml: escapeHtml, metaLine: metaLine,
         carsWord: carsWord, trimsWord: trimsWord, modelsWord: modelsWord,
-        title: title, shortTitle: shortTitle, photo: photo, groupModels: groupModels,
+        title: title, shortTitle: shortTitle, photo: photo, silhouette: silhouette, groupModels: groupModels,
         priceRange: priceRange, listPriceLine: listPriceLine, bandLabel: bandLabel,
         bodyLabel: bodyLabel, isCrossover: isCrossover, fuelLabel: fuelLabel, gearboxLabel: gearboxLabel, usesLabel: usesLabel,
         db: db, fetchCars: fetchCars, fetchCar: fetchCar, fetchCarsBySlugs: fetchCarsBySlugs, fetchImages: fetchImages, sourceUrl: sourceUrl,
@@ -1038,8 +1038,11 @@
     }
 
     function carTile(c, extra) {
+        var thumb = c.hero_url
+            ? '<img src="' + W.escapeHtml(c.hero_url) + '" alt="" loading="lazy">'
+            : '<span class="act-sil" aria-hidden="true">' + (W.silhouette ? W.silhouette(c.body_type) : "") + "</span>";
         return '<a class="act-car" href="car.html?slug=' + encodeURIComponent(c.slug) + '">' +
-            '<span class="act-thumb">' + W.photo(c, { small: true }) + "</span>" +
+            '<span class="act-thumb">' + thumb + "</span>" +
             '<span class="act-car-text"><strong>' + W.escapeHtml(W.shortTitle(c)) + "</strong>" +
             '<span class="act-car-meta">' + W.escapeHtml(W.metaLine([W.bodyLabel(c.body_type), W.fuelLabel(c.fuel_type)])) + "</span>" +
             '<span class="act-car-price">' + W.fmtEGP(c.price_egp) + "</span></span></a>" + (extra || "");

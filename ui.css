@@ -872,3 +872,6 @@ html[data-theme="light"] .price-field .stepper button { background: #FFFFFF; col
 .act-thumb .pe-sil svg path, .act-thumb .pe-sil svg circle { fill: currentColor; }
 .act-thumb .pe-sil svg { width: 54px; opacity: .9; }
 .act-chip { box-shadow: none; }
+
+.act-sil { display:flex; align-items:center; justify-content:center; width:100%; height:100%; }
+.act-sil svg { width: 52px; height: auto; fill: var(--muted); opacity: .75; }
