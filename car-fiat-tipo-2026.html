@@ -21,8 +21,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261222-211">
-<link rel="stylesheet" href="ui.css?v=20261222-211">
+<link rel="stylesheet" href="styles.css?v=20261222-212">
+<link rel="stylesheet" href="ui.css?v=20261222-212">
 <script>
 try { var l = localStorage.getItem("ww-lang"); if (l !== "ar" && l !== "en") { l = "en"; }
 document.documentElement.setAttribute("lang", l); document.documentElement.setAttribute("dir", l === "ar" ? "rtl" : "ltr"); } catch (e) { }
@@ -96,7 +96,7 @@ gtag('config', 'G-FV39ZT3L50');
 <body>
 <div id="chrome-top"></div>
 <main class="wrap">
-<nav class="crumbs"><a href="index.html">الرئيسية</a><span>/</span><a href="cars.html">السيارات</a><span>/</span><span>Fiat Tipo 2026 1.4 M/T</span></nav>
+<nav class="crumbs"><a href="index.html"><span class="lang-ar">الرئيسية</span><span class="lang-en" lang="en" dir="ltr">Home</span></a><span>/</span><a href="cars.html"><span class="lang-ar">السيارات</span><span class="lang-en" lang="en" dir="ltr">All cars</span></a><span>/</span><span>Fiat Tipo 2026 1.4 M/T</span></nav>
 <div class="detail">
 <div><div class="gallery"><div class="gallery-main"><img id="galleryImg" src="https://azjbxqslguijzjgdfrvb.supabase.co/storage/v1/object/public/car-photos/images/8094c7d49b6c_1d8b640d-603c-4ed2-9d85-21a7d20b2427.jpg" alt="Fiat Tipo 2026 1.4 M/T" width="1049" height="702"><span class="gallery-count" dir="ltr">1 / 10</span></div><div class="gallery-thumbs"><button type="button" data-i="0" class="on" aria-label="1"><img src="https://azjbxqslguijzjgdfrvb.supabase.co/storage/v1/object/public/car-photos/images/8094c7d49b6c_1d8b640d-603c-4ed2-9d85-21a7d20b2427.jpg" alt="" loading="lazy"></button><button type="button" data-i="1" class="" aria-label="2"><img src="https://azjbxqslguijzjgdfrvb.supabase.co/storage/v1/object/public/car-photos/images/8094c7d49b6c_7abc3500-3513-4353-8986-e3e5303298fd.jpg" alt="" loading="lazy"></button><button type="button" data-i="2" class="" aria-label="3"><img src="https://azjbxqslguijzjgdfrvb.supabase.co/storage/v1/object/public/car-photos/images/8094c7d49b6c_c2ce0a79-a969-4d7b-8629-0bebde70a326.jpg" alt="" loading="lazy"></button><button type="button" data-i="3" class="" aria-label="4"><img src="https://azjbxqslguijzjgdfrvb.supabase.co/storage/v1/object/public/car-photos/images/8094c7d49b6c_cab85a44-ff39-4d19-a6bd-e5ff04234007.jpg" alt="" loading="lazy"></button><button type="button" data-i="4" class="" aria-label="5"><img src="https://azjbxqslguijzjgdfrvb.supabase.co/storage/v1/object/public/car-photos/images/8094c7d49b6c_8b2b06aa-88e9-498f-a3d2-6aed510ef18a.jpg" alt="" loading="lazy"></button><button type="button" data-i="5" class="" aria-label="6"><img src="https://azjbxqslguijzjgdfrvb.supabase.co/storage/v1/object/public/car-photos/images/8094c7d49b6c_de8a02a0-e38e-4c14-a2d2-19b8e4f7c52b.jpg" alt="" loading="lazy"></button><button type="button" data-i="6" class="" aria-label="7"><img src="https://azjbxqslguijzjgdfrvb.supabase.co/storage/v1/object/public/car-photos/images/8094c7d49b6c_b989b50c-976e-470a-a674-ad1479ce4cf7.jpg" alt="" loading="lazy"></button><button type="button" data-i="7" class="" aria-label="8"><img src="https://azjbxqslguijzjgdfrvb.supabase.co/storage/v1/object/public/car-photos/images/8094c7d49b6c_b24f9e81-33d0-4a49-8c5a-02e695862cf9.jpg" alt="" loading="lazy"></button><button type="button" data-i="8" class="" aria-label="9"><img src="https://upload.wikimedia.org/wikipedia/commons/e/ef/Fiat_Tipo_%28GAZ_3504%29_-_4_July_2026.jpg" alt="" loading="lazy"></button><button type="button" data-i="9" class="" aria-label="10"><img src="https://upload.wikimedia.org/wikipedia/commons/0/00/Fiat_Tipo_%28K403_OOU%29_-_4_July_2026.jpg" alt="" loading="lazy"></button></div></div></div>
 <div>
@@ -118,7 +118,7 @@ gtag('config', 'G-FV39ZT3L50');
 <div class="price-alert">
 <p class="pa-title"><span class="lang-ar">تنبيه السعر</span><span class="lang-en" lang="en" dir="ltr">Price alert</span></p>
 <p class="pa-lead"><span class="lang-ar">نرسل رسالة على بريد حسابك كل مرة يتغير فيها سعر هذا الطراز لدى المصدر. رسالة واحدة لكل تغيير، ولا شيء غير ذلك.</span><span class="lang-en" lang="en" dir="ltr">We email your account each time the source changes this trim's price. One message per change, nothing else.</span></p>
-<button class="btn btn-ghost" type="button" id="alertBtn" aria-pressed="false" disabled>نبّهني عند تغيّر السعر</button>
+<button class="btn btn-ghost" type="button" id="alertBtn" aria-pressed="false" disabled><span class="lang-ar">نبّهني عند تغيّر السعر</span><span class="lang-en" lang="en" dir="ltr">Alert me on price changes</span></button>
 <p class="form-msg" id="alertMsg" role="status" hidden></p>
 <p class="pa-note">توقف التنبيه في أي وقت من صفحة التنبيهات أو من رابط في الرسالة.</p>
 </div>
@@ -134,10 +134,10 @@ gtag('config', 'G-FV39ZT3L50');
 </main>
 <div id="chrome-bottom"></div>
 <script src="vendor/supabase-js.js"></script>
-<script src="supabase-config.js?v=20261222-211"></script>
-<script src="i18n.js?v=20261222-211"></script>
-<script src="app.js?v=20261222-211"></script>
+<script src="supabase-config.js?v=20261222-212"></script>
+<script src="i18n.js?v=20261222-212"></script>
+<script src="app.js?v=20261222-212"></script>
 <script>window.WW_CAR = {"slug": "fiat-tipo-2026", "id": "4d1139d8-a89d-40df-9cc0-b077f9e42249", "images": ["https://azjbxqslguijzjgdfrvb.supabase.co/storage/v1/object/public/car-photos/images/8094c7d49b6c_1d8b640d-603c-4ed2-9d85-21a7d20b2427.jpg", "https://azjbxqslguijzjgdfrvb.supabase.co/storage/v1/object/public/car-photos/images/8094c7d49b6c_7abc3500-3513-4353-8986-e3e5303298fd.jpg", "https://azjbxqslguijzjgdfrvb.supabase.co/storage/v1/object/public/car-photos/images/8094c7d49b6c_c2ce0a79-a969-4d7b-8629-0bebde70a326.jpg", "https://azjbxqslguijzjgdfrvb.supabase.co/storage/v1/object/public/car-photos/images/8094c7d49b6c_cab85a44-ff39-4d19-a6bd-e5ff04234007.jpg", "https://azjbxqslguijzjgdfrvb.supabase.co/storage/v1/object/public/car-photos/images/8094c7d49b6c_8b2b06aa-88e9-498f-a3d2-6aed510ef18a.jpg", "https://azjbxqslguijzjgdfrvb.supabase.co/storage/v1/object/public/car-photos/images/8094c7d49b6c_de8a02a0-e38e-4c14-a2d2-19b8e4f7c52b.jpg"]};</script>
-<script src="car-static.js?v=20261222-211"></script>
+<script src="car-static.js?v=20261222-212"></script>
 </body>
 </html>

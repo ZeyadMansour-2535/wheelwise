@@ -191,7 +191,7 @@ gtag('config', 'G-FV39ZT3L50');
 <body>
 <div id="chrome-top"></div>
 <main class="wrap">
-<nav class="crumbs"><a href="index.html">الرئيسية</a><span>/</span><a href="cars.html">السيارات</a><span>/</span><span>{name}</span></nav>
+<nav class="crumbs"><a href="index.html"><span class="lang-ar">الرئيسية</span><span class="lang-en" lang="en" dir="ltr">Home</span></a><span>/</span><a href="cars.html"><span class="lang-ar">السيارات</span><span class="lang-en" lang="en" dir="ltr">All cars</span></a><span>/</span><span>{name}</span></nav>
 <div class="detail">
 <div>{photo_note}{gallery}</div>
 <div>
@@ -213,7 +213,7 @@ gtag('config', 'G-FV39ZT3L50');
 <div class="price-alert">
 <p class="pa-title"><span class="lang-ar">تنبيه السعر</span><span class="lang-en" lang="en" dir="ltr">Price alert</span></p>
 <p class="pa-lead"><span class="lang-ar">نرسل رسالة على بريد حسابك كل مرة يتغير فيها سعر هذا الطراز لدى المصدر. رسالة واحدة لكل تغيير، ولا شيء غير ذلك.</span><span class="lang-en" lang="en" dir="ltr">We email your account each time the source changes this trim's price. One message per change, nothing else.</span></p>
-<button class="btn btn-ghost" type="button" id="alertBtn" aria-pressed="false" disabled>نبّهني عند تغيّر السعر</button>
+<button class="btn btn-ghost" type="button" id="alertBtn" aria-pressed="false" disabled><span class="lang-ar">نبّهني عند تغيّر السعر</span><span class="lang-en" lang="en" dir="ltr">Alert me on price changes</span></button>
 <p class="form-msg" id="alertMsg" role="status" hidden></p>
 <p class="pa-note">توقف التنبيه في أي وقت من صفحة التنبيهات أو من رابط في الرسالة.</p>
 </div>
