@@ -795,3 +795,16 @@ html[data-theme="light"] .price-field .stepper button { background: #FFFFFF; col
 .status-gone { background: rgba(139, 58, 58, 0.14); border-color: rgba(139, 58, 58, 0.45); }
 .status-check { background: var(--bg-soft); }
 .status-why { display: block; color: var(--muted); font-size: 11.5px; }
+
+/* ---- car page: no photo, a deliberate panel instead ---- */
+.photo-slot {
+    border: 1px solid var(--line); border-radius: 16px; background: var(--card);
+    min-height: 280px; display: grid; place-items: center; padding: 26px 20px;
+}
+.photo-slot-inner { display: grid; gap: 10px; justify-items: center; text-align: center; }
+.photo-slot-mark {
+    width: 52px; height: 52px; border-radius: 14px; background: var(--accent); color: #fff;
+    display: grid; place-items: center; font-weight: 700; font-family: var(--font-display); font-size: 16px;
+}
+.photo-slot-name { font-family: var(--font-display); font-weight: 600; margin: 0; font-size: 15px; }
+.photo-slot-note { color: var(--muted); font-size: 12.5px; margin: 0; }

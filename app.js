@@ -357,7 +357,7 @@
     function attachHeroes(rows) {
         var need = (rows || []).filter(function (r) { return !r.image_path && r.id; }).map(function (r) { return r.id; });
         if (!need.length) return Promise.resolve(rows);
-        return db().from("car_images").select("car_id,public_url,storage_path,position").eq("position", 1).in("car_id", need)
+        return db().from("car_images").select("car_id,public_url,storage_path,position").eq("position", 1).eq("hidden", false).in("car_id", need)
             .then(function (res) {
                 var map = {};
                 (res.data || []).forEach(function (r) { map[r.car_id] = r.public_url || r.storage_path; });
@@ -369,7 +369,7 @@
 
     function fetchImages(carId) {
         if (!carId) return Promise.resolve([]);
-        return db().from("car_images").select("public_url,storage_path,position,width,height,credit_text,credit_license,credit_license_url,source_url").eq("car_id", carId).order("position", { ascending: true })
+        return db().from("car_images").select("public_url,storage_path,position,width,height,credit_text,credit_license,credit_license_url,source_url").eq("car_id", carId).eq("hidden", false).order("position", { ascending: true })
             .then(function (res) {
                 if (res.error) return [];
                 return (res.data || []).filter(function (r) { return r.public_url || r.storage_path; })
