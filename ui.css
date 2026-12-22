@@ -812,8 +812,11 @@ html[data-theme="light"] .price-field .stepper button { background: #FFFFFF; col
 /* No photo: a body-type silhouette on a calm tile, so it reads as deliberate, not broken. */
 .photo-empty .pe-sil { display: flex; align-items: center; justify-content: center; }
 .photo-empty .pe-sil svg { width: 84px; height: auto; display: block; fill: currentColor; opacity: .38; }
-.list-card .lc-photo .photo-empty { padding: 0; display: flex; align-items: center; justify-content: center;
+.list-card .lc-photo .photo-empty { padding: 0; height: 100%; min-height: 0; display: flex; align-items: center; justify-content: center;
     background: var(--card-2, #f1efec); }
 .list-card .lc-photo .photo-empty .pe-note,
 .list-card .lc-photo .photo-empty .pe-model { display: none; }
 .list-card .lc-photo .photo-empty .pe-sil svg { width: 58px; opacity: .42; }
+
+.photo-slot-sil { display: block; color: var(--muted); }
+.photo-slot-sil svg { width: 132px; height: auto; display: block; margin: 0 auto; fill: currentColor; opacity: .45; }
