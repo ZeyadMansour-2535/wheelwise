@@ -13,14 +13,17 @@ const KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 // The token lives in the database (public.app_settings, service-role only), not in
 // the function environment: the dashboard secrets form cannot be used from a phone.
 async function botToken(): Promise<string> {
-  const env = (Deno.env.get("TG_BOT_TOKEN") || "").trim();
-  if (env) return env;
+  // The database is the source of truth; the environment is only a fallback, so a
+  // stale secret can never shadow the row that is actually maintained.
   try {
     const r = await fetch(SB + "/rest/v1/rpc/tg_bot_token", { method: "POST", headers: H, body: "{}" });
-    if (!r.ok) return "";
-    const v = await r.json();
-    return typeof v === "string" ? v.trim() : "";
-  } catch (_) { return ""; }
+    if (r.ok) {
+      const v = await r.json();
+      const t = typeof v === "string" ? v.trim() : "";
+      if (t) return t;
+    }
+  } catch (_) { /* fall through to the environment */ }
+  return (Deno.env.get("TG_BOT_TOKEN") || "").trim();
 }
 const SETUP = Deno.env.get("TG_SETUP_KEY") || "";
 

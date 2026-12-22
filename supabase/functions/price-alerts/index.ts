@@ -102,14 +102,17 @@ async function smtpSend(to: string, subject: string, html: string) {
 // Telegram: the same alert, for accounts that linked the bot. Email always goes,
 // this is additional. A failure here never stops the mail.
 async function botToken(): Promise<string> {
-  const env = (Deno.env.get("TG_BOT_TOKEN") || "").trim();
-  if (env) return env;
+  // The database is the source of truth; the environment is only a fallback, so a
+  // stale secret can never shadow the row that is actually maintained.
   try {
     const r = await fetch(SB + "/rest/v1/rpc/tg_bot_token", { method: "POST", headers: H, body: "{}" });
-    if (!r.ok) return "";
-    const v = await r.json();
-    return typeof v === "string" ? v.trim() : "";
-  } catch (_) { return ""; }
+    if (r.ok) {
+      const v = await r.json();
+      const t = typeof v === "string" ? v.trim() : "";
+      if (t) return t;
+    }
+  } catch (_) { /* fall through to the environment */ }
+  return (Deno.env.get("TG_BOT_TOKEN") || "").trim();
 }
 async function tgSend(chat: number, text: string): Promise<boolean> {
   const BOT = await botToken();
