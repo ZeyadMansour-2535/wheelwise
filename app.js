@@ -475,15 +475,26 @@
 
     // The importer stores each car's photos in car_images (position 1 is the source's hero shot).
     // One extra query fills the cards that have no image_path of their own.
+    // True when the photo lookup itself failed. Cards must then say the photos could not
+    // be loaded, never that the cars have no photo.
+    var photosUnavailable = false;
+
     function attachHeroes(rows) {
         var need = (rows || []).filter(function (r) { return r.id; }).map(function (r) { return r.id; });
         if (!need.length) return Promise.resolve(rows);
         // Ask in small batches: a single in(...) with every car id makes too long a URL.
         var batches = [];
         for (var i = 0; i < need.length; i += 80) batches.push(need.slice(i, i + 80));
-        return Promise.all(batches.map(function (batch) {
+        function one(batch, tries) {
             return db().from("car_images").select("car_id,public_url,storage_path,position").eq("hidden", false).in("car_id", batch).order("position", { ascending: true })
-                .then(function (res) { return res.data || []; }, function () { return []; });
+                .then(function (res) {
+                    if (res.error && tries > 0) return one(batch, tries - 1);
+                    if (res.error) throw new Error(res.error.message || "photo lookup failed");
+                    return res.data || [];
+                });
+        }
+        return Promise.all(batches.map(function (batch) {
+            return one(batch, 1).then(null, function () { photosUnavailable = true; return []; });
         })).then(function (lists) {
             var map = {};
             lists.forEach(function (data) {
@@ -877,10 +888,12 @@
             // A photo that fails to load is not the same as a car with no photo: say which.
             return '<img src="' + escapeHtml(src) + '" alt="' + escapeHtml(title(car)) + '" loading="lazy" data-sil="' + escapeHtml(silhouette(car.body_type)) + '" onerror="WW.photoFailed(this)">';
         }
-        return '<div class="photo-empty' + (opts.small ? " small" : "") + '" role="img" aria-label="' + escapeHtml(t("no_photo_aria", { car: shortTitle(car) })) + '">' +
+        var note = photosUnavailable ? t("photo_unavailable") : t("no_photo");
+        var aria = photosUnavailable ? note : t("no_photo_aria", { car: shortTitle(car) });
+        return '<div class="photo-empty' + (opts.small ? " small" : "") + (photosUnavailable ? " photo-failed" : "") + '" role="img" aria-label="' + escapeHtml(aria) + '">' +
             '<span class="pe-sil" aria-hidden="true">' + silhouette(car.body_type) + "</span>" +
             '<span class="pe-model">' + escapeHtml(car.model) + "</span>" +
-            '<span class="pe-note">' + t("no_photo") + "</span></div>";
+            '<span class="pe-note">' + note + "</span></div>";
     }
 
     function groupModels(cars) {
@@ -1188,6 +1201,17 @@
     // Only a record with no photo at all may say there is no photo.
     function photoFailed(img) {
         if (!img || !img.parentNode) return;
+        // One retry as a plain image: no lazy loading, no stored attributes to inherit.
+        if (!img.getAttribute("data-retried") && img.getAttribute("src")) {
+            var again = document.createElement("img");
+            again.setAttribute("data-retried", "1");
+            again.setAttribute("alt", img.getAttribute("alt") || "");
+            again.setAttribute("data-sil", img.getAttribute("data-sil") || "");
+            again.onerror = function () { photoFailed(again); };
+            again.src = img.getAttribute("src");
+            img.parentNode.replaceChild(again, img);
+            return;
+        }
         var sil = img.getAttribute("data-sil") || "";
         var box = document.createElement("div");
         box.className = "photo-empty photo-failed";
