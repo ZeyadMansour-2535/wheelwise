@@ -874,7 +874,8 @@
         opts = opts || {};
         var src = (USE_LOCAL_PHOTOS && car.image_path) || car.hero_url;
         if (src) {
-            return '<img src="' + escapeHtml(src) + '" alt="' + escapeHtml(title(car)) + '" loading="lazy">';
+            // A photo that fails to load is not the same as a car with no photo: say which.
+            return '<img src="' + escapeHtml(src) + '" alt="' + escapeHtml(title(car)) + '" loading="lazy" data-sil="' + escapeHtml(silhouette(car.body_type)) + '" onerror="WW.photoFailed(this)">';
         }
         return '<div class="photo-empty' + (opts.small ? " small" : "") + '" role="img" aria-label="' + escapeHtml(t("no_photo_aria", { car: shortTitle(car) })) + '">' +
             '<span class="pe-sil" aria-hidden="true">' + silhouette(car.body_type) + "</span>" +
@@ -1020,7 +1021,7 @@
         lang: function () { return lang; }, applySystemTheme: applySystemTheme, systemTheme: systemTheme,
         fmtEGP: fmtEGP, fmtNum: fmtNum, fmtDate: fmtDate, escapeHtml: escapeHtml, metaLine: metaLine,
         carsWord: carsWord, trimsWord: trimsWord, modelsWord: modelsWord,
-        title: title, shortTitle: shortTitle, photo: photo, silhouette: silhouette, groupModels: groupModels,
+        title: title, shortTitle: shortTitle, photo: photo, photoFailed: photoFailed, silhouette: silhouette, groupModels: groupModels,
         priceRange: priceRange, listPriceLine: listPriceLine, bandLabel: bandLabel,
         bodyLabel: bodyLabel, isCrossover: isCrossover, fuelLabel: fuelLabel, gearboxLabel: gearboxLabel, usesLabel: usesLabel,
         db: db, fetchCars: fetchCars, fetchCar: fetchCar, fetchCarsBySlugs: fetchCarsBySlugs, fetchImages: fetchImages, sourceUrl: sourceUrl,
@@ -1183,16 +1184,25 @@
             '<span class="act-car-price">' + W.fmtEGP(c.price_egp) + "</span></span></a>" + (extra || "");
     }
 
-    // A hero URL can point at a file the source has since removed; fall back to the
-    // silhouette rather than leave a blank tile.
+    // A photo that fails to load keeps the silhouette but says the photo did not load.
+    // Only a record with no photo at all may say there is no photo.
+    function photoFailed(img) {
+        if (!img || !img.parentNode) return;
+        var sil = img.getAttribute("data-sil") || "";
+        var box = document.createElement("div");
+        box.className = "photo-empty photo-failed";
+        box.setAttribute("role", "img");
+        box.setAttribute("aria-label", t("photo_failed"));
+        box.innerHTML = '<span class="pe-sil" aria-hidden="true">' + sil + "</span>" +
+            '<span class="pe-note">' + t("photo_failed") + "</span>";
+        img.parentNode.replaceChild(box, img);
+    }
+
+    // Same rule for the small tiles: never claim a car has no photo when the load failed.
     function fixThumbs(root) {
         if (!root) return;
-        root.querySelectorAll(".act-thumb img").forEach(function (img) {
-            function fallback() {
-                var host = img.parentNode;
-                if (!host || host.querySelector(".act-sil")) return;
-                host.innerHTML = host.getAttribute("data-sil") || "";
-            }
+        root.querySelectorAll(".act-thumb img, .lc-photo img, .photo img").forEach(function (img) {
+            function fallback() { photoFailed(img); }
             if (img.complete && img.naturalWidth === 0) fallback();
             else img.addEventListener("error", fallback);
         });
