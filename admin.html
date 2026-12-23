@@ -100,7 +100,7 @@ document.addEventListener("DOMContentLoaded", function () {
   // The owner page follows the site's language. Arabic is the source text; this map
   // is the English side of every label, section title, table header and status word.
   var EN = {
-    "لوحة المالك": "Owner",
+    "لوحة المالك": "Owner", "سجّل الدخول بحساب المالك لعرض هذه الصفحة.": "Sign in with the owner account to see this page.",
     "لوحة الموقع": "Site dashboard",
     "كل حساب سجّل في الموقع، وماذا فعل.": "Every account that signed up, and what it did.",
     "الحسابات": "Accounts", "البحث": "Search", "تغيّر الأسعار": "Price changes",
@@ -173,7 +173,7 @@ document.addEventListener("DOMContentLoaded", function () {
   }
   function fmtTime(ts) {
     if (!ts) return "—";
-    try { return new Date(ts).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" }); } catch (e) { return ""; }
+    try { return new Date(ts).toLocaleTimeString(document.documentElement.lang === "en" ? "en-GB" : "ar-EG", { hour: "2-digit", minute: "2-digit" }); } catch (e) { return ""; }
   }
   function money(n) {
     if (n == null) return "—";
@@ -289,7 +289,7 @@ document.addEventListener("DOMContentLoaded", function () {
       var qzList = qz.length ? '<ul>' + qz.map(function (x) { return line((x.top_car_slug || "بدون نتيجة"), x.created_at); }).join("") + '</ul>' : '<p class="admin-empty">لم يكمل اختباراً.</p>';
       var alList = al.length ? '<ul>' + al.map(function (x) { return '<li><span>' + esc(x.car_id) + (x.active ? " · مفعّل" : " · موقوف") + '</span><span class="when">' + when(x.created_at) + '</span></li>'; }).join("") + '</ul>' : '<p class="admin-empty">لا تنبيهات سعر.</p>';
       box.innerHTML =
-        '<h3>نشاط ' + esc(email) + '</h3>' +
+        '<h3>' + (document.documentElement.lang === "en" ? "Activity: " : "نشاط ") + esc(email) + '</h3>' +
         '<div class="admin-kpis">' +
           '<div class="admin-kpi"><b>' + act.length + '</b><span>حدث</span></div>' +
           '<div class="admin-kpi"><b>' + saved.length + '</b><span>محفوظة</span></div>' +
