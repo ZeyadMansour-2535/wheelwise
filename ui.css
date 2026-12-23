@@ -824,6 +824,10 @@ html[data-theme="light"] .price-field .stepper button { background: #FFFFFF; col
 .list-card .lc-photo .photo-empty .pe-note,
 .list-card .lc-photo .photo-empty .pe-model { display: none; }
 .list-card .lc-photo .photo-empty .pe-sil svg { width: 58px; opacity: .42; }
+/* A photo that failed to load keeps the tile but says so, instead of claiming there is none. */
+.list-card .lc-photo .photo-empty.photo-failed .pe-note {
+    display: block; font-size: 0.62rem; line-height: 1.25; text-align: center; padding: 0 8px; color: var(--muted);
+}
 
 .photo-slot-sil { display: block; color: var(--muted); }
 .photo-slot-sil svg { width: 132px; height: auto; display: block; margin: 0 auto; fill: currentColor; opacity: .45; }
