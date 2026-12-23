@@ -45,7 +45,7 @@ function withSpamLine(html: string): string {
   return html.indexOf('لو ما لقيت هذه الرسالة') >= 0 ? html : html + SPAM_LINE;
 }
 
-async function smtpSend(to: string, subject: string, html: string) {
+async function smtpSend(to: string, subject: string, html: string, messageId: string): Promise<string> {
   html = withSpamLine(html);
   const user = FROM;
   const pass = Deno.env.get("SMTP_PASS")!;
@@ -88,12 +88,14 @@ async function smtpSend(to: string, subject: string, html: string) {
     await cmd("DATA", "354");
     const subj = "=?UTF-8?B?" + btoa(unescape(encodeURIComponent(subject))) + "?=";
     const head = ["From: WheelWise <" + user + ">", "To: " + to, "Subject: " + subj,
+      "Message-ID: " + messageId, "Date: " + new Date().toUTCString(),
       "MIME-Version: 1.0", "Content-Type: text/html; charset=UTF-8", "Content-Transfer-Encoding: base64"];
     const payload = head.join("\r\n") + "\r\n\r\n" + btoa(unescape(encodeURIComponent(html))) + "\r\n.";
     await conn.write(enc.encode(payload + "\r\n"));
     const done = await reply();
     if (!done.startsWith("250")) throw new Error("data -> " + done.trim().slice(0, 120));
     try { await conn.write(enc.encode("QUIT\r\n")); } catch (_) {}
+    return done.trim().slice(0, 200);
   } finally {
     try { conn.close(); } catch (_) {}
   }
@@ -156,16 +158,29 @@ async function run() {
     const last = hist[hist.length - 1];
     const prev = hist.length > 1 ? Number(hist[hist.length - 2].price) : null;
     if (prev === null || Number(last.price) === prev) { skipped++; continue; }
+    // Quote the price from the same reading we compared, not the car's current column:
+    // when those two drift the sentence reads "now X, was X", which is nonsense.
+    const shown = { ...c, price_egp: Number(last.price) };
     const changeId = c.id + ":" + last.checked_on + ":" + last.price;
     let claimed = false;
     try { claimed = (await rest("rpc/claim_alert_change", { method: "POST", body: JSON.stringify({ p_alert_id: a.id, p_change_id: changeId }) })) === true; } catch (_) { failed++; continue; }
     if (!claimed) { skipped++; continue; }
     try {
-      await smtpSend(a.email, "\u062a\u063a\u064a\u0651\u0631 \u0633\u0639\u0631 " + [c.make, c.model, c.model_year].filter(Boolean).join(" ") + " - WheelWise", body(a, c, prev));
+      // A Message-ID we choose, so the row in our log and the message in the inbox
+      // can be tied together afterwards.
+      const msgId = "<alert." + changeId.replace(/[^A-Za-z0-9]+/g, "-") + "@wheelwise.weblet.tech>";
+      const accepted = await smtpSend(a.email, "\u062a\u063a\u064a\u0651\u0631 \u0633\u0639\u0631 " + [c.make, c.model, c.model_year].filter(Boolean).join(" ") + " - WheelWise", body(a, shown, prev), msgId);
+      try {
+        await rest("price_alert_log?alert_id=eq." + a.id + "&change_id=eq." + encodeURIComponent(changeId), {
+          method: "PATCH",
+          headers: { Prefer: "return=minimal" },
+          body: JSON.stringify({ smtp_id: msgId + " | " + accepted }),
+        });
+      } catch (_) { /* the mail is out; a failed note must not fail the send */ }
       sent++;
       if (a.user_id) {
         const chat = await tgChatFor(a.user_id);
-        if (chat) { try { await tgSend(chat, tgText(c, prev)); } catch (_) { } }
+        if (chat) { try { await tgSend(chat, tgText(shown, prev)); } catch (_) { } }
       }
     } catch (e) { failed++; lastErr = String(e && (e.message || e)); }
   }
