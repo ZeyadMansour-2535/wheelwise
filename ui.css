@@ -190,6 +190,12 @@ html[dir="rtl"] .chev { transform: scaleX(-1); }
 .cmp-table .cmp-price { font-family: var(--font-display); font-weight: 600; margin-top: 4px; }
 .cmp-table tbody th { color: var(--muted); font-weight: 500; width: 22%; white-space: nowrap; }
 .cmp-scroll { overflow-x: auto; }
+/* On a phone the table scrolls sideways; keep the row labels in view so a value can
+   always be read against the spec it belongs to. */
+.cmp-table tbody th {
+    position: sticky; inset-inline-start: 0; background: var(--bg, #fff); z-index: 2;
+}
+.cmp-table thead th:first-child { position: sticky; inset-inline-start: 0; background: var(--bg, #fff); z-index: 3; }
 @media (max-width: 760px) {
     .cmp-table { min-width: 620px; }
 }
