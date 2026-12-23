@@ -274,6 +274,7 @@
         document.getElementById("fbSend").addEventListener("click", sendFeedback);
     }
     function showFeedback() {
+        if (state.user) return;          // the existing accounts never get the prompt
         if (fbSentRecently()) return;
         if (document.getElementById("fbBox")) return;
         buildFeedback();
@@ -311,9 +312,15 @@
         }, function () { msg.textContent = t("fb_fail"); document.getElementById("fbSend").disabled = false; });
     }
     function startFeedbackLoop() {
+        if (state.user) return;
+        if (fbTimer) return;
         setTimeout(showFeedback, 12000);
-        if (fbTimer) clearInterval(fbTimer);
         fbTimer = setInterval(showFeedback, 60000);
+    }
+    function stopFeedbackLoop() {
+        if (fbTimer) { clearInterval(fbTimer); fbTimer = null; }
+        var b = document.getElementById("fbBox");
+        if (b) b.remove();
     }
 
     function renderChrome() {
@@ -331,7 +338,7 @@
                 '<span class="monogram">WW</span>' +
                 '<span class="wordmark">WheelWise</span>' +
                 '</a>' +
-                '<span class="trial-badge">' + t("trial_badge") + '</span>' +
+                (showTrialUi() ? '<span class="trial-badge">' + t("trial_badge") + '</span>' : '') +
                 '<button class="menu-btn" type="button" id="menuBtn" aria-expanded="false" aria-controls="navLinks" aria-label="' + t("menu") + '">' +
                 '<span></span><span></span><span></span></button>' +
                 '<nav class="nav-links" id="navLinks">' +
@@ -388,7 +395,26 @@
     /* ---------------- database ---------------- */
 
     var client = null;
-    var state = { user: null, ready: null };
+    var state = { user: null, ready: null, authDone: false };
+
+    // A Supabase session in localStorage means this browser is very likely signed in.
+    // Read it synchronously so the trial badge never flashes for the accounts that
+    // were here before the trial; authReady() then confirms or corrects it.
+    var LIKELY_SIGNED_IN = (function () {
+        try {
+            for (var i = 0; i < localStorage.length; i++) {
+                var k = localStorage.key(i);
+                if (k && /^sb-.*-auth-token$/.test(k)) return true;
+            }
+        } catch (e) { }
+        return false;
+    })();
+
+    function showTrialUi() {
+        if (state.user) return false;
+        if (LIKELY_SIGNED_IN && !state.authDone) return false;
+        return true;
+    }
 
     function db() {
         if (!client) {
@@ -496,8 +522,9 @@
         if (state.ready) return state.ready;
         state.ready = db().auth.getSession().then(function (res) {
             state.user = (res.data && res.data.session && res.data.session.user) || null;
+            state.authDone = true;
             return state.user;
-        }).catch(function () { return null; });
+        }).catch(function () { state.authDone = true; return null; });
         return state.ready;
     }
 
@@ -953,11 +980,12 @@
             if (opts.render) opts.render();
         });
         onAuth(function () {
+            if (state.user) stopFeedbackLoop(); else startFeedbackLoop();
             if (opts.render) opts.render();
         });
+        authReady().then(function (u) { if (!u) startFeedbackLoop(); });
         // Every page re-renders its own text when the language changes, otherwise JS-built
         // strings (counts, badges, meta lines) stay in the language the page was loaded in.
-        startFeedbackLoop();
         onLang(function () {
             if (opts.lang) { try { opts.lang(); } catch (e) { } }
             if (opts.render) { try { opts.render(); } catch (e) { } }
