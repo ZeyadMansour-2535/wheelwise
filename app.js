@@ -245,7 +245,7 @@
     // GitHub Pages caches the HTML for ten minutes, so a visitor can sit on an old
     // build after a push. Compare the deployed build once per session and reload
     // once if it moved.
-    var BUILD = "20261223-013";
+    var BUILD = "20261223-014";
     function checkBuild() {
         try {
             fetch("version.json?t=" + Date.now(), { cache: "no-store" })
@@ -571,7 +571,10 @@
                 if (res.error) throw new Error(res.error.message);
                 var rows = res.data || [];
                 return slugs.map(function (s) { return rows.filter(function (r) { return r.slug === s; })[0]; }).filter(Boolean);
-            });
+            })
+            // The compare table shows a photo per car, so it needs the same storage link
+            // the browse list gets. Without this every compared car showed "no photo".
+            .then(function (rows) { return attachHeroes(rows); });
     }
 
     /* ---------------- accounts ---------------- */
