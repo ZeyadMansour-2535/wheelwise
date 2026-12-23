@@ -241,6 +241,28 @@
         if (m) m.setAttribute("content", currentTheme() === "light" ? "#F5F5F4" : "#08090A");
     }
 
+    /* ---------------- visitor counter ---------------- */
+    // One row per browser per day, written by the site itself: no third-party script,
+    // no personal data. The random id lives only in this browser.
+    var VID_KEY = "ww-vid";
+    function visitorId() {
+        try {
+            var v = localStorage.getItem(VID_KEY);
+            if (!v || v.length < 8 || v.length > 60) {
+                v = "v" + Math.random().toString(36).slice(2, 12) + Date.now().toString(36);
+                localStorage.setItem(VID_KEY, v);
+            }
+            return v;
+        } catch (e) { return null; }
+    }
+    function countVisit() {
+        var v = visitorId();
+        if (!v) return;
+        try {
+            db().rpc("record_visit", { p_visitor: v }).then(function () { }, function () { });
+        } catch (e) { }
+    }
+
     /* ---------------- trial feedback ---------------- */
     var FB_KEY = "ww-fb-sent-at";
     var fbTimer = null;
@@ -966,6 +988,7 @@
 
     function mount(opts) {
         applySystemTheme();
+        countVisit();
         try { authReady().then(function (u) { if (!u) setTimeout(showWelcome, 1200); }); } catch (e) { }
         opts = opts || {};
         applyDirection();
