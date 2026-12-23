@@ -245,7 +245,7 @@
     // GitHub Pages caches the HTML for ten minutes, so a visitor can sit on an old
     // build after a push. Compare the deployed build once per session and reload
     // once if it moved.
-    var BUILD = "20261223-011";
+    var BUILD = "20261223-012";
     function checkBuild() {
         try {
             fetch("version.json?t=" + Date.now(), { cache: "no-store" })
@@ -966,13 +966,18 @@
             g.officialMin = off.length ? Math.min.apply(null, off) : null;
             g.officialMax = off.length ? Math.max.apply(null, off) : null;
             g.trimCount = g.trims.length;
-            g.rep = g.trims.filter(function (x) { return x.image_path; })[0] || g.trims[0];
+            // The photo a visitor sees is hero_url (the storage link). image_path is the
+            // local scrape and is off; picking the representative by it left the home
+            // page's cards without any photo at all.
+            g.rep = g.trims.filter(function (x) { return x.hero_url; })[0] ||
+                g.trims.filter(function (x) { return x.image_path; })[0] || g.trims[0];
             g.body_type = firstOf(g.trims, "body_type");
             g.fuel_type = firstOf(g.trims, "fuel_type");
             g.transmission = firstOf(g.trims, "transmission");
             g.seats = firstOf(g.trims, "seats");
             g.slug = g.rep.slug;
             g.image_path = g.rep.image_path;
+            g.hero_url = g.rep.hero_url;
             g.price_egp = g.minPrice;
             return g;
         });
