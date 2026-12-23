@@ -116,17 +116,24 @@ async function botToken(): Promise<string> {
   } catch (_) { /* fall through to the environment */ }
   return (Deno.env.get("TG_BOT_TOKEN") || "").trim();
 }
-async function tgSend(chat: number, text: string): Promise<boolean> {
+type TgResult = { ok: boolean; status: number; body: string; messageId: string | null; tokenLen: number };
+async function tgSend(chat: number, text: string): Promise<TgResult> {
   const BOT = await botToken();
-  if (!BOT) return false;
+  if (!BOT) return { ok: false, status: 0, body: "no bot token (database row and TG_BOT_TOKEN both empty)", messageId: null, tokenLen: 0 };
   try {
     const r = await fetch("https://api.telegram.org/bot" + BOT + "/sendMessage", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ chat_id: chat, text, disable_web_page_preview: true }),
     });
-    return r.ok;
-  } catch (_) { return false; }
+    const raw = await r.text();
+    let messageId: string | null = null;
+    try { const j = JSON.parse(raw); if (j && j.result && j.result.message_id) messageId = String(j.result.message_id); } catch (_) { }
+    // The token is a secret: never let it reach the database through an error body.
+    return { ok: r.ok, status: r.status, body: raw.split(BOT).join("[token]").slice(0, 400), messageId, tokenLen: BOT.length };
+  } catch (e) {
+    return { ok: false, status: -1, body: String(e && (e.message || e)).split(BOT).join("[token]").slice(0, 400), messageId: null, tokenLen: BOT.length };
+  }
 }
 async function tgChatFor(userId: string): Promise<number | null> {
   try {
@@ -180,7 +187,15 @@ async function run() {
       sent++;
       if (a.user_id) {
         const chat = await tgChatFor(a.user_id);
-        if (chat) { try { await tgSend(chat, tgText(shown, prev)); } catch (_) { } }
+        let tg: TgResult = { ok: false, status: 0, body: chat ? "" : "no linked telegram chat for this user", messageId: null, tokenLen: 0 };
+        if (chat) { try { tg = await tgSend(chat, tgText(shown, prev)); } catch (e) { tg = { ok: false, status: -1, body: String(e).slice(0, 200), messageId: null, tokenLen: 0 }; } }
+        try {
+          await rest("price_alert_log?alert_id=eq." + a.id + "&change_id=eq." + encodeURIComponent(changeId), {
+            method: "PATCH",
+            headers: { Prefer: "return=minimal" },
+            body: JSON.stringify({ tg_status: tg.status, tg_body: tg.body, tg_message_id: tg.messageId }),
+          });
+        } catch (_) { /* the mail is out; a failed note must not fail the send */ }
       }
     } catch (e) { failed++; lastErr = String(e && (e.message || e)); }
   }
