@@ -656,7 +656,7 @@ async function fetchAllSayaratRows() {
 // second worker gets false and nothing goes out twice. A failure here is recorded and
 // swallowed: it must never break the price run.
 
-const SITE = "https://zeyadmansour-2535.github.io/wheelwise";
+const SITE = "https://wheelwise.weblet.tech";
 const alertFrom = () => Deno.env.get("SMTP_USER") || "wheelwise.eg@gmail.com";
 const egp = (v) => (Number(v) || 0).toLocaleString("en-US");
 

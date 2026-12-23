@@ -3,7 +3,7 @@
 const SB = Deno.env.get("SUPABASE_URL")!;
 const KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const FROM = Deno.env.get("SMTP_USER") || "wheelwise.eg@gmail.com";
-const SITE = "https://zeyadmansour-2535.github.io/wheelwise";
+const SITE = "https://wheelwise.weblet.tech";
 const H = { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" };
 async function rest(p: string, init: RequestInit = {}) {
   const r = await fetch(SB + "/rest/v1/" + p, { ...init, headers: { ...H, ...(init.headers || {}) } });
