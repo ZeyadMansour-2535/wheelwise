@@ -298,8 +298,12 @@
             ua: String(navigator.userAgent || "").slice(0, 200)
         };
         document.getElementById("fbSend").disabled = true;
-        db().from("feedback").insert(row).then(function (r) {
-            if (r.error) { msg.textContent = t("fb_fail"); document.getElementById("fbSend").disabled = false; return; }
+        // The function stores the review and mails it to the owner in one step.
+        fetch(window.WW_CONFIG.supabaseUrl + "/functions/v1/ww-feedback", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", apikey: window.WW_CONFIG.supabaseAnonKey },
+            body: JSON.stringify(row)
+        }).then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); }).then(function () {
             try { localStorage.setItem(FB_KEY, String(Date.now())); } catch (e) { }
             msg.textContent = t("fb_thanks");
             el.value = "";
