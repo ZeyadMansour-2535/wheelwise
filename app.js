@@ -896,6 +896,31 @@
             '<span class="pe-note">' + note + "</span></div>";
     }
 
+    // A photo that fails to load keeps the silhouette but says the photo did not load.
+    // Only a record with no photo at all may say there is no photo.
+    function photoFailed(img) {
+        if (!img || !img.parentNode) return;
+        // One retry as a plain image: no lazy loading, no stored attributes to inherit.
+        if (!img.getAttribute("data-retried") && img.getAttribute("src")) {
+            var again = document.createElement("img");
+            again.setAttribute("data-retried", "1");
+            again.setAttribute("alt", img.getAttribute("alt") || "");
+            again.setAttribute("data-sil", img.getAttribute("data-sil") || "");
+            again.onerror = function () { photoFailed(again); };
+            again.src = img.getAttribute("src");
+            img.parentNode.replaceChild(again, img);
+            return;
+        }
+        var sil = img.getAttribute("data-sil") || "";
+        var box = document.createElement("div");
+        box.className = "photo-empty photo-failed";
+        box.setAttribute("role", "img");
+        box.setAttribute("aria-label", t("photo_failed"));
+        box.innerHTML = '<span class="pe-sil" aria-hidden="true">' + sil + "</span>" +
+            '<span class="pe-note">' + t("photo_failed") + "</span>";
+        img.parentNode.replaceChild(box, img);
+    }
+
     function groupModels(cars) {
         var order = [], map = {};
         cars.forEach(function (car) {
@@ -1197,36 +1222,11 @@
             '<span class="act-car-price">' + W.fmtEGP(c.price_egp) + "</span></span></a>" + (extra || "");
     }
 
-    // A photo that fails to load keeps the silhouette but says the photo did not load.
-    // Only a record with no photo at all may say there is no photo.
-    function photoFailed(img) {
-        if (!img || !img.parentNode) return;
-        // One retry as a plain image: no lazy loading, no stored attributes to inherit.
-        if (!img.getAttribute("data-retried") && img.getAttribute("src")) {
-            var again = document.createElement("img");
-            again.setAttribute("data-retried", "1");
-            again.setAttribute("alt", img.getAttribute("alt") || "");
-            again.setAttribute("data-sil", img.getAttribute("data-sil") || "");
-            again.onerror = function () { photoFailed(again); };
-            again.src = img.getAttribute("src");
-            img.parentNode.replaceChild(again, img);
-            return;
-        }
-        var sil = img.getAttribute("data-sil") || "";
-        var box = document.createElement("div");
-        box.className = "photo-empty photo-failed";
-        box.setAttribute("role", "img");
-        box.setAttribute("aria-label", t("photo_failed"));
-        box.innerHTML = '<span class="pe-sil" aria-hidden="true">' + sil + "</span>" +
-            '<span class="pe-note">' + t("photo_failed") + "</span>";
-        img.parentNode.replaceChild(box, img);
-    }
-
     // Same rule for the small tiles: never claim a car has no photo when the load failed.
     function fixThumbs(root) {
         if (!root) return;
         root.querySelectorAll(".act-thumb img, .lc-photo img, .photo img").forEach(function (img) {
-            function fallback() { photoFailed(img); }
+            function fallback() { if (window.WW && window.WW.photoFailed) window.WW.photoFailed(img); }
             if (img.complete && img.naturalWidth === 0) fallback();
             else img.addEventListener("error", fallback);
         });
