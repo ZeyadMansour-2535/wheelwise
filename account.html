@@ -27,8 +27,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261223-016">
-<link rel="stylesheet" href="ui.css?v=20261223-016">
+<link rel="stylesheet" href="styles.css?v=20261223-018">
+<link rel="stylesheet" href="ui.css?v=20261223-018">
 <script>
 try { var l = localStorage.getItem("ww-lang"); if (l !== "ar" && l !== "en") { l = "en"; }
 document.documentElement.setAttribute("lang", l); document.documentElement.setAttribute("dir", l === "ar" ? "rtl" : "ltr"); } catch (e) { }
@@ -70,10 +70,10 @@ gtag('config', 'G-FV39ZT3L50');
       <p class="set-meta" id="profileMeta"></p>
     </div>
     <button type="button" class="set-edit" id="editBtn" aria-expanded="false" aria-controls="personal" data-i18n="acct_edit_details">Edit details</button>
-    <button type="button" class="btn btn-ghost" id="switchAcct" hidden>التبديل إلى الحساب الآخر</button>
-    <button type="button" class="btn btn-ghost" id="siteDetailsBtn" aria-expanded="false" aria-controls="siteDetails" hidden>تفاصيل الموقع</button>
+    <button type="button" class="btn btn-ghost" id="switchAcct" data-i18n="acct_switch" hidden>التبديل إلى الحساب الآخر</button>
+    <button type="button" class="btn btn-ghost" id="siteDetailsBtn" aria-expanded="false" aria-controls="siteDetails" data-i18n="sd_open" hidden>تفاصيل الموقع</button>
     <section class="site-details" id="siteDetails" hidden>
-      <h2 class="sd-title" id="siteDetailsTitle">تفاصيل الموقع</h2>
+      <h2 class="sd-title" id="siteDetailsTitle" data-i18n="sd_title">تفاصيل الموقع</h2>
       <div class="visit-stats" id="visitStats" hidden>
         <div class="vs-cell"><span class="vs-num" id="vsVisitorsTotal">…</span><span class="vs-lbl" id="vsVisitorsTotalLbl"></span></div>
         <div class="vs-cell"><span class="vs-num" id="vsVisitorsToday">…</span><span class="vs-lbl" id="vsVisitorsTodayLbl"></span></div>
@@ -81,7 +81,7 @@ gtag('config', 'G-FV39ZT3L50');
         <div class="vs-cell"><span class="vs-num" id="vsViewsToday">…</span><span class="vs-lbl" id="vsViewsTodayLbl"></span></div>
       </div>
       <a class="btn btn-ghost" id="adminLink" href="admin.html" data-i18n="admin_link" hidden>حسابات الموقع</a>
-      <h3 class="sd-sub" id="reviewsTitle">المراجعات</h3>
+      <h3 class="sd-sub" id="reviewsTitle" data-i18n="sd_reviews">المراجعات</h3>
       <div id="reviewsList"></div>
     </section>
     <button type="button" class="btn btn-ghost" id="tgLink" data-i18n="acct_tg_connect" hidden>ربط تلجرام</button>
@@ -209,8 +209,8 @@ gtag('config', 'G-FV39ZT3L50');
 
 <script src="vendor/supabase-js.js"></script>
 <script src="supabase-config.js?v=20261223-003"></script>
-<script src="i18n.js?v=20261223-016"></script>
-<script src="app.js?v=20261223-016"></script>
+<script src="i18n.js?v=20261223-018"></script>
+<script src="app.js?v=20261223-018"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
   var W = window.WW;
@@ -319,14 +319,14 @@ document.addEventListener("DOMContentLoaded", function () {
         W.db().from("feedback").select("name,message,page,email,created_at").order("created_at", { ascending: false }).limit(200)
           .then(function (r) {
             var rows = r.data || [];
-            if (!rows.length) { list.innerHTML = '<p class="muted">' + (document.documentElement.lang === "en" ? "No reviews yet." : "لا مراجعات بعد.") + '</p>'; return; }
+            if (!rows.length) { list.innerHTML = '<p class="muted">' + W.t("reviews_none") + '</p>'; return; }
             list.innerHTML = '<ul class="reviews-list">' + rows.map(function (x) {
               var when = W.fmtDate(String(x.created_at).slice(0, 10));
               return '<li><p class="rv-name">' + W.escapeHtml(x.name || (x.email || "—")) + '</p>' +
                 '<p class="rv-text">' + W.escapeHtml(x.message || "") + '</p>' +
                 '<p class="rv-when">' + W.escapeHtml(when) + ' · ' + W.escapeHtml(String(x.page || "")) + '</p></li>';
             }).join("") + '</ul>';
-          }, function () { list.innerHTML = '<p class="muted">' + (document.documentElement.lang === "en" ? "Could not load." : "تعذّر التحميل.") + '</p>'; });
+          }, function () { list.innerHTML = '<p class="muted">' + W.t("reviews_load_failed") + '</p>'; });
       });
     }
     // Visitor and page-view counts, from the site's own table. Owners only.
@@ -340,6 +340,7 @@ document.addEventListener("DOMContentLoaded", function () {
         $("vsViewsTodayLbl").textContent = vsEn() ? "Page views, today" : "مشاهدات الصفحات، اليوم";
       };
       vsLabels();
+      if (W.onLang) W.onLang(vsLabels);   // the four labels follow the language switch too
       W.db().rpc("site_stats").then(function (r) {
         var s = r.data || {};
         $("vsVisitorsTotal").textContent = W.fmtNum(s.visitors_total || 0);
