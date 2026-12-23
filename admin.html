@@ -61,7 +61,7 @@
   }
 </style>
 <script>
-try { var l = localStorage.getItem("ww-lang"); if (l !== "ar" && l !== "en") { l = "ar"; } document.documentElement.setAttribute("lang", l); document.documentElement.setAttribute("dir", l === "ar" ? "rtl" : "ltr"); } catch (e) { }
+try { var l = localStorage.getItem("ww-lang"); if (l !== "ar" && l !== "en") { l = "en"; } document.documentElement.setAttribute("lang", l); document.documentElement.setAttribute("dir", l === "ar" ? "rtl" : "ltr"); } catch (e) { }
 try { var st = localStorage.getItem("ww-theme"), sys = (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) ? "light" : "dark"; document.documentElement.setAttribute("data-theme", (st === "light" || st === "dark") ? st : sys); } catch (e) { }
 </script>
 </head>
