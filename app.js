@@ -245,7 +245,7 @@
     // GitHub Pages caches the HTML for ten minutes, so a visitor can sit on an old
     // build after a push. Compare the deployed build once per session and reload
     // once if it moved.
-    var BUILD = "20261223-012";
+    var BUILD = "20261223-013";
     function checkBuild() {
         try {
             fetch("version.json?t=" + Date.now(), { cache: "no-store" })
@@ -825,10 +825,15 @@
         return { ok: true, added: i < 0, count: list.length };
     }
 
+    // A clear has to survive a refresh: the account copy is deleted, and a marker keeps
+    // the next page load from reading the old list back out of the database.
+    var CMP_CLEARED = "ww-cmp-cleared";
     function compareClear() {
         writeList(COMPARE_KEY, []);
-        if (state.user) db().from("compare_items").delete().eq("user_id", state.user.id).then(function () { });
+        try { localStorage.setItem(CMP_CLEARED, String(Date.now())); } catch (e) { }
         renderChrome();
+        if (!state.user) return Promise.resolve();
+        return db().from("compare_items").delete().eq("user_id", state.user.id).then(function () { }, function () { });
     }
 
     function savedList() { return readList(SAVED_KEY); }
@@ -857,7 +862,14 @@
         if (!state.user) return Promise.resolve();
         var uid = state.user.id;
         var localCmp = compareList(), localSaved = savedList();
+        var clearedAt = 0;
+        try { clearedAt = Number(localStorage.getItem(CMP_CLEARED) || 0); } catch (e) { }
+        var justCleared = clearedAt > 0 && (Date.now() - clearedAt) < 120000;
+        if (justCleared) localCmp = [];
         var work = [];
+        // The delete on the compare page can be lost if the tab reloads; repeat it here so
+        // a cleared comparison cannot come back.
+        if (justCleared) work.push(db().from("compare_items").delete().eq("user_id", uid).then(function () { }, function () { }));
         localCmp.forEach(function (s) { work.push(db().from("compare_items").insert({ user_id: uid, car_slug: s }).then(function () { })); });
         localSaved.forEach(function (s) { work.push(db().from("saved_cars").insert({ user_id: uid, car_slug: s }).then(function () { })); });
         return Promise.all(work).catch(function () { }).then(function () {
@@ -866,7 +878,11 @@
                 db().from("saved_cars").select("car_slug").eq("user_id", uid)
             ]);
         }).then(function (res) {
-            if (res[0] && !res[0].error) writeList(COMPARE_KEY, (res[0].data || []).map(function (r) { return r.car_slug; }).slice(0, 3));
+            if (res[0] && !res[0].error) {
+                var fromAccount = (res[0].data || []).map(function (r) { return r.car_slug; }).slice(0, 3);
+                if (justCleared && !fromAccount.length) { try { localStorage.removeItem(CMP_CLEARED); } catch (e) { } }
+                writeList(COMPARE_KEY, justCleared ? [] : fromAccount);
+            }
             if (res[1] && !res[1].error) writeList(SAVED_KEY, (res[1].data || []).map(function (r) { return r.car_slug; }));
             renderChrome();
             for (var i = 0; i < syncHooks.length; i++) { try { syncHooks[i](); } catch (e) { } }
