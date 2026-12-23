@@ -25,8 +25,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261223-005">
-<link rel="stylesheet" href="ui.css?v=20261223-005">
+<link rel="stylesheet" href="styles.css?v=20261223-006">
+<link rel="stylesheet" href="ui.css?v=20261223-006">
 <script>
 try { var l = localStorage.getItem("ww-lang"); if (l !== "ar" && l !== "en") { l = "en"; }
 document.documentElement.setAttribute("lang", l); document.documentElement.setAttribute("dir", l === "ar" ? "rtl" : "ltr"); } catch (e) { }
@@ -66,18 +66,22 @@ gtag('config', 'G-FV39ZT3L50');
       <h1 id="profileName">…</h1>
       <p class="set-mail" id="profileEmail"></p>
       <p class="set-meta" id="profileMeta"></p>
-    <div class="reviews" id="reviewsBox" hidden><h3 id="reviewsTitle">المراجعات</h3><div id="reviewsList"></div></div>
     </div>
     <button type="button" class="set-edit" id="editBtn" aria-expanded="false" aria-controls="personal" data-i18n="acct_edit_details">Edit details</button>
-    <a class="btn btn-ghost" id="adminLink" href="admin.html" data-i18n="admin_link" hidden>حسابات الموقع</a>
     <button type="button" class="btn btn-ghost" id="switchAcct" hidden>التبديل إلى الحساب الآخر</button>
-    <button type="button" class="btn btn-ghost" id="reviewsBtn" hidden>المراجعات</button>
-    <div class="visit-stats" id="visitStats" hidden>
-      <div class="vs-cell"><span class="vs-num" id="vsVisitorsTotal">…</span><span class="vs-lbl" id="vsVisitorsTotalLbl"></span></div>
-      <div class="vs-cell"><span class="vs-num" id="vsVisitorsToday">…</span><span class="vs-lbl" id="vsVisitorsTodayLbl"></span></div>
-      <div class="vs-cell"><span class="vs-num" id="vsViewsTotal">…</span><span class="vs-lbl" id="vsViewsTotalLbl"></span></div>
-      <div class="vs-cell"><span class="vs-num" id="vsViewsToday">…</span><span class="vs-lbl" id="vsViewsTodayLbl"></span></div>
-    </div>
+    <button type="button" class="btn btn-ghost" id="siteDetailsBtn" aria-expanded="false" aria-controls="siteDetails" hidden>تفاصيل الموقع</button>
+    <section class="site-details" id="siteDetails" hidden>
+      <h2 class="sd-title" id="siteDetailsTitle">تفاصيل الموقع</h2>
+      <div class="visit-stats" id="visitStats" hidden>
+        <div class="vs-cell"><span class="vs-num" id="vsVisitorsTotal">…</span><span class="vs-lbl" id="vsVisitorsTotalLbl"></span></div>
+        <div class="vs-cell"><span class="vs-num" id="vsVisitorsToday">…</span><span class="vs-lbl" id="vsVisitorsTodayLbl"></span></div>
+        <div class="vs-cell"><span class="vs-num" id="vsViewsTotal">…</span><span class="vs-lbl" id="vsViewsTotalLbl"></span></div>
+        <div class="vs-cell"><span class="vs-num" id="vsViewsToday">…</span><span class="vs-lbl" id="vsViewsTodayLbl"></span></div>
+      </div>
+      <a class="btn btn-ghost" id="adminLink" href="admin.html" data-i18n="admin_link" hidden>حسابات الموقع</a>
+      <h3 class="sd-sub" id="reviewsTitle">المراجعات</h3>
+      <div id="reviewsList"></div>
+    </section>
     <button type="button" class="btn btn-ghost" id="tgLink" data-i18n="acct_tg_connect" hidden>ربط تلجرام</button>
     <p class="form-msg" id="tgMsg" role="status" hidden></p>
     <input type="file" id="photoInput" accept="image/jpeg,image/png,image/webp" hidden>
@@ -203,8 +207,8 @@ gtag('config', 'G-FV39ZT3L50');
 
 <script src="vendor/supabase-js.js"></script>
 <script src="supabase-config.js?v=20261223-003"></script>
-<script src="i18n.js?v=20261223-005"></script>
-<script src="app.js?v=20261223-005"></script>
+<script src="i18n.js?v=20261223-006"></script>
+<script src="app.js?v=20261223-006"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
   var W = window.WW;
@@ -299,13 +303,14 @@ document.addEventListener("DOMContentLoaded", function () {
       "66a55214-0c7c-4b92-9383-6959918b6480": "209126f5-fa1a-44d2-9f2d-2d22a398fe33",
       "209126f5-fa1a-44d2-9f2d-2d22a398fe33": "66a55214-0c7c-4b92-9383-6959918b6480"
     };
-    var rv = $("reviewsBtn");
+    var rv = $("siteDetailsBtn");
     if (rv) {
       rv.hidden = OWNERS.indexOf(user.id) < 0;
       if (OWNERS.indexOf(user.id) >= 0) rv.addEventListener("click", function () {
-        var box = $("reviewsBox");
+        var box = $("siteDetails");
         if (!box) return;
         box.hidden = !box.hidden;
+        rv.setAttribute("aria-expanded", box.hidden ? "false" : "true");
         if (box.hidden) return;
         var list = $("reviewsList");
         list.innerHTML = '<p class="muted">…</p>';

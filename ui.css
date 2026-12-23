@@ -895,6 +895,13 @@ html[data-theme="light"] .price-field .stepper button { background: #FFFFFF; col
 .qh-missing { color: var(--muted); }
 
 /* owner-only visitor and page-view counts */
+.site-details {
+  margin: 14px 0 6px; padding: 14px; border: 1px solid var(--line); border-radius: 14px;
+}
+.sd-title { font-size: 1.05rem; margin: 0 0 10px; }
+.sd-sub { font-size: 0.95rem; margin: 14px 0 8px; }
+.site-details .btn { margin: 6px 0; }
+
 .visit-stats {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px; margin: 12px 0 4px;
