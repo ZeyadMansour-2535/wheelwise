@@ -241,6 +241,26 @@
         if (m) m.setAttribute("content", currentTheme() === "light" ? "#F5F5F4" : "#08090A");
     }
 
+    /* ---------------- build check ---------------- */
+    // GitHub Pages caches the HTML for ten minutes, so a visitor can sit on an old
+    // build after a push. Compare the deployed build once per session and reload
+    // once if it moved.
+    var BUILD = "20261223-010";
+    function checkBuild() {
+        try {
+            fetch("version.json?t=" + Date.now(), { cache: "no-store" })
+                .then(function (r) { return r.ok ? r.json() : null; })
+                .then(function (j) {
+                    if (!j || !j.build || j.build === BUILD) return;
+                    if (sessionStorage.getItem("ww-reloaded") === "1") return;
+                    sessionStorage.setItem("ww-reloaded", "1");
+                    var q = new URLSearchParams(location.search);
+                    q.set("b", j.build);
+                    location.replace(location.pathname + "?" + q.toString() + location.hash);
+                }, function () { });
+        } catch (e) { }
+    }
+
     /* ---------------- visitor counter ---------------- */
     // One row per browser per day, written by the site itself: no third-party script,
     // no personal data. The random id lives only in this browser.
@@ -496,14 +516,19 @@
         return Promise.all(batches.map(function (batch) {
             return one(batch, 1).then(null, function () { photosUnavailable = true; return []; });
         })).then(function (lists) {
-            var map = {};
+            var map = {}, count = {};
             lists.forEach(function (data) {
                 data.forEach(function (r) {
                     var u = r.public_url || r.storage_path;
-                    if (u && !map[r.car_id]) map[r.car_id] = u;   // lowest visible position wins
+                    if (!u) return;
+                    if (!map[r.car_id]) map[r.car_id] = u;   // lowest visible position wins
+                    count[r.car_id] = (count[r.car_id] || 0) + 1;
                 });
             });
-            rows.forEach(function (r) { if (map[r.id]) r.hero_url = map[r.id]; });
+            rows.forEach(function (r) {
+                if (map[r.id]) r.hero_url = map[r.id];
+                r.photo_count = count[r.id] || 0;
+            });
             return rows;
         });
     }
@@ -1028,6 +1053,7 @@
     function mount(opts) {
         applySystemTheme();
         countVisit();
+        checkBuild();
         try { authReady().then(function (u) { if (!u) setTimeout(showWelcome, 1200); }); } catch (e) { }
         opts = opts || {};
         applyDirection();

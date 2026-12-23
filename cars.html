@@ -2,6 +2,8 @@
 <html lang="en" dir="ltr" translate="no" class="notranslate">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>All cars – WheelWise</title>
@@ -25,8 +27,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261223-009">
-<link rel="stylesheet" href="ui.css?v=20261223-009">
+<link rel="stylesheet" href="styles.css?v=20261223-010">
+<link rel="stylesheet" href="ui.css?v=20261223-010">
 <script>
 try { var l = localStorage.getItem("ww-lang"); if (l !== "ar" && l !== "en") { l = "en"; }
 document.documentElement.setAttribute("lang", l); document.documentElement.setAttribute("dir", l === "ar" ? "rtl" : "ltr"); } catch (e) { }
@@ -69,6 +71,7 @@ gtag('config', 'G-FV39ZT3L50');
     </div>
     </div>
     <select id="sort" aria-label="Sort">
+      <option value="photo" data-i18n="cars_sort_photo">Photos first</option>
       <option value="price-asc" data-i18n="cars_sort_price_asc">Price: low to high</option>
       <option value="price-desc" data-i18n="cars_sort_price_desc">Price: high to low</option>
       <option value="name" data-i18n="cars_sort_name">Model A-Z</option>
@@ -82,13 +85,13 @@ gtag('config', 'G-FV39ZT3L50');
 <div id="chrome-bottom"></div>
 <script src="vendor/supabase-js.js"></script>
 <script src="supabase-config.js?v=20261223-003"></script>
-<script src="i18n.js?v=20261223-009"></script>
-<script src="app.js?v=20261223-009"></script>
+<script src="i18n.js?v=20261223-010"></script>
+<script src="app.js?v=20261223-010"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
   var W = window.WW;
   var PAGE = 25;
-  var state = { q: "", make: "", body: "", fuel: "", seats: "", min: null, max: null, sort: "price-asc", page: 1 };
+  var state = { q: "", make: "", body: "", fuel: "", seats: "", min: null, max: null, sort: "photo", page: 1 };
   var all = [];
   var PRICE_FLOOR = null, PRICE_CEIL = null;
 
@@ -103,7 +106,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (state.seats) p.set("seats", state.seats);
     if (state.min !== null) p.set("min", String(state.min));
     if (state.max !== null) p.set("max", String(state.max));
-    if (state.sort && state.sort !== "price-asc") p.set("sort", state.sort);
+    if (state.sort && state.sort !== "photo") p.set("sort", state.sort);
     if (state.page > 1) p.set("page", String(state.page));
     return p;
   }
@@ -121,7 +124,7 @@ document.addEventListener("DOMContentLoaded", function () {
     var mn = p.get("min"), mx = p.get("max");
     state.min = (mn === null || mn === "") ? null : Number(mn);
     state.max = (mx === null || mx === "") ? null : Number(mx);
-    state.sort = p.get("sort") || "price-asc";
+    state.sort = p.get("sort") || "photo";
     state.page = Math.max(1, Number(p.get("page") || 1) || 1);
     document.getElementById("q").value = state.q;
     document.getElementById("f-make").value = state.make;
@@ -160,7 +163,15 @@ document.addEventListener("DOMContentLoaded", function () {
   }
   function sorted(rows) {
     var c = rows.slice();
-    if (state.sort === "price-asc") c.sort(function (a, b) { return (a.price_egp || 0) - (b.price_egp || 0); });
+    // Default order: cars with photos first, then the ones with more photos, then price.
+    // A car with no photo is never hidden, only placed after the photographed ones.
+    if (state.sort === "photo") c.sort(function (a, b) {
+      var pa = a.photo_count || 0, pb = b.photo_count || 0;
+      if ((pa > 0) !== (pb > 0)) return pb > 0 ? 1 : -1;
+      if (pa !== pb) return pb - pa;
+      return (a.price_egp || 0) - (b.price_egp || 0);
+    });
+    else if (state.sort === "price-asc") c.sort(function (a, b) { return (a.price_egp || 0) - (b.price_egp || 0); });
     else if (state.sort === "price-desc") c.sort(function (a, b) { return (b.price_egp || 0) - (a.price_egp || 0); });
     else c.sort(function (a, b) { return (a.make + a.model).localeCompare(b.make + b.model); });
     return c;
