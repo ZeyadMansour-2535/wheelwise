@@ -331,8 +331,8 @@ window.WW_I18N = {
 };
 
 // Late additions and dynamic prefixes.
-Object.assign(window.WW_I18N.en, { gb_auto: "automatic" });
-Object.assign(window.WW_I18N.ar, { gb_auto: "أوتوماتيكي" });
+Object.assign(window.WW_I18N.en, { "trial_badge": "Trial version", "fb_title": "Quick review?", "fb_lead": "This is a trial version. Tell us what is wrong or what you would change.", "fb_ph": "Write it here", "fb_name": "Your name", "fb_send": "Send", "fb_empty": "Write something first.", "fb_name_empty": "Add your name first.", "fb_thanks": "Thank you, it reached us.", "fb_fail": "Could not send. Try again.", "fb_close": "Close", "signup_closed": "Accounts are closed during the trial. Sign in if you already have one.", gb_auto: "automatic" });
+Object.assign(window.WW_I18N.ar, { "trial_badge": "نسخة تجريبية", "fb_title": "رأيك في دقيقة؟", "fb_lead": "دي نسخة تجريبية. قولّنا إيه الغلط أو إيه اللي تحبه يتغير.", "fb_ph": "اكتب هنا", "fb_name": "اسمك", "fb_send": "إرسال", "fb_empty": "اكتب حاجة الأول.", "fb_name_empty": "اكتب اسمك الأول.", "fb_thanks": "شكراً، وصلتنا.", "fb_fail": "تعذّر الإرسال. جرّب تاني.", "fb_close": "إغلاق", "signup_closed": "إنشاء الحسابات متوقف في النسخة التجريبية. سجّل الدخول لو عندك حساب.", gb_auto: "أوتوماتيكي" });
 
 
 Object.assign(window.WW_I18N.en, {

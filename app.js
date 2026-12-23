@@ -241,6 +241,77 @@
         if (m) m.setAttribute("content", currentTheme() === "light" ? "#F5F5F4" : "#08090A");
     }
 
+    /* ---------------- trial feedback ---------------- */
+    var FB_KEY = "ww-fb-sent-at";
+    var fbTimer = null;
+    function fbSentRecently() {
+        try {
+            var v = Number(localStorage.getItem(FB_KEY) || 0);
+            return v && (Date.now() - v) < 30 * 60 * 1000;
+        } catch (e) { return false; }
+    }
+    function buildFeedback() {
+        if (document.getElementById("fbBox")) return;
+        var box = document.createElement("div");
+        box.id = "fbBox";
+        box.className = "fb-box";
+        box.setAttribute("role", "dialog");
+        box.setAttribute("aria-label", t("fb_title"));
+        box.innerHTML =
+            '<button type="button" class="fb-close" id="fbClose" aria-label="' + t("fb_close") + '">×</button>' +
+            '<p class="fb-title">' + t("fb_title") + '</p>' +
+            '<p class="fb-lead">' + t("fb_lead") + '</p>' +
+            '<input type="text" id="fbName" maxlength="80" placeholder="' + t("fb_name") + '" autocomplete="name">' +
+            '<textarea id="fbText" rows="3" maxlength="2000" placeholder="' + t("fb_ph") + '"></textarea>' +
+            '<div class="fb-row"><button type="button" class="fb-send" id="fbSend">' + t("fb_send") + '</button>' +
+            '<span class="fb-msg" id="fbMsg"></span></div>';
+        document.body.appendChild(box);
+        if (state.user) {
+            var nm = document.getElementById("fbName");
+            if (nm) { try { nm.value = displayNameOf(state.user) || ""; } catch (e) { } }
+        }
+        document.getElementById("fbClose").addEventListener("click", function () { box.remove(); });
+        document.getElementById("fbSend").addEventListener("click", sendFeedback);
+    }
+    function showFeedback() {
+        if (fbSentRecently()) return;
+        if (document.getElementById("fbBox")) return;
+        buildFeedback();
+    }
+    function sendFeedback() {
+        var box = document.getElementById("fbBox");
+        if (!box) return;
+        var el = document.getElementById("fbText");
+        var msg = document.getElementById("fbMsg");
+        var text = String(el.value || "").trim();
+        var nameEl = document.getElementById("fbName");
+        var who = String((nameEl && nameEl.value) || "").trim();
+        if (!who) { msg.textContent = t("fb_name_empty"); if (nameEl) nameEl.focus(); return; }
+        if (!text) { msg.textContent = t("fb_empty"); return; }
+        var u = state.user;
+        var row = {
+            name: who.slice(0, 80),
+            message: text.slice(0, 2000),
+            page: location.pathname + location.search,
+            email: (u && u.email) || null,
+            user_id: (u && u.id) || null,
+            ua: String(navigator.userAgent || "").slice(0, 200)
+        };
+        document.getElementById("fbSend").disabled = true;
+        db().from("feedback").insert(row).then(function (r) {
+            if (r.error) { msg.textContent = t("fb_fail"); document.getElementById("fbSend").disabled = false; return; }
+            try { localStorage.setItem(FB_KEY, String(Date.now())); } catch (e) { }
+            msg.textContent = t("fb_thanks");
+            el.value = "";
+            setTimeout(function () { if (box.parentNode) box.remove(); }, 2200);
+        }, function () { msg.textContent = t("fb_fail"); document.getElementById("fbSend").disabled = false; });
+    }
+    function startFeedbackLoop() {
+        setTimeout(showFeedback, 12000);
+        if (fbTimer) clearInterval(fbTimer);
+        fbTimer = setInterval(showFeedback, 60000);
+    }
+
     function renderChrome() {
         applyThemeColor();
         var top = document.getElementById("chrome-top");
@@ -256,6 +327,7 @@
                 '<span class="monogram">WW</span>' +
                 '<span class="wordmark">WheelWise</span>' +
                 '</a>' +
+                '<span class="trial-badge">' + t("trial_badge") + '</span>' +
                 '<button class="menu-btn" type="button" id="menuBtn" aria-expanded="false" aria-controls="navLinks" aria-label="' + t("menu") + '">' +
                 '<span></span><span></span><span></span></button>' +
                 '<nav class="nav-links" id="navLinks">' +
@@ -881,6 +953,7 @@
         });
         // Every page re-renders its own text when the language changes, otherwise JS-built
         // strings (counts, badges, meta lines) stay in the language the page was loaded in.
+        startFeedbackLoop();
         onLang(function () {
             if (opts.lang) { try { opts.lang(); } catch (e) { } }
             if (opts.render) { try { opts.render(); } catch (e) { } }

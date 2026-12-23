@@ -893,3 +893,48 @@ html[data-theme="light"] .price-field .stepper button { background: #FFFFFF; col
 .qh-car { color: var(--accent-text); text-decoration: none; font-weight: 600; }
 .qh-car:hover { text-decoration: underline; }
 .qh-missing { color: var(--muted); }
+
+/* trial badge and the feedback box */
+.trial-badge {
+  display: inline-block; margin-inline-start: 10px; padding: 3px 9px;
+  border: 1px solid var(--line); border-radius: 999px;
+  font-size: 0.72rem; letter-spacing: 0.02em; color: var(--muted);
+  white-space: nowrap;
+}
+.fb-box {
+  position: fixed; inset-inline-end: 16px; inset-block-end: 16px; z-index: 60;
+  width: min(340px, calc(100vw - 32px));
+  background: var(--card, #fff); color: inherit;
+  border: 1px solid var(--line); border-radius: 14px;
+  box-shadow: 0 12px 32px rgba(0,0,0,.18);
+  padding: 14px 14px 12px; font-size: 0.9rem;
+}
+.fb-box .fb-close {
+  position: absolute; inset-inline-end: 8px; inset-block-start: 6px;
+  border: 0; background: none; font-size: 1.2rem; line-height: 1; cursor: pointer; color: var(--muted);
+}
+.fb-box .fb-title { margin: 0 0 4px; font-weight: 600; }
+.fb-box .fb-lead { margin: 0 0 8px; color: var(--muted); font-size: 0.82rem; }
+.fb-box input, .fb-box textarea {
+  width: 100%; box-sizing: border-box; margin-bottom: 8px;
+  font: inherit; font-size: 0.88rem; padding: 8px 10px;
+  border: 1px solid var(--line); border-radius: 9px; background: transparent; color: inherit;
+}
+.fb-box .fb-row { display: flex; align-items: center; gap: 10px; }
+.fb-box .fb-send {
+  font: inherit; font-size: 0.86rem; padding: 8px 16px; border: 0; border-radius: 9px;
+  background: #8b2f2f; color: #fff; cursor: pointer;
+}
+.fb-box .fb-send:disabled { opacity: .6; }
+.fb-box .fb-msg { font-size: 0.8rem; color: var(--muted); }
+@media (prefers-color-scheme: dark) { .fb-box { background: #121316; } }
+html[data-theme="dark"] .fb-box { background: #121316; }
+
+/* owner reviews list */
+.reviews { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px; }
+.reviews h3 { margin: 0 0 8px; font-size: 1rem; }
+.reviews-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.reviews-list li { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.reviews-list .rv-name { margin: 0 0 4px; font-weight: 600; font-size: 0.9rem; }
+.reviews-list .rv-text { margin: 0 0 6px; font-size: 0.9rem; white-space: pre-wrap; }
+.reviews-list .rv-when { margin: 0; color: var(--muted); font-size: 0.78rem; }

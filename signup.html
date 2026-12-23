@@ -25,8 +25,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261222-214">
-<link rel="stylesheet" href="ui.css?v=20261222-214">
+<link rel="stylesheet" href="styles.css?v=20261223-001">
+<link rel="stylesheet" href="ui.css?v=20261223-001">
 <script>
 try { var l = localStorage.getItem("ww-lang"); if (l !== "ar" && l !== "en") { l = "en"; }
 document.documentElement.setAttribute("lang", l); document.documentElement.setAttribute("dir", l === "ar" ? "rtl" : "ltr"); } catch (e) { }
@@ -47,6 +47,10 @@ gtag('config', 'G-FV39ZT3L50');
   <section class="auth-card">
     <div class="auth-mark">WW</div>
     <h1 data-i18n="auth_signup_title">Create your account</h1>
+    <div class="notice notice-trial" id="signupClosed" hidden>
+      <p data-i18n="signup_closed">Accounts are closed during the trial. Sign in if you already have one.</p>
+      <p><a class="btn btn-ghost" href="signin.html" data-i18n="auth_signin_cta">Sign in</a></p>
+    </div>
     <p class="lead" data-i18n="auth_signup_lead">Save cars, keep your quiz results and pick up where you left off.</p>
 
       <div class="auth-google-row">
@@ -111,9 +115,9 @@ gtag('config', 'G-FV39ZT3L50');
 </main>
 <div id="chrome-bottom"></div>
 <script src="vendor/supabase-js.js"></script>
-<script src="supabase-config.js?v=20261222-214"></script>
-<script src="i18n.js?v=20261222-214"></script>
-<script src="app.js?v=20261222-214"></script>
+<script src="supabase-config.js?v=20261223-001"></script>
+<script src="i18n.js?v=20261223-001"></script>
+<script src="app.js?v=20261223-001"></script>
 <script>
 
 document.addEventListener("DOMContentLoaded", function () {
@@ -148,7 +152,17 @@ document.addEventListener("DOMContentLoaded", function () {
     toggle.textContent = W.t(showing ? "auth_show" : "auth_hide");
     toggle.setAttribute("aria-pressed", showing ? "false" : "true");
   });
+  // The trial runs with accounts closed: the server refuses new signups too, this only
+  // stops people filling in a form that cannot work.
+  var SIGNUP_OPEN = false;
+  if (!SIGNUP_OPEN) {
+    var closed = $("signupClosed");
+    if (closed) closed.hidden = false;
+    var f = $("authForm");
+    if (f) f.hidden = true;
+  }
   var g = $("googleBtn");
+  if (g && !SIGNUP_OPEN) { g.hidden = true; }
   if (g) {
     var on = W.googleEnabled();
     g.disabled = !on;
