@@ -27,8 +27,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261223-018">
-<link rel="stylesheet" href="ui.css?v=20261223-018">
+<link rel="stylesheet" href="styles.css?v=20261223-019">
+<link rel="stylesheet" href="ui.css?v=20261223-019">
 <script>
 try { var l = localStorage.getItem("ww-lang"); if (l !== "ar" && l !== "en") { l = "en"; }
 document.documentElement.setAttribute("lang", l); document.documentElement.setAttribute("dir", l === "ar" ? "rtl" : "ltr"); } catch (e) { }
@@ -209,11 +209,15 @@ gtag('config', 'G-FV39ZT3L50');
 
 <script src="vendor/supabase-js.js"></script>
 <script src="supabase-config.js?v=20261223-003"></script>
-<script src="i18n.js?v=20261223-018"></script>
-<script src="app.js?v=20261223-018"></script>
+<script src="i18n.js?v=20261223-019"></script>
+<script src="app.js?v=20261223-019"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
   var W = window.WW;
+  // The page title follows the site language, like every other label on the page.
+  function applyTitle() { document.title = W.t("page_title_account"); }
+  applyTitle();
+  if (W.onLang) W.onLang(applyTitle);
   if (W.applyI18n) { try { W.applyI18n(document); } catch (e) { } }
   function $(id) { return document.getElementById(id); }
   function initials(name) {
@@ -305,29 +309,40 @@ document.addEventListener("DOMContentLoaded", function () {
       "66a55214-0c7c-4b92-9383-6959918b6480": "209126f5-fa1a-44d2-9f2d-2d22a398fe33",
       "209126f5-fa1a-44d2-9f2d-2d22a398fe33": "66a55214-0c7c-4b92-9383-6959918b6480"
     };
+    // The reviews list is drawn from a cached answer, so a language switch redraws it
+    // instead of leaving the words in the language they were fetched in.
+    var rvRows = null, rvFailed = false;
+    function renderReviews() {
+      var list = $("reviewsList");
+      if (!list) return;
+      if (rvFailed) { list.innerHTML = '<p class="muted">' + W.t("reviews_load_failed") + '</p>'; return; }
+      if (rvRows === null) { list.innerHTML = '<p class="muted">…</p>'; return; }
+      if (!rvRows.length) { list.innerHTML = '<p class="muted">' + W.t("reviews_none") + '</p>'; return; }
+      list.innerHTML = '<ul class="reviews-list">' + rvRows.map(function (x) {
+        var when = W.fmtDate(String(x.created_at).slice(0, 10));
+        return '<li><p class="rv-name">' + W.escapeHtml(x.name || (x.email || "—")) + '</p>' +
+          '<p class="rv-text">' + W.escapeHtml(x.message || "") + '</p>' +
+          '<p class="rv-when">' + W.escapeHtml(when) + ' · ' + W.escapeHtml(String(x.page || "")) + '</p></li>';
+      }).join("") + '</ul>';
+    }
     var rv = $("siteDetailsBtn");
     if (rv) {
       rv.hidden = OWNERS.indexOf(user.id) < 0;
-      if (OWNERS.indexOf(user.id) >= 0) rv.addEventListener("click", function () {
-        var box = $("siteDetails");
-        if (!box) return;
-        box.hidden = !box.hidden;
-        rv.setAttribute("aria-expanded", box.hidden ? "false" : "true");
-        if (box.hidden) return;
-        var list = $("reviewsList");
-        list.innerHTML = '<p class="muted">…</p>';
-        W.db().from("feedback").select("name,message,page,email,created_at").order("created_at", { ascending: false }).limit(200)
-          .then(function (r) {
-            var rows = r.data || [];
-            if (!rows.length) { list.innerHTML = '<p class="muted">' + W.t("reviews_none") + '</p>'; return; }
-            list.innerHTML = '<ul class="reviews-list">' + rows.map(function (x) {
-              var when = W.fmtDate(String(x.created_at).slice(0, 10));
-              return '<li><p class="rv-name">' + W.escapeHtml(x.name || (x.email || "—")) + '</p>' +
-                '<p class="rv-text">' + W.escapeHtml(x.message || "") + '</p>' +
-                '<p class="rv-when">' + W.escapeHtml(when) + ' · ' + W.escapeHtml(String(x.page || "")) + '</p></li>';
-            }).join("") + '</ul>';
-          }, function () { list.innerHTML = '<p class="muted">' + W.t("reviews_load_failed") + '</p>'; });
-      });
+      if (OWNERS.indexOf(user.id) >= 0) {
+        if (W.onLang) W.onLang(function () { renderReviews(); });
+        rv.addEventListener("click", function () {
+          var box = $("siteDetails");
+          if (!box) return;
+          box.hidden = !box.hidden;
+          rv.setAttribute("aria-expanded", box.hidden ? "false" : "true");
+          if (box.hidden) return;
+          renderReviews();
+          if (rvRows !== null || rvFailed) return;
+          W.db().from("feedback").select("name,message,page,email,created_at").order("created_at", { ascending: false }).limit(200)
+            .then(function (r) { rvRows = r.data || []; renderReviews(); },
+                  function () { rvFailed = true; renderReviews(); });
+        });
+      }
     }
     // Visitor and page-view counts, from the site's own table. Owners only.
     var vsBox = $("visitStats");

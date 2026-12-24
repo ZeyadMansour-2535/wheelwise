@@ -563,7 +563,7 @@ html[data-theme="light"] textarea::placeholder {
     margin: 0 0 4px; font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted);
 }
 .set-id h1 { margin: 0 0 4px; font-size: 26px; line-height: 1.2; }
-.set-mail { margin: 0; color: var(--muted); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.set-mail { margin: 0; color: var(--muted); font-size: 14px; overflow-wrap: anywhere; word-break: break-word; max-width: 100%; }
 .set-meta { margin: 6px 0 0; color: var(--muted); font-size: 12.5px; }
 
 .set-grid { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 24px; margin-top: 22px; align-items: start; }
@@ -913,12 +913,12 @@ html[data-theme="light"] .price-field .stepper button { background: #FFFFFF; col
 .site-details .btn { margin: 6px 0; }
 
 .visit-stats {
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
   gap: 10px; margin: 12px 0 4px;
 }
 .vs-cell { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
 .vs-num { display: block; font-size: 1.35rem; font-weight: 700; line-height: 1.2; }
-.vs-lbl { display: block; font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+.vs-lbl { display: block; font-size: 0.74rem; line-height: 1.25; color: var(--muted); margin-top: 2px; white-space: nowrap; }
 
 /* trial badge and the feedback box */
 .trial-badge {
