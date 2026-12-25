@@ -467,7 +467,7 @@
     }
 
     // Only the columns a list view needs: the table carries long text fields we do not use here.
-    var LIST_COLS = "id,slug,make,model,model_year,trim,price_egp,price_official_egp,price_market_egp,body_type,fuel_type,transmission,seats,image_path,use_cases,tech_level,budget_band,power_hp,summary,price_listing_status";
+    var LIST_COLS = "id,slug,make,model,model_year,trim,price_egp,price_official_egp,price_market_egp,body_type,fuel_type,transmission,seats,image_path,use_cases,tech_level,budget_band,power_hp,summary,price_listing_status,price_source_name";
 
     function cachedCars() {
         try {
