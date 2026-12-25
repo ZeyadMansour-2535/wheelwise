@@ -114,7 +114,11 @@ def page(c):
     dsc = dsc[:180].rsplit(" ", 1)[0] + "…"
     img0 = ims[0]["public_url"] if ims else BASE + "/img/og-default.png"
     wa = "https://wa.me/?text=" + name(c).replace(" ", "%20") + "%20" + "%s" % BASE
-    credits = "".join('<li>%s</li>' % photo_credit(im) for im in ims[:6]) or "<li>لا توجد صور منشورة.</li>"
+    # Every photo a visitor can open in the gallery gets its own credit line, in the
+    # same order as the gallery, so no visible photo is shown without attribution.
+    credits = "".join(
+        '<li><span class="attr-n" dir="ltr">%d</span> %s</li>' % (i, photo_credit(im))
+        for i, im in enumerate(ims, 1)) or "<li>لا توجد صور منشورة.</li>"
     src_line_ar = ("السعر من %s في %s، والمواصفات من %s في %s. السعر إرشادي وليس عرضاً للبيع."
                    % (esc(c.get("price_source_name") or "المصدر"), date(c.get("price_checked_on")),
                       esc(c.get("spec_source_name") or c.get("price_source_name") or "المصدر"), date(c.get("spec_checked_on") or c.get("price_checked_on"))))

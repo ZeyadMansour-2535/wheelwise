@@ -671,6 +671,7 @@ html[lang="ar"] .lang-ar, html[lang="en"] .lang-en { display: block; }
 .car-desc p { color: var(--muted); line-height: 1.9; font-size: 14.5px; margin: 0 0 14px; }
 .attr ul.attr-list { margin: 0; padding-inline-start: 18px; color: var(--muted); font-size: 12.5px; line-height: 1.9; }
 .attr ul.attr-list a { color: var(--accent-text); }
+.attr ul.attr-list .attr-n { display: inline-block; min-width: 1.7em; color: var(--muted); font-size: 11px; }
 .trend { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; }
 .trend li { display: grid; grid-template-columns: 92px 1fr auto; gap: 10px; align-items: center; font-size: 12.5px; color: var(--muted); }
 .trend .t-bar { height: 8px; border-radius: 999px; background: var(--bg-soft); overflow: hidden; }
