@@ -94,8 +94,10 @@ def main():
                 vals.append('(%s, %d, %s, %s, %s, date %s)' % (
                     q(slug), i, q(url), q(r['contactcars_trim_url']), q('contactcars.com'), q('2026-12-25')))
         else:
-            vals.append('(%s, 1, %s, null, %s, null)' % (
-                q(slug), q(SITE + r['image']), q('illustrative')))
+            # source_url records where the price came from; the image itself is ours, and the
+            # page suppresses the credit line for an illustrative image.
+            vals.append('(%s, 1, %s, %s, %s, null)' % (
+                q(slug), q(SITE + r['image']), q(r.get('price_source_url') or SITE), q('illustrative')))
     out.append('insert into public.car_images (car_id, position, public_url, source_url, source_name, read_on)')
     out.append('select c.id, v.pos, v.url, v.src, v.name, v.read_on')
     out.append('from (values')
