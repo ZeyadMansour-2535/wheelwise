@@ -41,3 +41,31 @@ same day, run this once and regenerate:
 Then refetch `images.json`, run `python3 gen4.py`, `python3 make_sitemap.py`, bump the asset
 version and push. The licensed Commons photos are unaffected: they are filtered separately by
 generation, recorded as `hidden_reason = 'generation_mismatch'`.
+
+## Photo intake rule (owner decision, 26 December 2026)
+
+No photo is visible on the site unless its **model and generation were confirmed**. A photo
+without evidence stays hidden and the car shows the silhouette panel. This is enforced in the
+database, not by habit: `car_images` carries `match_evidence`, `match_confirmed_on` and
+`match_confirmed_by`, and the constraint `car_images_match_evidence_required`
+(`check (hidden or match_evidence is not null)`) makes any insert or update that would publish
+an unevidenced photo fail.
+
+Every photo already in the table was grandfathered as `legacy_pre_rule` on 26 December 2026, the
+night of the wrong-photo sweep. Anything added after that date must carry real evidence.
+
+**How a photo gets confirmed** (one of these, recorded in `match_evidence`):
+
+| evidence | what the pipeline needs |
+| --- | --- |
+| `own_listing` | the photo was read off this exact trim's own listing page; `source_url` on the dealer or brand site |
+| `commons_file` | a Wikimedia Commons file page; the filename names the model, and any year in it is within two years of the trim |
+| `press_site` | a manufacturer or official importer press page for this model and generation |
+| `visual_review` | a person compared the photo with the model and generation, with `confirmed_by` and `evidence_note` saying what was compared |
+
+The only sanctioned way to add photos is `build/accept_photos.py`. It checks the evidence above,
+writes accepted rows visible with the evidence stamped, and writes anything that fails as
+`hidden = true, hidden_reason = 'unconfirmed'` so it cannot show a wrong photo and can be fixed
+later. Nothing is deleted, nothing is auto-published.
+
+    python3 accept_photos.py candidates.json > insert.sql   # review the SQL, then run it
