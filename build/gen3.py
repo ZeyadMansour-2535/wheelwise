@@ -2,7 +2,7 @@
 from gen2 import *
 import json, os
 
-V = "20261226-002"
+V = "20261226-003"
 BASE = "https://zeyadmansour-2535.github.io/wheelwise"
 HEAD_SCRIPT = '''<script>
 try { var l = localStorage.getItem("ww-lang"); if (l !== "ar" && l !== "en") { l = "en"; }
