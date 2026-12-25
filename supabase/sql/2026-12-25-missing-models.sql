@@ -4,239 +4,239 @@
 begin;
 
 insert into public.cars (slug, make, model, model_year, trim, price_egp, body_type, seats, transmission, fuel_type, engine_cc, power_hp, torque_nm, length_mm, width_mm, height_mm, boot_litres, price_source_name, price_source_url, price_checked_on, spec_source_name, spec_source_url, spec_checked_on, contactcars_trim_url)
-values ('fiat-e-ulysee-2026-lounge', 'Fiat', 'E-Ulysee', 2026, 'Lounge', 2790000, 'Van', 6, 'Single-Speed', 'Electric', null, 136, 270, 4956, 2010, 1890, 900, 'ContactCars', 'https://www.contactcars.com/en/new-cars/fiat-e_ulysee/1286c9cf15c6', '2026-12-25', 'ContactCars', 'https://www.contactcars.com/en/new-cars/fiat-e_ulysee/1286c9cf15c6', '2026-12-25', 'https://www.contactcars.com/en/new-cars/fiat-e_ulysee/1286c9cf15c6')
+values ('fiat-e-ulysee-2026-lounge', 'Fiat', 'E-Ulysee', 2026, 'Lounge', 2790000, 'van', 6, 'single-speed', 'electric', null, 136, 270, 4956, 2010, 1890, 900, 'ContactCars', 'https://www.contactcars.com/en/new-cars/fiat-e_ulysee/1286c9cf15c6', '2026-12-25', 'ContactCars', 'https://www.contactcars.com/en/new-cars/fiat-e_ulysee/1286c9cf15c6', '2026-12-25', 'https://www.contactcars.com/en/new-cars/fiat-e_ulysee/1286c9cf15c6')
 on conflict (slug) do nothing;
 
 insert into public.cars (slug, make, model, model_year, trim, price_egp, body_type, seats, transmission, fuel_type, engine_cc, power_hp, torque_nm, length_mm, width_mm, height_mm, boot_litres, price_source_name, price_source_url, price_checked_on, spec_source_name, spec_source_url, spec_checked_on, contactcars_trim_url)
-values ('genesis-electrified-g80-2027-dynamic-awd', 'Genesis', 'Electrified G80', 2027, 'Dynamic AWD', 3500000, 'Sedan', 5, 'Single-Speed', 'Electric', null, 370, 700, 5135, 1925, 1480, null, 'ContactCars', 'https://www.contactcars.com/en/new-cars/genesis-electrified_g80/62adf0d087cd', '2026-12-25', 'ContactCars', 'https://www.contactcars.com/en/new-cars/genesis-electrified_g80/62adf0d087cd', '2026-12-25', 'https://www.contactcars.com/en/new-cars/genesis-electrified_g80/62adf0d087cd')
+values ('genesis-electrified-g80-2027-dynamic-awd', 'Genesis', 'Electrified G80', 2027, 'Dynamic AWD', 3500000, 'sedan', 5, 'single-speed', 'electric', null, 370, 700, 5135, 1925, 1480, null, 'ContactCars', 'https://www.contactcars.com/en/new-cars/genesis-electrified_g80/62adf0d087cd', '2026-12-25', 'ContactCars', 'https://www.contactcars.com/en/new-cars/genesis-electrified_g80/62adf0d087cd', '2026-12-25', 'https://www.contactcars.com/en/new-cars/genesis-electrified_g80/62adf0d087cd')
 on conflict (slug) do nothing;
 
 insert into public.cars (slug, make, model, model_year, trim, price_egp, body_type, seats, transmission, fuel_type, engine_cc, power_hp, torque_nm, length_mm, width_mm, height_mm, boot_litres, price_source_name, price_source_url, price_checked_on, spec_source_name, spec_source_url, spec_checked_on, contactcars_trim_url)
-values ('genesis-electrified-g80-2027-advanced-awd', 'Genesis', 'Electrified G80', 2027, 'Advanced AWD', 4100000, 'Sedan', 4, 'Single-Speed', 'Electric', null, 370, 700, 5135, 1925, 1480, null, 'ContactCars', 'https://www.contactcars.com/en/new-cars/genesis-electrified_g80/00161d6505e8', '2026-12-25', 'ContactCars', 'https://www.contactcars.com/en/new-cars/genesis-electrified_g80/00161d6505e8', '2026-12-25', 'https://www.contactcars.com/en/new-cars/genesis-electrified_g80/00161d6505e8')
+values ('genesis-electrified-g80-2027-advanced-awd', 'Genesis', 'Electrified G80', 2027, 'Advanced AWD', 4100000, 'sedan', 4, 'single-speed', 'electric', null, 370, 700, 5135, 1925, 1480, null, 'ContactCars', 'https://www.contactcars.com/en/new-cars/genesis-electrified_g80/00161d6505e8', '2026-12-25', 'ContactCars', 'https://www.contactcars.com/en/new-cars/genesis-electrified_g80/00161d6505e8', '2026-12-25', 'https://www.contactcars.com/en/new-cars/genesis-electrified_g80/00161d6505e8')
 on conflict (slug) do nothing;
 
 insert into public.cars (slug, make, model, model_year, trim, price_egp, body_type, seats, transmission, fuel_type, engine_cc, power_hp, torque_nm, length_mm, width_mm, height_mm, boot_litres, price_source_name, price_source_url, price_checked_on, spec_source_name, spec_source_url, spec_checked_on, contactcars_trim_url)
-values ('genesis-electrified-g80-2027-performance-awd', 'Genesis', 'Electrified G80', 2027, 'Performance AWD', 4250000, 'Sedan', 4, 'Single-Speed', 'Electric', null, 370, 700, 5135, 1925, 1480, null, 'ContactCars', 'https://www.contactcars.com/en/new-cars/genesis-electrified_g80/c844f469c545', '2026-12-25', 'ContactCars', 'https://www.contactcars.com/en/new-cars/genesis-electrified_g80/c844f469c545', '2026-12-25', 'https://www.contactcars.com/en/new-cars/genesis-electrified_g80/c844f469c545')
+values ('genesis-electrified-g80-2027-performance-awd', 'Genesis', 'Electrified G80', 2027, 'Performance AWD', 4250000, 'sedan', 4, 'single-speed', 'electric', null, 370, 700, 5135, 1925, 1480, null, 'ContactCars', 'https://www.contactcars.com/en/new-cars/genesis-electrified_g80/c844f469c545', '2026-12-25', 'ContactCars', 'https://www.contactcars.com/en/new-cars/genesis-electrified_g80/c844f469c545', '2026-12-25', 'https://www.contactcars.com/en/new-cars/genesis-electrified_g80/c844f469c545')
 on conflict (slug) do nothing;
 
 insert into public.cars (slug, make, model, model_year, trim, price_egp, body_type, seats, transmission, fuel_type, engine_cc, power_hp, torque_nm, length_mm, width_mm, height_mm, boot_litres, price_source_name, price_source_url, price_checked_on, spec_source_name, spec_source_url, spec_checked_on, contactcars_trim_url)
-values ('kia-pv5-2026-elite', 'Kia', 'PV5', 2026, 'Elite', 2550000, 'Van', 7, null, 'Electric', null, null, null, 4695, 1895, 1905, null, 'ContactCars', 'https://www.contactcars.com/en/new-cars/kia-pv5/9416882617e7', '2026-12-25', 'ContactCars', 'https://www.contactcars.com/en/new-cars/kia-pv5/9416882617e7', '2026-12-25', 'https://www.contactcars.com/en/new-cars/kia-pv5/9416882617e7')
+values ('kia-pv5-2026-elite', 'Kia', 'PV5', 2026, 'Elite', 2550000, 'van', 7, null, 'electric', null, null, null, 4695, 1895, 1905, null, 'ContactCars', 'https://www.contactcars.com/en/new-cars/kia-pv5/9416882617e7', '2026-12-25', 'ContactCars', 'https://www.contactcars.com/en/new-cars/kia-pv5/9416882617e7', '2026-12-25', 'https://www.contactcars.com/en/new-cars/kia-pv5/9416882617e7')
 on conflict (slug) do nothing;
 
 insert into public.cars (slug, make, model, model_year, trim, price_egp, body_type, seats, transmission, fuel_type, engine_cc, power_hp, torque_nm, length_mm, width_mm, height_mm, boot_litres, price_source_name, price_source_url, price_checked_on, spec_source_name, spec_source_url, spec_checked_on, contactcars_trim_url)
-values ('jmc-boarding-2026-diesel-15', 'JMC', 'Boarding', 2026, 'Diesel 1.5', 735000, 'SUV', 2, 'Manual', 'Petrol', 2771, 77, 172, 5012, 1690, 1645, 1342, 'ContactCars', 'https://www.contactcars.com/en/new-cars/jmc-boarding/3ce3103b2f57', '2026-12-25', 'ContactCars', 'https://www.contactcars.com/en/new-cars/jmc-boarding/3ce3103b2f57', '2026-12-25', 'https://www.contactcars.com/en/new-cars/jmc-boarding/3ce3103b2f57')
+values ('jmc-boarding-2026-diesel-15', 'JMC', 'Boarding', 2026, 'Diesel 1.5', 735000, 'suv', 2, 'manual', 'petrol', 2771, 77, 172, 5012, 1690, 1645, 1342, 'ContactCars', 'https://www.contactcars.com/en/new-cars/jmc-boarding/3ce3103b2f57', '2026-12-25', 'ContactCars', 'https://www.contactcars.com/en/new-cars/jmc-boarding/3ce3103b2f57', '2026-12-25', 'https://www.contactcars.com/en/new-cars/jmc-boarding/3ce3103b2f57')
 on conflict (slug) do nothing;
 
 insert into public.cars (slug, make, model, model_year, trim, price_egp, body_type, seats, transmission, fuel_type, engine_cc, power_hp, torque_nm, length_mm, width_mm, height_mm, boot_litres, price_source_name, price_source_url, price_checked_on, spec_source_name, spec_source_url, spec_checked_on, contactcars_trim_url)
-values ('rehigh-rh6-2026-nobel-version-rwd', 'Rehigh', 'RH6', 2026, 'Nobel Version RWD', 2300000, 'SUV', 5, 'Single-Speed', 'Electric', null, 340, 400, 5270, 2000, 1500, 300, 'ContactCars', 'https://www.contactcars.com/en/new-cars/rehigh-rh6/644bf0724762', '2026-12-25', 'ContactCars', 'https://www.contactcars.com/en/new-cars/rehigh-rh6/644bf0724762', '2026-12-25', 'https://www.contactcars.com/en/new-cars/rehigh-rh6/644bf0724762')
+values ('rehigh-rh6-2026-nobel-version-rwd', 'Rehigh', 'RH6', 2026, 'Nobel Version RWD', 2300000, 'suv', 5, 'single-speed', 'electric', null, 340, 400, 5270, 2000, 1500, 300, 'ContactCars', 'https://www.contactcars.com/en/new-cars/rehigh-rh6/644bf0724762', '2026-12-25', 'ContactCars', 'https://www.contactcars.com/en/new-cars/rehigh-rh6/644bf0724762', '2026-12-25', 'https://www.contactcars.com/en/new-cars/rehigh-rh6/644bf0724762')
 on conflict (slug) do nothing;
 
 insert into public.cars (slug, make, model, model_year, trim, price_egp, body_type, seats, transmission, fuel_type, engine_cc, power_hp, torque_nm, length_mm, width_mm, height_mm, boot_litres, price_source_name, price_source_url, price_checked_on, spec_source_name, spec_source_url, spec_checked_on, contactcars_trim_url)
-values ('rehigh-rh6-2026-luxury-version-awd', 'Rehigh', 'RH6', 2026, 'Luxury Version AWD', 2600000, 'SUV', 7, 'Single-Speed', 'Electric', null, 680, 750, 5270, 2000, 1500, 240, 'ContactCars', 'https://www.contactcars.com/en/new-cars/rehigh-rh6/902908a82575', '2026-12-25', 'ContactCars', 'https://www.contactcars.com/en/new-cars/rehigh-rh6/902908a82575', '2026-12-25', 'https://www.contactcars.com/en/new-cars/rehigh-rh6/902908a82575')
+values ('rehigh-rh6-2026-luxury-version-awd', 'Rehigh', 'RH6', 2026, 'Luxury Version AWD', 2600000, 'suv', 7, 'single-speed', 'electric', null, 680, 750, 5270, 2000, 1500, 240, 'ContactCars', 'https://www.contactcars.com/en/new-cars/rehigh-rh6/902908a82575', '2026-12-25', 'ContactCars', 'https://www.contactcars.com/en/new-cars/rehigh-rh6/902908a82575', '2026-12-25', 'https://www.contactcars.com/en/new-cars/rehigh-rh6/902908a82575')
 on conflict (slug) do nothing;
 
 insert into public.cars (slug, make, model, model_year, trim, price_egp, body_type, seats, transmission, fuel_type, engine_cc, power_hp, torque_nm, length_mm, width_mm, height_mm, boot_litres, price_source_name, price_source_url, price_checked_on, spec_source_name, spec_source_url, spec_checked_on, contactcars_trim_url)
-values ('rehigh-rh8-2026-nobel-version-rwd', 'Rehigh', 'RH8', 2026, 'Nobel Version RWD', 2450000, 'SUV', 7, 'Single-Speed', 'Electric', null, 340, 400, 5230, 2015, 1760, 240, 'ContactCars', 'https://www.contactcars.com/en/new-cars/rehigh-rh8/3c54a09181f0', '2026-12-25', 'ContactCars', 'https://www.contactcars.com/en/new-cars/rehigh-rh8/3c54a09181f0', '2026-12-25', 'https://www.contactcars.com/en/new-cars/rehigh-rh8/3c54a09181f0')
+values ('rehigh-rh8-2026-nobel-version-rwd', 'Rehigh', 'RH8', 2026, 'Nobel Version RWD', 2450000, 'suv', 7, 'single-speed', 'electric', null, 340, 400, 5230, 2015, 1760, 240, 'ContactCars', 'https://www.contactcars.com/en/new-cars/rehigh-rh8/3c54a09181f0', '2026-12-25', 'ContactCars', 'https://www.contactcars.com/en/new-cars/rehigh-rh8/3c54a09181f0', '2026-12-25', 'https://www.contactcars.com/en/new-cars/rehigh-rh8/3c54a09181f0')
 on conflict (slug) do nothing;
 
 insert into public.cars (slug, make, model, model_year, trim, price_egp, body_type, seats, transmission, fuel_type, engine_cc, power_hp, torque_nm, length_mm, width_mm, height_mm, boot_litres, price_source_name, price_source_url, price_checked_on, spec_source_name, spec_source_url, spec_checked_on, contactcars_trim_url)
-values ('rehigh-rh8-2026-luxury-version-awd', 'Rehigh', 'RH8', 2026, 'Luxury Version AWD', 2750000, 'SUV', 7, 'Single-Speed', 'Electric', null, 680, 750, 5230, 2015, 1760, 240, 'ContactCars', 'https://www.contactcars.com/en/new-cars/rehigh-rh8/1c950ceee63f', '2026-12-25', 'ContactCars', 'https://www.contactcars.com/en/new-cars/rehigh-rh8/1c950ceee63f', '2026-12-25', 'https://www.contactcars.com/en/new-cars/rehigh-rh8/1c950ceee63f')
+values ('rehigh-rh8-2026-luxury-version-awd', 'Rehigh', 'RH8', 2026, 'Luxury Version AWD', 2750000, 'suv', 7, 'single-speed', 'electric', null, 680, 750, 5230, 2015, 1760, 240, 'ContactCars', 'https://www.contactcars.com/en/new-cars/rehigh-rh8/1c950ceee63f', '2026-12-25', 'ContactCars', 'https://www.contactcars.com/en/new-cars/rehigh-rh8/1c950ceee63f', '2026-12-25', 'https://www.contactcars.com/en/new-cars/rehigh-rh8/1c950ceee63f')
 on conflict (slug) do nothing;
 
 insert into public.cars (slug, make, model, model_year, trim, price_egp, body_type, seats, transmission, fuel_type, engine_cc, power_hp, torque_nm, length_mm, width_mm, height_mm, boot_litres, price_source_name, price_source_url, price_checked_on, spec_source_name, spec_source_url, spec_checked_on, contactcars_trim_url)
-values ('rely-r8-2026-standard', 'Rely', 'R8', 2026, 'Standard', 2300000, 'Pickup Truck', 5, 'Manual', 'Petrol', 2400, 118, 230, 5370, 1960, 1915, null, 'ContactCars', 'https://www.contactcars.com/en/new-cars/rely-r8/89ab1977df9f', '2026-12-25', 'ContactCars', 'https://www.contactcars.com/en/new-cars/rely-r8/89ab1977df9f', '2026-12-25', 'https://www.contactcars.com/en/new-cars/rely-r8/89ab1977df9f')
+values ('rely-r8-2026-standard', 'Rely', 'R8', 2026, 'Standard', 2300000, 'pickup', 5, 'manual', 'petrol', 2400, 118, 230, 5370, 1960, 1915, null, 'ContactCars', 'https://www.contactcars.com/en/new-cars/rely-r8/89ab1977df9f', '2026-12-25', 'ContactCars', 'https://www.contactcars.com/en/new-cars/rely-r8/89ab1977df9f', '2026-12-25', 'https://www.contactcars.com/en/new-cars/rely-r8/89ab1977df9f')
 on conflict (slug) do nothing;
 
 insert into public.cars (slug, make, model, model_year, trim, price_egp, body_type, seats, transmission, fuel_type, engine_cc, power_hp, torque_nm, length_mm, width_mm, height_mm, boot_litres, price_source_name, price_source_url, price_checked_on, spec_source_name, spec_source_url, spec_checked_on, contactcars_trim_url)
-values ('rely-r8-2026-comfort', 'Rely', 'R8', 2026, 'Comfort', 2400000, 'Pickup Truck', 5, 'Manual', 'Petrol', 2400, 118, 230, 5370, 1960, 1915, null, 'ContactCars', 'https://www.contactcars.com/en/new-cars/rely-r8/7bc5209d9105', '2026-12-25', 'ContactCars', 'https://www.contactcars.com/en/new-cars/rely-r8/7bc5209d9105', '2026-12-25', 'https://www.contactcars.com/en/new-cars/rely-r8/7bc5209d9105')
+values ('rely-r8-2026-comfort', 'Rely', 'R8', 2026, 'Comfort', 2400000, 'pickup', 5, 'manual', 'petrol', 2400, 118, 230, 5370, 1960, 1915, null, 'ContactCars', 'https://www.contactcars.com/en/new-cars/rely-r8/7bc5209d9105', '2026-12-25', 'ContactCars', 'https://www.contactcars.com/en/new-cars/rely-r8/7bc5209d9105', '2026-12-25', 'https://www.contactcars.com/en/new-cars/rely-r8/7bc5209d9105')
 on conflict (slug) do nothing;
 
 insert into public.cars (slug, make, model, model_year, trim, price_egp, body_type, seats, transmission, fuel_type, engine_cc, power_hp, torque_nm, length_mm, width_mm, height_mm, boot_litres, price_source_name, price_source_url, price_checked_on, spec_source_name, spec_source_url, spec_checked_on, contactcars_trim_url)
-values ('riddara-rd6-2027-econ-63kwh-4x2-standard-bed', 'Riddara', 'RD6', 2027, 'ECON 63kWh 4x2 Standard Bed', 1990000, 'Pickup Truck', 5, 'Single-Speed', 'Electric', null, 241, 309, 5260, 1900, 1865, 1115, 'ContactCars', 'https://www.contactcars.com/en/new-cars/riddara-rd6/77fbb26ccd77', '2026-12-25', 'ContactCars', 'https://www.contactcars.com/en/new-cars/riddara-rd6/77fbb26ccd77', '2026-12-25', 'https://www.contactcars.com/en/new-cars/riddara-rd6/77fbb26ccd77')
+values ('riddara-rd6-2027-econ-63kwh-4x2-standard-bed', 'Riddara', 'RD6', 2027, 'ECON 63kWh 4x2 Standard Bed', 1990000, 'pickup', 5, 'single-speed', 'electric', null, 241, 309, 5260, 1900, 1865, 1115, 'ContactCars', 'https://www.contactcars.com/en/new-cars/riddara-rd6/77fbb26ccd77', '2026-12-25', 'ContactCars', 'https://www.contactcars.com/en/new-cars/riddara-rd6/77fbb26ccd77', '2026-12-25', 'https://www.contactcars.com/en/new-cars/riddara-rd6/77fbb26ccd77')
 on conflict (slug) do nothing;
 
 insert into public.cars (slug, make, model, model_year, trim, price_egp, body_type, seats, transmission, fuel_type, engine_cc, power_hp, torque_nm, length_mm, width_mm, height_mm, boot_litres, price_source_name, price_source_url, price_checked_on, spec_source_name, spec_source_url, spec_checked_on, contactcars_trim_url)
-values ('riddara-rd6-2027-econ-73kwh-4x4-standard-bed', 'Riddara', 'RD6', 2027, 'ECON 73kWh 4x4 Standard Bed', 2350000, 'Pickup Truck', 5, 'Single-Speed', 'Electric', null, 375, 485, 5260, 1900, 1865, 1115, 'ContactCars', 'https://www.contactcars.com/en/new-cars/riddara-rd6/dfa17be8c095', '2026-12-25', 'ContactCars', 'https://www.contactcars.com/en/new-cars/riddara-rd6/dfa17be8c095', '2026-12-25', 'https://www.contactcars.com/en/new-cars/riddara-rd6/dfa17be8c095')
+values ('riddara-rd6-2027-econ-73kwh-4x4-standard-bed', 'Riddara', 'RD6', 2027, 'ECON 73kWh 4x4 Standard Bed', 2350000, 'pickup', 5, 'single-speed', 'electric', null, 375, 485, 5260, 1900, 1865, 1115, 'ContactCars', 'https://www.contactcars.com/en/new-cars/riddara-rd6/dfa17be8c095', '2026-12-25', 'ContactCars', 'https://www.contactcars.com/en/new-cars/riddara-rd6/dfa17be8c095', '2026-12-25', 'https://www.contactcars.com/en/new-cars/riddara-rd6/dfa17be8c095')
 on conflict (slug) do nothing;
 
 insert into public.cars (slug, make, model, model_year, trim, price_egp, body_type, seats, transmission, fuel_type, engine_cc, power_hp, torque_nm, length_mm, width_mm, height_mm, boot_litres, price_source_name, price_source_url, price_checked_on, spec_source_name, spec_source_url, spec_checked_on, contactcars_trim_url)
-values ('sandstorm-s24-2026-double-cab-4x4', 'Sandstorm', 'S24', 2026, 'Double Cab 4x4', 1990000, 'Pickup Truck', 5, 'Manual', 'Petrol', 2400, 134, 200, 5219, 1870, 1844, null, 'ContactCars', 'https://www.contactcars.com/en/new-cars/sandstorm-s24/61779051d5b0', '2026-12-25', 'ContactCars', 'https://www.contactcars.com/en/new-cars/sandstorm-s24/61779051d5b0', '2026-12-25', 'https://www.contactcars.com/en/new-cars/sandstorm-s24/61779051d5b0')
+values ('sandstorm-s24-2026-double-cab-4x4', 'Sandstorm', 'S24', 2026, 'Double Cab 4x4', 1990000, 'pickup', 5, 'manual', 'petrol', 2400, 134, 200, 5219, 1870, 1844, null, 'ContactCars', 'https://www.contactcars.com/en/new-cars/sandstorm-s24/61779051d5b0', '2026-12-25', 'ContactCars', 'https://www.contactcars.com/en/new-cars/sandstorm-s24/61779051d5b0', '2026-12-25', 'https://www.contactcars.com/en/new-cars/sandstorm-s24/61779051d5b0')
 on conflict (slug) do nothing;
 
 insert into public.cars (slug, make, model, model_year, trim, price_egp, body_type, seats, transmission, fuel_type, engine_cc, power_hp, torque_nm, length_mm, width_mm, height_mm, boot_litres, price_source_name, price_source_url, price_checked_on, spec_source_name, spec_source_url, spec_checked_on, contactcars_trim_url)
-values ('audi-q5-2025', 'Audi', 'Q5', 2025, null, 3160000, 'SUV', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/audi', '2026-12-25', null, null, null, null)
+values ('audi-q5-2025', 'Audi', 'Q5', 2025, null, 3160000, 'suv', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/audi', '2026-12-25', null, null, null, null)
 on conflict (slug) do nothing;
 
 insert into public.cars (slug, make, model, model_year, trim, price_egp, body_type, seats, transmission, fuel_type, engine_cc, power_hp, torque_nm, length_mm, width_mm, height_mm, boot_litres, price_source_name, price_source_url, price_checked_on, spec_source_name, spec_source_url, spec_checked_on, contactcars_trim_url)
-values ('audi-q4-e-tron-2025', 'Audi', 'Q4 e-tron', 2025, null, 2060000, 'SUV', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/audi', '2026-12-25', null, null, null, null)
+values ('audi-q4-e-tron-2025', 'Audi', 'Q4 e-tron', 2025, null, 2060000, 'suv', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/audi', '2026-12-25', null, null, null, null)
 on conflict (slug) do nothing;
 
 insert into public.cars (slug, make, model, model_year, trim, price_egp, body_type, seats, transmission, fuel_type, engine_cc, power_hp, torque_nm, length_mm, width_mm, height_mm, boot_litres, price_source_name, price_source_url, price_checked_on, spec_source_name, spec_source_url, spec_checked_on, contactcars_trim_url)
-values ('bmw-i3-2027', 'BMW', 'i3', 2027, null, 4080000, 'Sedan', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/bmw', '2026-12-25', null, null, null, null)
+values ('bmw-i3-2027', 'BMW', 'i3', 2027, null, 4080000, 'sedan', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/bmw', '2026-12-25', null, null, null, null)
 on conflict (slug) do nothing;
 
 insert into public.cars (slug, make, model, model_year, trim, price_egp, body_type, seats, transmission, fuel_type, engine_cc, power_hp, torque_nm, length_mm, width_mm, height_mm, boot_litres, price_source_name, price_source_url, price_checked_on, spec_source_name, spec_source_url, spec_checked_on, contactcars_trim_url)
-values ('bmw-750li-2022', 'BMW', '750Li', 2022, null, 9000000, 'Sedan', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/bmw', '2026-12-25', null, null, null, null)
+values ('bmw-750li-2022', 'BMW', '750Li', 2022, null, 9000000, 'sedan', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/bmw', '2026-12-25', null, null, null, null)
 on conflict (slug) do nothing;
 
 insert into public.cars (slug, make, model, model_year, trim, price_egp, body_type, seats, transmission, fuel_type, engine_cc, power_hp, torque_nm, length_mm, width_mm, height_mm, boot_litres, price_source_name, price_source_url, price_checked_on, spec_source_name, spec_source_url, spec_checked_on, contactcars_trim_url)
-values ('byd-destroyer-05-2026', 'BYD', 'Destroyer 05', 2026, null, 1180000, 'Sedan', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/byd', '2026-12-25', null, null, null, null)
+values ('byd-destroyer-05-2026', 'BYD', 'Destroyer 05', 2026, null, 1180000, 'sedan', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/byd', '2026-12-25', null, null, null, null)
 on conflict (slug) do nothing;
 
 insert into public.cars (slug, make, model, model_year, trim, price_egp, body_type, seats, transmission, fuel_type, engine_cc, power_hp, torque_nm, length_mm, width_mm, height_mm, boot_litres, price_source_name, price_source_url, price_checked_on, spec_source_name, spec_source_url, spec_checked_on, contactcars_trim_url)
-values ('byd-seagull-2024', 'BYD', 'Seagull', 2024, null, 600000, 'Hatchback', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/byd', '2026-12-25', null, null, null, null)
+values ('byd-seagull-2024', 'BYD', 'Seagull', 2024, null, 600000, 'hatchback', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/byd', '2026-12-25', null, null, null, null)
 on conflict (slug) do nothing;
 
 insert into public.cars (slug, make, model, model_year, trim, price_egp, body_type, seats, transmission, fuel_type, engine_cc, power_hp, torque_nm, length_mm, width_mm, height_mm, boot_litres, price_source_name, price_source_url, price_checked_on, spec_source_name, spec_source_url, spec_checked_on, contactcars_trim_url)
-values ('byd-seagull-2025', 'BYD', 'Seagull', 2025, null, 900000, 'Hatchback', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/byd', '2026-12-25', null, null, null, null)
+values ('byd-seagull-2025', 'BYD', 'Seagull', 2025, null, 900000, 'hatchback', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/byd', '2026-12-25', null, null, null, null)
 on conflict (slug) do nothing;
 
 insert into public.cars (slug, make, model, model_year, trim, price_egp, body_type, seats, transmission, fuel_type, engine_cc, power_hp, torque_nm, length_mm, width_mm, height_mm, boot_litres, price_source_name, price_source_url, price_checked_on, spec_source_name, spec_source_url, spec_checked_on, contactcars_trim_url)
-values ('changan-cs15-2026', 'Changan', 'CS15', 2026, null, 840000, 'SUV', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/changan', '2026-12-25', null, null, null, null)
+values ('changan-cs15-2026', 'Changan', 'CS15', 2026, null, 840000, 'suv', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/changan', '2026-12-25', null, null, null, null)
 on conflict (slug) do nothing;
 
 insert into public.cars (slug, make, model, model_year, trim, price_egp, body_type, seats, transmission, fuel_type, engine_cc, power_hp, torque_nm, length_mm, width_mm, height_mm, boot_litres, price_source_name, price_source_url, price_checked_on, spec_source_name, spec_source_url, spec_checked_on, contactcars_trim_url)
-values ('chevrolet-spark-2026', 'Chevrolet', 'Spark', 2026, null, 960000, 'Hatchback', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/chevrolet', '2026-12-25', null, null, null, null)
+values ('chevrolet-spark-2026', 'Chevrolet', 'Spark', 2026, null, 960000, 'hatchback', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/chevrolet', '2026-12-25', null, null, null, null)
 on conflict (slug) do nothing;
 
 insert into public.cars (slug, make, model, model_year, trim, price_egp, body_type, seats, transmission, fuel_type, engine_cc, power_hp, torque_nm, length_mm, width_mm, height_mm, boot_litres, price_source_name, price_source_url, price_checked_on, spec_source_name, spec_source_url, spec_checked_on, contactcars_trim_url)
-values ('honda-hr-v-2024', 'Honda', 'HR-V', 2024, null, 1800000, 'SUV', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/honda', '2026-12-25', null, null, null, null)
+values ('honda-hr-v-2024', 'Honda', 'HR-V', 2024, null, 1800000, 'suv', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/honda', '2026-12-25', null, null, null, null)
 on conflict (slug) do nothing;
 
 insert into public.cars (slug, make, model, model_year, trim, price_egp, body_type, seats, transmission, fuel_type, engine_cc, power_hp, torque_nm, length_mm, width_mm, height_mm, boot_litres, price_source_name, price_source_url, price_checked_on, spec_source_name, spec_source_url, spec_checked_on, contactcars_trim_url)
-values ('hyundai-avante-2023', 'Hyundai', 'Avante', 2023, null, 1400000, 'Sedan', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/hyundai', '2026-12-25', null, null, null, null)
+values ('hyundai-avante-2023', 'Hyundai', 'Avante', 2023, null, 1400000, 'sedan', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/hyundai', '2026-12-25', null, null, null, null)
 on conflict (slug) do nothing;
 
 insert into public.cars (slug, make, model, model_year, trim, price_egp, body_type, seats, transmission, fuel_type, engine_cc, power_hp, torque_nm, length_mm, width_mm, height_mm, boot_litres, price_source_name, price_source_url, price_checked_on, spec_source_name, spec_source_url, spec_checked_on, contactcars_trim_url)
-values ('hyundai-bayon-2022', 'Hyundai', 'Bayon', 2022, null, 860000, 'SUV', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/hyundai', '2026-12-25', null, null, null, null)
+values ('hyundai-bayon-2022', 'Hyundai', 'Bayon', 2022, null, 860000, 'suv', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/hyundai', '2026-12-25', null, null, null, null)
 on conflict (slug) do nothing;
 
 insert into public.cars (slug, make, model, model_year, trim, price_egp, body_type, seats, transmission, fuel_type, engine_cc, power_hp, torque_nm, length_mm, width_mm, height_mm, boot_litres, price_source_name, price_source_url, price_checked_on, spec_source_name, spec_source_url, spec_checked_on, contactcars_trim_url)
-values ('hyundai-staria-2025', 'Hyundai', 'Staria', 2025, null, 2500000, 'MPV', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/hyundai', '2026-12-25', null, null, null, null)
+values ('hyundai-staria-2025', 'Hyundai', 'Staria', 2025, null, 2500000, 'van', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/hyundai', '2026-12-25', null, null, null, null)
 on conflict (slug) do nothing;
 
 insert into public.cars (slug, make, model, model_year, trim, price_egp, body_type, seats, transmission, fuel_type, engine_cc, power_hp, torque_nm, length_mm, width_mm, height_mm, boot_litres, price_source_name, price_source_url, price_checked_on, spec_source_name, spec_source_url, spec_checked_on, contactcars_trim_url)
-values ('jac-s2-2027', 'JAC', 'S2', 2027, null, 820000, 'SUV', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/jac', '2026-12-25', null, null, null, null)
+values ('jac-s2-2027', 'JAC', 'S2', 2027, null, 820000, 'suv', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/jac', '2026-12-25', null, null, null, null)
 on conflict (slug) do nothing;
 
 insert into public.cars (slug, make, model, model_year, trim, price_egp, body_type, seats, transmission, fuel_type, engine_cc, power_hp, torque_nm, length_mm, width_mm, height_mm, boot_litres, price_source_name, price_source_url, price_checked_on, spec_source_name, spec_source_url, spec_checked_on, contactcars_trim_url)
-values ('jeep-wrangler-2023', 'Jeep', 'Wrangler', 2023, null, 4960000, 'SUV', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/jeep', '2026-12-25', null, null, null, null)
+values ('jeep-wrangler-2023', 'Jeep', 'Wrangler', 2023, null, 4960000, 'suv', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/jeep', '2026-12-25', null, null, null, null)
 on conflict (slug) do nothing;
 
 insert into public.cars (slug, make, model, model_year, trim, price_egp, body_type, seats, transmission, fuel_type, engine_cc, power_hp, torque_nm, length_mm, width_mm, height_mm, boot_litres, price_source_name, price_source_url, price_checked_on, spec_source_name, spec_source_url, spec_checked_on, contactcars_trim_url)
-values ('kia-carens-2026', 'Kia', 'Carens', 2026, null, 1180000, 'MPV', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/kia', '2026-12-25', null, null, null, null)
+values ('kia-carens-2026', 'Kia', 'Carens', 2026, null, 1180000, 'van', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/kia', '2026-12-25', null, null, null, null)
 on conflict (slug) do nothing;
 
 insert into public.cars (slug, make, model, model_year, trim, price_egp, body_type, seats, transmission, fuel_type, engine_cc, power_hp, torque_nm, length_mm, width_mm, height_mm, boot_litres, price_source_name, price_source_url, price_checked_on, spec_source_name, spec_source_url, spec_checked_on, contactcars_trim_url)
-values ('lexus-lx600-2025', 'Lexus', 'LX600', 2025, null, 12000000, 'SUV', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/lexus', '2026-12-25', null, null, null, null)
+values ('lexus-lx600-2025', 'Lexus', 'LX600', 2025, null, 12000000, 'suv', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/lexus', '2026-12-25', null, null, null, null)
 on conflict (slug) do nothing;
 
 insert into public.cars (slug, make, model, model_year, trim, price_egp, body_type, seats, transmission, fuel_type, engine_cc, power_hp, torque_nm, length_mm, width_mm, height_mm, boot_litres, price_source_name, price_source_url, price_checked_on, spec_source_name, spec_source_url, spec_checked_on, contactcars_trim_url)
-values ('maserati-ghibli-2025', 'Maserati', 'Ghibli', 2025, null, 5200000, 'Sedan', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/maserati', '2026-12-25', null, null, null, null)
+values ('maserati-ghibli-2025', 'Maserati', 'Ghibli', 2025, null, 5200000, 'sedan', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/maserati', '2026-12-25', null, null, null, null)
 on conflict (slug) do nothing;
 
 insert into public.cars (slug, make, model, model_year, trim, price_egp, body_type, seats, transmission, fuel_type, engine_cc, power_hp, torque_nm, length_mm, width_mm, height_mm, boot_litres, price_source_name, price_source_url, price_checked_on, spec_source_name, spec_source_url, spec_checked_on, contactcars_trim_url)
-values ('mercedes-a-250e-2023', 'Mercedes', 'A 250e', 2023, null, 2460000, 'Hatchback', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/mercedes', '2026-12-25', null, null, null, null)
+values ('mercedes-a-250e-2023', 'Mercedes', 'A 250e', 2023, null, 2460000, 'hatchback', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/mercedes', '2026-12-25', null, null, null, null)
 on conflict (slug) do nothing;
 
 insert into public.cars (slug, make, model, model_year, trim, price_egp, body_type, seats, transmission, fuel_type, engine_cc, power_hp, torque_nm, length_mm, width_mm, height_mm, boot_litres, price_source_name, price_source_url, price_checked_on, spec_source_name, spec_source_url, spec_checked_on, contactcars_trim_url)
-values ('mercedes-cla-300-2025', 'Mercedes', 'CLA 300', 2025, null, 3060000, 'Sedan', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/mercedes', '2026-12-25', null, null, null, null)
+values ('mercedes-cla-300-2025', 'Mercedes', 'CLA 300', 2025, null, 3060000, 'sedan', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/mercedes', '2026-12-25', null, null, null, null)
 on conflict (slug) do nothing;
 
 insert into public.cars (slug, make, model, model_year, trim, price_egp, body_type, seats, transmission, fuel_type, engine_cc, power_hp, torque_nm, length_mm, width_mm, height_mm, boot_litres, price_source_name, price_source_url, price_checked_on, spec_source_name, spec_source_url, spec_checked_on, contactcars_trim_url)
-values ('mitsubishi-lancer-2022', 'Mitsubishi', 'Lancer', 2022, null, 860000, 'Sedan', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/mitsubishi', '2026-12-25', null, null, null, null)
+values ('mitsubishi-lancer-2022', 'Mitsubishi', 'Lancer', 2022, null, 860000, 'sedan', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/mitsubishi', '2026-12-25', null, null, null, null)
 on conflict (slug) do nothing;
 
 insert into public.cars (slug, make, model, model_year, trim, price_egp, body_type, seats, transmission, fuel_type, engine_cc, power_hp, torque_nm, length_mm, width_mm, height_mm, boot_litres, price_source_name, price_source_url, price_checked_on, spec_source_name, spec_source_url, spec_checked_on, contactcars_trim_url)
-values ('toyota-tamaraw-2025', 'Toyota', 'Tamaraw', 2025, null, 1760000, 'Pickup Truck', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/toyota', '2026-12-25', null, null, null, null)
+values ('toyota-tamaraw-2025', 'Toyota', 'Tamaraw', 2025, null, 1760000, 'pickup', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/toyota', '2026-12-25', null, null, null, null)
 on conflict (slug) do nothing;
 
 insert into public.cars (slug, make, model, model_year, trim, price_egp, body_type, seats, transmission, fuel_type, engine_cc, power_hp, torque_nm, length_mm, width_mm, height_mm, boot_litres, price_source_name, price_source_url, price_checked_on, spec_source_name, spec_source_url, spec_checked_on, contactcars_trim_url)
-values ('volkswagen-id7-2024', 'Volkswagen', 'ID.7', 2024, null, 1960000, 'Sedan', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/volkswagen', '2026-12-25', null, null, null, null)
+values ('volkswagen-id7-2024', 'Volkswagen', 'ID.7', 2024, null, 1960000, 'sedan', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/volkswagen', '2026-12-25', null, null, null, null)
 on conflict (slug) do nothing;
 
 insert into public.cars (slug, make, model, model_year, trim, price_egp, body_type, seats, transmission, fuel_type, engine_cc, power_hp, torque_nm, length_mm, width_mm, height_mm, boot_litres, price_source_name, price_source_url, price_checked_on, spec_source_name, spec_source_url, spec_checked_on, contactcars_trim_url)
-values ('zeekr-9x-2026', 'Zeekr', '9X', 2026, null, 2800000, 'SUV', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/zeekr', '2026-12-25', null, null, null, null)
+values ('zeekr-9x-2026', 'Zeekr', '9X', 2026, null, 2800000, 'suv', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/zeekr', '2026-12-25', null, null, null, null)
 on conflict (slug) do nothing;
 
 insert into public.cars (slug, make, model, model_year, trim, price_egp, body_type, seats, transmission, fuel_type, engine_cc, power_hp, torque_nm, length_mm, width_mm, height_mm, boot_litres, price_source_name, price_source_url, price_checked_on, spec_source_name, spec_source_url, spec_checked_on, contactcars_trim_url)
-values ('tesla-model-y-2026', 'Tesla', 'Model Y', 2026, null, 2260000, 'SUV', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/tesla', '2026-12-25', null, null, null, null)
+values ('tesla-model-y-2026', 'Tesla', 'Model Y', 2026, null, 2260000, 'suv', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/tesla', '2026-12-25', null, null, null, null)
 on conflict (slug) do nothing;
 
 insert into public.cars (slug, make, model, model_year, trim, price_egp, body_type, seats, transmission, fuel_type, engine_cc, power_hp, torque_nm, length_mm, width_mm, height_mm, boot_litres, price_source_name, price_source_url, price_checked_on, spec_source_name, spec_source_url, spec_checked_on, contactcars_trim_url)
-values ('tesla-model-y-2027', 'Tesla', 'Model Y', 2027, null, 3660000, 'SUV', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/tesla', '2026-12-25', null, null, null, null)
+values ('tesla-model-y-2027', 'Tesla', 'Model Y', 2027, null, 3660000, 'suv', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/tesla', '2026-12-25', null, null, null, null)
 on conflict (slug) do nothing;
 
 insert into public.cars (slug, make, model, model_year, trim, price_egp, body_type, seats, transmission, fuel_type, engine_cc, power_hp, torque_nm, length_mm, width_mm, height_mm, boot_litres, price_source_name, price_source_url, price_checked_on, spec_source_name, spec_source_url, spec_checked_on, contactcars_trim_url)
-values ('tesla-cybertruck-2024', 'Tesla', 'Cybertruck', 2024, null, 8260000, 'Pickup Truck', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/tesla', '2026-12-25', null, null, null, null)
+values ('tesla-cybertruck-2024', 'Tesla', 'Cybertruck', 2024, null, 8260000, 'pickup', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/tesla', '2026-12-25', null, null, null, null)
 on conflict (slug) do nothing;
 
 insert into public.cars (slug, make, model, model_year, trim, price_egp, body_type, seats, transmission, fuel_type, engine_cc, power_hp, torque_nm, length_mm, width_mm, height_mm, boot_litres, price_source_name, price_source_url, price_checked_on, spec_source_name, spec_source_url, spec_checked_on, contactcars_trim_url)
-values ('tesla-cybertruck-2025', 'Tesla', 'Cybertruck', 2025, null, 15900000, 'Pickup Truck', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/tesla', '2026-12-25', null, null, null, null)
+values ('tesla-cybertruck-2025', 'Tesla', 'Cybertruck', 2025, null, 15900000, 'pickup', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/tesla', '2026-12-25', null, null, null, null)
 on conflict (slug) do nothing;
 
 insert into public.cars (slug, make, model, model_year, trim, price_egp, body_type, seats, transmission, fuel_type, engine_cc, power_hp, torque_nm, length_mm, width_mm, height_mm, boot_litres, price_source_name, price_source_url, price_checked_on, spec_source_name, spec_source_url, spec_checked_on, contactcars_trim_url)
-values ('xiaomi-su7-2025', 'Xiaomi', 'SU7', 2025, null, 2960000, 'Sedan', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/xiaomi', '2026-12-25', null, null, null, null)
+values ('xiaomi-su7-2025', 'Xiaomi', 'SU7', 2025, null, 2960000, 'sedan', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/xiaomi', '2026-12-25', null, null, null, null)
 on conflict (slug) do nothing;
 
 insert into public.cars (slug, make, model, model_year, trim, price_egp, body_type, seats, transmission, fuel_type, engine_cc, power_hp, torque_nm, length_mm, width_mm, height_mm, boot_litres, price_source_name, price_source_url, price_checked_on, spec_source_name, spec_source_url, spec_checked_on, contactcars_trim_url)
-values ('xiaomi-su7-2026', 'Xiaomi', 'SU7', 2026, null, 2540000, 'Sedan', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/xiaomi', '2026-12-25', null, null, null, null)
+values ('xiaomi-su7-2026', 'Xiaomi', 'SU7', 2026, null, 2540000, 'sedan', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/xiaomi', '2026-12-25', null, null, null, null)
 on conflict (slug) do nothing;
 
 insert into public.cars (slug, make, model, model_year, trim, price_egp, body_type, seats, transmission, fuel_type, engine_cc, power_hp, torque_nm, length_mm, width_mm, height_mm, boot_litres, price_source_name, price_source_url, price_checked_on, spec_source_name, spec_source_url, spec_checked_on, contactcars_trim_url)
-values ('xiaomi-yu7-2027', 'Xiaomi', 'YU7', 2027, null, 3640000, 'SUV', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/xiaomi', '2026-12-25', null, null, null, null)
+values ('xiaomi-yu7-2027', 'Xiaomi', 'YU7', 2027, null, 3640000, 'suv', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/xiaomi', '2026-12-25', null, null, null, null)
 on conflict (slug) do nothing;
 
 insert into public.cars (slug, make, model, model_year, trim, price_egp, body_type, seats, transmission, fuel_type, engine_cc, power_hp, torque_nm, length_mm, width_mm, height_mm, boot_litres, price_source_name, price_source_url, price_checked_on, spec_source_name, spec_source_url, spec_checked_on, contactcars_trim_url)
-values ('dodge-charger-2025', 'Dodge', 'Charger', 2025, null, 4900000, 'Sedan', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/dodge', '2026-12-25', null, null, null, null)
+values ('dodge-charger-2025', 'Dodge', 'Charger', 2025, null, 4900000, 'sedan', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/dodge', '2026-12-25', null, null, null, null)
 on conflict (slug) do nothing;
 
 insert into public.cars (slug, make, model, model_year, trim, price_egp, body_type, seats, transmission, fuel_type, engine_cc, power_hp, torque_nm, length_mm, width_mm, height_mm, boot_litres, price_source_name, price_source_url, price_checked_on, spec_source_name, spec_source_url, spec_checked_on, contactcars_trim_url)
-values ('dodge-charger-2026', 'Dodge', 'Charger', 2026, null, 3980000, 'Sedan', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/dodge', '2026-12-25', null, null, null, null)
+values ('dodge-charger-2026', 'Dodge', 'Charger', 2026, null, 3980000, 'sedan', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/dodge', '2026-12-25', null, null, null, null)
 on conflict (slug) do nothing;
 
 insert into public.cars (slug, make, model, model_year, trim, price_egp, body_type, seats, transmission, fuel_type, engine_cc, power_hp, torque_nm, length_mm, width_mm, height_mm, boot_litres, price_source_name, price_source_url, price_checked_on, spec_source_name, spec_source_url, spec_checked_on, contactcars_trim_url)
-values ('dodge-durango-2024', 'Dodge', 'Durango', 2024, null, 7500000, 'SUV', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/dodge', '2026-12-25', null, null, null, null)
+values ('dodge-durango-2024', 'Dodge', 'Durango', 2024, null, 7500000, 'suv', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/dodge', '2026-12-25', null, null, null, null)
 on conflict (slug) do nothing;
 
 insert into public.cars (slug, make, model, model_year, trim, price_egp, body_type, seats, transmission, fuel_type, engine_cc, power_hp, torque_nm, length_mm, width_mm, height_mm, boot_litres, price_source_name, price_source_url, price_checked_on, spec_source_name, spec_source_url, spec_checked_on, contactcars_trim_url)
-values ('gmc-terrain-2027', 'GMC', 'Terrain', 2027, null, 2100000, 'SUV', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/gmc', '2026-12-25', null, null, null, null)
+values ('gmc-terrain-2027', 'GMC', 'Terrain', 2027, null, 2100000, 'suv', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/gmc', '2026-12-25', null, null, null, null)
 on conflict (slug) do nothing;
 
 insert into public.cars (slug, make, model, model_year, trim, price_egp, body_type, seats, transmission, fuel_type, engine_cc, power_hp, torque_nm, length_mm, width_mm, height_mm, boot_litres, price_source_name, price_source_url, price_checked_on, spec_source_name, spec_source_url, spec_checked_on, contactcars_trim_url)
-values ('gmc-sierra-2026', 'GMC', 'Sierra', 2026, null, 4080000, 'Pickup Truck', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/gmc', '2026-12-25', null, null, null, null)
+values ('gmc-sierra-2026', 'GMC', 'Sierra', 2026, null, 4080000, 'pickup', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/gmc', '2026-12-25', null, null, null, null)
 on conflict (slug) do nothing;
 
 insert into public.cars (slug, make, model, model_year, trim, price_egp, body_type, seats, transmission, fuel_type, engine_cc, power_hp, torque_nm, length_mm, width_mm, height_mm, boot_litres, price_source_name, price_source_url, price_checked_on, spec_source_name, spec_source_url, spec_checked_on, contactcars_trim_url)
-values ('ford-mustang-2024', 'Ford', 'Mustang', 2024, null, 8200000, 'Coupe', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/ford', '2026-12-25', null, null, null, null)
+values ('ford-mustang-2024', 'Ford', 'Mustang', 2024, null, 8200000, 'coupe', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/ford', '2026-12-25', null, null, null, null)
 on conflict (slug) do nothing;
 
 insert into public.cars (slug, make, model, model_year, trim, price_egp, body_type, seats, transmission, fuel_type, engine_cc, power_hp, torque_nm, length_mm, width_mm, height_mm, boot_litres, price_source_name, price_source_url, price_checked_on, spec_source_name, spec_source_url, spec_checked_on, contactcars_trim_url)
-values ('isuzu-npr-2026', 'Isuzu', 'NPR', 2026, null, 1320000, 'Truck', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/isuzu', '2026-12-25', null, null, null, null)
+values ('isuzu-npr-2026', 'Isuzu', 'NPR', 2026, null, 1320000, 'van', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/isuzu', '2026-12-25', null, null, null, null)
 on conflict (slug) do nothing;
 
 insert into public.cars (slug, make, model, model_year, trim, price_egp, body_type, seats, transmission, fuel_type, engine_cc, power_hp, torque_nm, length_mm, width_mm, height_mm, boot_litres, price_source_name, price_source_url, price_checked_on, spec_source_name, spec_source_url, spec_checked_on, contactcars_trim_url)
-values ('jaguar-f-pace-2024', 'Jaguar', 'F-PACE', 2024, null, 4500000, 'SUV', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/jaguar', '2026-12-25', null, null, null, null)
+values ('jaguar-f-pace-2024', 'Jaguar', 'F-PACE', 2024, null, 4500000, 'suv', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/jaguar', '2026-12-25', null, null, null, null)
 on conflict (slug) do nothing;
 
 insert into public.cars (slug, make, model, model_year, trim, price_egp, body_type, seats, transmission, fuel_type, engine_cc, power_hp, torque_nm, length_mm, width_mm, height_mm, boot_litres, price_source_name, price_source_url, price_checked_on, spec_source_name, spec_source_url, spec_checked_on, contactcars_trim_url)
-values ('lada-granta-2026', 'Lada', 'Granta', 2026, null, 1260000, 'Sedan', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/lada', '2026-12-25', null, null, null, null)
+values ('lada-granta-2026', 'Lada', 'Granta', 2026, null, 1260000, 'sedan', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/lada', '2026-12-25', null, null, null, null)
 on conflict (slug) do nothing;
 
 insert into public.cars (slug, make, model, model_year, trim, price_egp, body_type, seats, transmission, fuel_type, engine_cc, power_hp, torque_nm, length_mm, width_mm, height_mm, boot_litres, price_source_name, price_source_url, price_checked_on, spec_source_name, spec_source_url, spec_checked_on, contactcars_trim_url)
-values ('kyc-v3-2027', 'KYC', 'V3', 2027, null, 760000, 'SUV', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/kyc', '2026-12-25', null, null, null, null)
+values ('kyc-v3-2027', 'KYC', 'V3', 2027, null, 760000, 'suv', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/kyc', '2026-12-25', null, null, null, null)
 on conflict (slug) do nothing;
 
 insert into public.cars (slug, make, model, model_year, trim, price_egp, body_type, seats, transmission, fuel_type, engine_cc, power_hp, torque_nm, length_mm, width_mm, height_mm, boot_litres, price_source_name, price_source_url, price_checked_on, spec_source_name, spec_source_url, spec_checked_on, contactcars_trim_url)
-values ('foton-view-c2-2026', 'Foton', 'View C2', 2026, null, 900000, 'Van', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/foton', '2026-12-25', null, null, null, null)
+values ('foton-view-c2-2026', 'Foton', 'View C2', 2026, null, 900000, 'van', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/foton', '2026-12-25', null, null, null, null)
 on conflict (slug) do nothing;
 
 insert into public.cars (slug, make, model, model_year, trim, price_egp, body_type, seats, transmission, fuel_type, engine_cc, power_hp, torque_nm, length_mm, width_mm, height_mm, boot_litres, price_source_name, price_source_url, price_checked_on, spec_source_name, spec_source_url, spec_checked_on, contactcars_trim_url)
-values ('leapmotor-c16-2025', 'LeapMotor', 'C16', 2025, null, 1600000, 'SUV', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/leapmotor', '2026-12-25', null, null, null, null)
+values ('leapmotor-c16-2025', 'LeapMotor', 'C16', 2025, null, 1600000, 'suv', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/leapmotor', '2026-12-25', null, null, null, null)
 on conflict (slug) do nothing;
 
 insert into public.cars (slug, make, model, model_year, trim, price_egp, body_type, seats, transmission, fuel_type, engine_cc, power_hp, torque_nm, length_mm, width_mm, height_mm, boot_litres, price_source_name, price_source_url, price_checked_on, spec_source_name, spec_source_url, spec_checked_on, contactcars_trim_url)
-values ('aito-m9-2024', 'AITO', 'M9', 2024, null, 4220000, 'SUV', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/aito', '2026-12-25', null, null, null, null)
+values ('aito-m9-2024', 'AITO', 'M9', 2024, null, 4220000, 'suv', null, null, null, null, null, null, null, null, null, null, 'ContactCars (market average)', 'https://www.contactcars.com/en/new-cars/aito', '2026-12-25', null, null, null, null)
 on conflict (slug) do nothing;
 
 insert into public.car_images (car_id, position, public_url, source_url, source_name, read_on)

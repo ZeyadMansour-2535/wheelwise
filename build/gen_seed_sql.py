@@ -38,6 +38,23 @@ COLS = ['slug', 'make', 'model', 'model_year', 'trim', 'price_egp', 'body_type',
         'contactcars_trim_url']
 
 
+
+BODY = {'Sedan': 'sedan', 'SUV': 'suv', 'Hatchback': 'hatchback', 'Coupe': 'coupe',
+        'Pickup Truck': 'pickup', 'MPV': 'van', 'Van': 'van', 'Truck': 'van', 'Sports': 'sports'}
+FUEL = {'Petrol': 'petrol', 'Electric': 'electric', 'Diesel': 'diesel', 'Hybrid': 'hybrid'}
+TRANS = {'Single-Speed': 'single-speed', 'Manual': 'manual', 'Automatic': 'automatic',
+         'CVT': 'cvt', 'DCT': 'dct'}
+
+
+def norm(row):
+    """The cars table checks these columns against a fixed lowercase vocabulary."""
+    row = dict(row)
+    row['body_type'] = BODY.get(row.get('body_type'), (row.get('body_type') or '').lower() or None)
+    row['fuel_type'] = FUEL.get(row.get('fuel_type'), (row.get('fuel_type') or '').lower() or None)
+    row['transmission'] = TRANS.get(row.get('transmission'), (row.get('transmission') or '').lower() or None)
+    return row
+
+
 def q(v):
     if v is None:
         return 'null'
@@ -57,6 +74,7 @@ def main():
         '-- Idempotent: cars are keyed by slug; images only go in when that car has none at that position.',
         'begin;', '',
     ]
+    rows = [norm(r) for r in rows]
     for r in rows:
         vals = ', '.join(q(r.get(c)) for c in COLS)
         out.append('insert into public.cars (%s)' % ', '.join(COLS))
