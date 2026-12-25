@@ -91,16 +91,16 @@ def main(path):
         confirmed_on = "current_date" if ok else "null"
         by = sql_str(cand.get("confirmed_by") or cand.get("source_name") or "") if ok else "null"
         rows.append(
-            "(select id from public.cars where slug = %s), %s, %s, %s, %s, %s, %s, %s, %s, %s"
-            % (sql_str(cand["slug"]), int(cand.get("position") or 99), sql_str(cand["image_url"]),
+            "select c.id, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s from public.cars c where c.slug = %s"
+            % ((int(cand["position"]) if cand.get("position") is not None else 99), sql_str(cand["image_url"]),
                sql_str(cand["source_url"]), sql_str(cand.get("source_name") or ""),
                sql_str(cand["licence"]), sql_str(cand["credit"]), hidden, reason,
-               ", ".join([evidence, confirmed_on, by])))
+               evidence, confirmed_on, by, sql_str(cand["slug"])))
         print("-- %-45s %-14s %s" % (cand["slug"], cand.get("evidence"), "accept" if ok else "HIDDEN: " + why),
               file=sys.stderr)
     print("insert into public.car_images\n  (car_id, position, public_url, source_url, source_name, credit_license,"
-          " credit_text, hidden, hidden_reason, match_evidence, match_confirmed_on, match_confirmed_by)\nvalues")
-    print(",\n".join(rows) + ";")
+          " credit_text, hidden, hidden_reason, match_evidence, match_confirmed_on, match_confirmed_by)")
+    print("\nunion all\n".join(rows) + ";")
 
 
 if __name__ == "__main__":
