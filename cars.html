@@ -109,21 +109,38 @@ document.addEventListener("DOMContentLoaded", function () {
     if (state.page > 1) p.set("page", String(state.page));
     return p;
   }
-  function syncUrl() {
+  // A filter change is its own history entry, so Back steps back through the filters
+  // instead of leaving the page. Typing coalesces into one entry: replace, do not push.
+  function syncUrl(push) {
     var q = toParams().toString();
-    try { history.replaceState(history.state, "", location.pathname + (q ? "?" + q : "") + location.hash); } catch (e) { }
+    var url = location.pathname + (q ? "?" + q : "") + location.hash;
+    try { if (push) history.pushState(history.state, "", url); else history.replaceState(history.state, "", url); } catch (e) { }
+  }
+  // A value that is not one of the select's options is not a filter: setting it would
+  // apply a filter the control cannot show, so the visitor sees fewer cars with every
+  // box reading "any" and nothing to clear. Match case-insensitively, else drop it.
+  function pickOption(id, v) {
+    if (!v) return "";
+    var el = document.getElementById(id), i;
+    for (i = 0; i < el.options.length; i++) if (el.options[i].value === v) return v;
+    for (i = 0; i < el.options.length; i++) if (el.options[i].value.toLowerCase() === String(v).toLowerCase()) return el.options[i].value;
+    return "";
+  }
+  function urlPrice(v) {
+    if (v === null || v === "") return null;
+    var n = Number(v);
+    return isFinite(n) ? n : null;
   }
   function fromUrl() {
     var p = new URLSearchParams(location.search);
     state.q = p.get("q") || "";
-    state.make = p.get("make") || "";
-    state.body = p.get("body") || "";
-    state.fuel = p.get("fuel") || "";
-    state.seats = p.get("seats") || "";
-    var mn = p.get("min"), mx = p.get("max");
-    state.min = (mn === null || mn === "") ? null : Number(mn);
-    state.max = (mx === null || mx === "") ? null : Number(mx);
-    state.sort = p.get("sort") || "photo";
+    state.make = pickOption("f-make", p.get("make"));
+    state.body = pickOption("f-body", p.get("body"));
+    state.fuel = pickOption("f-fuel", p.get("fuel"));
+    state.seats = pickOption("f-seats", p.get("seats"));
+    state.min = urlPrice(p.get("min"));
+    state.max = urlPrice(p.get("max"));
+    state.sort = pickOption("sort", p.get("sort")) || "photo";
     state.page = Math.max(1, Number(p.get("page") || 1) || 1);
     document.getElementById("q").value = state.q;
     document.getElementById("f-make").value = state.make;
@@ -134,20 +151,29 @@ document.addEventListener("DOMContentLoaded", function () {
     document.getElementById("f-min").value = state.min === null ? "" : String(state.min);
     document.getElementById("f-max").value = state.max === null ? "" : String(state.max);
   }
-  // Clamp a price field to the real catalogue range.
-  function clampPrice(el) {
-    if (el.value === "") return null;
-    var v = Number(el.value);
-    if (!isFinite(v)) { el.value = ""; return null; }
-    if (PRICE_FLOOR !== null && v < PRICE_FLOOR) v = PRICE_FLOOR;
+  // A price is used exactly as typed. Correcting it while the visitor types turns
+  // 2,000,000 into 21,388,500 after the first digit, so the correction only happens
+  // when the field is left, and only in the direction that cannot hide cars.
+  function typedPrice(el) {
+    var raw = (el.value || "").trim();
+    if (raw === "") return null;
+    var v = Number(raw);
+    return isFinite(v) ? v : null;
+  }
+  function normalizePrice(el) {
+    var v = typedPrice(el);
+    if (v === null) { if ((el.value || "").trim() !== "") el.value = ""; return; }
+    // A minimum below the cheapest car returns the same rows as the cheapest car, so
+    // raising it is harmless. A maximum below the cheapest car is left alone: the
+    // honest answer to "under 300,000" is that nothing matches, not the 535,000 car.
+    if (el.id === "f-min" && PRICE_FLOOR !== null && v < PRICE_FLOOR) v = PRICE_FLOOR;
     if (PRICE_CEIL !== null && v > PRICE_CEIL) v = PRICE_CEIL;
     el.value = String(v);
-    return v;
   }
 
   function matches(c) {
     if (state.q) {
-      var hay = (c.make + " " + c.model + " " + (c.trim || "")).toLowerCase();
+      var hay = (c.make + " " + c.model + " " + (c.model_year || "") + " " + (c.trim || "")).toLowerCase();
       if (hay.indexOf(state.q.toLowerCase()) < 0) return false;
     }
     if (state.make && c.make !== state.make) return false;
@@ -219,7 +245,7 @@ document.addEventListener("DOMContentLoaded", function () {
       return '<span class="cmp-chip">' + W.escapeHtml(s.replace(/-/g, " ")) + '<button type="button" data-rm="' + W.escapeHtml(s) + '" aria-label="remove">×</button></span>';
     }).join("") + '</div><a class="btn btn-primary" href="compare.html">' + W.t("nav_compare") + ' (' + list.length + ') <span class="arrow">→</span></a></div>';
   }
-  function render() {
+  function render(push) {
     var rows = sorted(all.filter(matches));
     // Search logging reads this so a search that found nothing can be told apart
     // from one that found something.
@@ -234,19 +260,21 @@ document.addEventListener("DOMContentLoaded", function () {
       ? '<div class="list-cards">' + slice.map(cardHtml).join("") + '</div>' + pager
       : '<div class="notice"><h2>' + W.t("cars_empty_title") + '</h2><p>' + W.t("cars_empty_lead") + '</p></div>' + pager;
     renderBar();
-    syncUrl();
+    syncUrl(push);
   }
-  function read() {
+  // push: a discrete choice (a select, Reset, the stepper, a page) gets its own history
+  // entry so Back undoes it. Typing replaces the current entry instead.
+  function read(push) {
     state.q = document.getElementById("q").value.trim();
     state.make = document.getElementById("f-make").value;
     state.body = document.getElementById("f-body").value;
     state.fuel = document.getElementById("f-fuel").value;
     state.seats = document.getElementById("f-seats").value;
-    state.min = clampPrice(document.getElementById("f-min"));
-    state.max = clampPrice(document.getElementById("f-max"));
+    state.min = typedPrice(document.getElementById("f-min"));
+    state.max = typedPrice(document.getElementById("f-max"));
     state.sort = document.getElementById("sort").value;
     state.page = 1;
-    render();
+    render(push);
   }
   function fillSelects() {
     var makes = {}, bodies = {}, fuels = {};
@@ -258,37 +286,46 @@ document.addEventListener("DOMContentLoaded", function () {
   }
   var timer = null;
   function bind() {
-    document.getElementById("q").addEventListener("input", function () { clearTimeout(timer); timer = setTimeout(read, 160); });
-    ["f-make", "f-body", "f-fuel", "f-seats", "sort"].forEach(function (id) { document.getElementById(id).addEventListener("change", read); });
-    ["f-min", "f-max"].forEach(function (id) { document.getElementById(id).addEventListener("input", function () { clearTimeout(timer); timer = setTimeout(read, 260); }); });
+    document.getElementById("q").addEventListener("input", function () { clearTimeout(timer); timer = setTimeout(function () { read(false); }, 160); });
+    ["f-make", "f-body", "f-fuel", "f-seats", "sort"].forEach(function (id) { document.getElementById(id).addEventListener("change", function () { read(true); }); });
+    ["f-min", "f-max"].forEach(function (id) {
+      var el = document.getElementById(id);
+      el.addEventListener("input", function () { clearTimeout(timer); timer = setTimeout(function () { read(false); }, 260); });
+      el.addEventListener("change", function () { normalizePrice(el); read(true); });
+      el.addEventListener("blur", function () { normalizePrice(el); read(false); });
+    });
     document.getElementById("reset").addEventListener("click", function () {
       ["q", "f-min", "f-max"].forEach(function (id) { document.getElementById(id).value = ""; });
       ["f-make", "f-body", "f-fuel", "f-seats"].forEach(function (id) { document.getElementById(id).value = ""; });
-      document.getElementById("sort").value = "price-asc";
-      read();
+      // Reset means the state the page opens in, so the sort goes back to the default too.
+      document.getElementById("sort").value = "photo";
+      read(true);
     });
     document.getElementById("output").addEventListener("click", function (e) {
       var pg = e.target.closest("[data-page]");
-      if (pg && !pg.disabled) { state.page = Number(pg.getAttribute("data-page")); render(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+      if (pg && !pg.disabled) { state.page = Number(pg.getAttribute("data-page")); render(true); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
       var cb = e.target.closest("[data-cmp]");
       if (cb) {
         var r = W.compareToggle(cb.getAttribute("data-cmp"));
         if (!r.ok && r.full) { alert(W.t("cmp_full")); return; }
-        render();
+        render(false);
       }
     });
     document.querySelector(".compare-controls").addEventListener("click", function (e) {
       var st = e.target.closest("[data-step]");
       if (!st) return;
-      var el = document.getElementById(st.getAttribute("data-target"));
-      var base = el.value === "" ? (PRICE_FLOOR || 0) : Number(el.value);
+      var id = st.getAttribute("data-target");
+      var el = document.getElementById(id);
+      // Stepping an empty field starts from the end of the range it moves toward, so the
+      // arrows always do what they say: down on an empty maximum lowers the cap.
+      var base = el.value === "" ? (id === "f-max" ? (PRICE_CEIL || 0) : (PRICE_FLOOR || 0)) : Number(el.value);
       el.value = String(base + Number(st.getAttribute("data-step")));
-      clampPrice(el);
-      read();
+      normalizePrice(el);
+      read(true);
     });
     document.getElementById("cmpBar").addEventListener("click", function (e) {
       var rm = e.target.closest("[data-rm]");
-      if (rm) { W.compareToggle(rm.getAttribute("data-rm")); render(); }
+      if (rm) { W.compareToggle(rm.getAttribute("data-rm")); render(false); }
     });
   }
   W.fetchCars().then(function (rows) {
