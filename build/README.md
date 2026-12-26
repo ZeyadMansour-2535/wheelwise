@@ -62,6 +62,13 @@ night of the wrong-photo sweep. Anything added after that date must carry real e
 | `commons_file` | a Wikimedia Commons file page; the filename names the model, and any year in it is within two years of the trim |
 | `press_site` | a manufacturer or official importer press page for this model and generation |
 | `visual_review` | a person compared the photo with the model and generation, with `confirmed_by` and `evidence_note` saying what was compared |
+| `illustrative_generated` | a generated illustration, not a photograph; `source_name` must be `illustrative`, with `confirmed_by` (who generated it), `match_confirmed_on` (when), a licence line saying it is an illustration, and an `evidence_note` naming the model and the design references |
+
+An illustration is not a photo of the car, so it carries its own evidence type and is held to one
+more rule: the constraint `car_images_illustrative_is_flagged`
+(`check (match_evidence is distinct from 'illustrative_generated' or source_name = 'illustrative')`)
+means an illustration can only be published when the page is able to label it as one. The page
+branches on `source_name = 'illustrative'` for the label and shows no source credit.
 
 The only sanctioned way to add photos is `build/accept_photos.py`. It checks the evidence above,
 writes accepted rows visible with the evidence stamped, and writes anything that fails as

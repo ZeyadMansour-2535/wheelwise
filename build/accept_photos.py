@@ -24,7 +24,7 @@ Run:  python3 accept_photos.py candidates.json > insert.sql
 import json, re, sys, unicodedata
 from urllib.parse import urlparse
 
-ALLOWED = {"own_listing", "commons_file", "press_site", "visual_review"}
+ALLOWED = {"own_listing", "commons_file", "press_site", "visual_review", "illustrative_generated"}
 PRESS_HOSTS = ("press.", "newsroom.", "media.", "pressroom.")
 # Official importer sites seen in the catalogue. Extend only with a site that is the brand's own.
 OFFICIAL_HOSTS = ("contactcars.com", "kaiyimotorsegypt.com", "forthing-egypt.com",
@@ -67,6 +67,18 @@ def check(cand):
     elif ev == "press_site":
         if not (any(host.startswith(p) for p in PRESS_HOSTS) or any(host.endswith(h) for h in OFFICIAL_HOSTS)):
             return False, "press_site needs a manufacturer press host or the brand's Egyptian site"
+    elif ev == "illustrative_generated":
+        # A generated illustration is not a photograph of the car. It is accepted only as an
+        # explicitly labelled illustration: the source_name flag the site branches on, a note
+        # saying what it was generated from, and who generated it.
+        if (cand.get("source_name") or "").strip() != "illustrative":
+            return False, "illustrative_generated needs source_name 'illustrative' so the page labels it"
+        if not (cand.get("confirmed_by") or "").strip():
+            return False, "illustrative_generated needs confirmed_by (who generated it)"
+        if not (cand.get("evidence_note") or "").strip():
+            return False, "illustrative_generated needs evidence_note (prompt/model and the design references used)"
+        if not (cand.get("licence") or "").strip():
+            return False, "illustrative_generated needs a licence line saying it is an illustration, not a photograph"
     elif ev == "visual_review":
         if not (cand.get("confirmed_by") or "").strip():
             return False, "visual_review needs confirmed_by (who compared it)"
