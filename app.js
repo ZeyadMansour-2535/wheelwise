@@ -245,7 +245,7 @@
     // GitHub Pages caches the HTML for ten minutes, so a visitor can sit on an old
     // build after a push. Compare the deployed build once per session and reload
     // once if it moved.
-    var BUILD = "20261226-015";
+    var BUILD = "20261226-016";
     function checkBuild() {
         try {
             // Once per session: a stored answer cannot go stale within a visit, and the
@@ -283,8 +283,19 @@
     function countVisit() {
         var v = visitorId();
         if (!v) return;
+        // One small POST to the same function the library would call, so counting a visit no
+        // longer costs 223KB of library on a page nobody signed in to.
         try {
-            db().rpc("record_visit", { p_visitor: v }).then(function () { }, function () { });
+            fetch(window.WW_CONFIG.supabaseUrl + "/rest/v1/rpc/record_visit", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    apikey: window.WW_CONFIG.supabaseAnonKey,
+                    Authorization: "Bearer " + window.WW_CONFIG.supabaseAnonKey
+                },
+                body: JSON.stringify({ p_visitor: v }),
+                keepalive: true
+            }).then(function () { }, function () { });
         } catch (e) { }
     }
 
@@ -444,6 +455,29 @@
     var client = null;
     var state = { user: null, ready: null, authDone: false };
 
+    // The Supabase library is 223KB and only a signed-in visitor needs it. It used to load on
+    // every page, including a car page someone reads and leaves. Now it loads when the page
+    // finds a stored session, or on the visitor's first interaction, never before.
+    var sbLoading = null;
+    function loadSupabase() {
+        if (window.supabase && window.supabase.createClient) return Promise.resolve();
+        if (sbLoading) return sbLoading;
+        sbLoading = new Promise(function (resolve, reject) {
+            var el = document.createElement("script");
+            el.src = "vendor/supabase-js.js?v=" + BUILD;
+            el.async = true;
+            el.onload = function () {
+                var queued = pendingAuthCbs.slice();
+                pendingAuthCbs.length = 0;
+                queued.forEach(function (cb) { try { attachAuth(cb); } catch (e) { } });
+                resolve();
+            };
+            el.onerror = function () { sbLoading = null; reject(new Error("Supabase library failed to load.")); };
+            document.head.appendChild(el);
+        });
+        return sbLoading;
+    }
+
     // A Supabase session in localStorage means this browser is very likely signed in.
     // Read it synchronously so the trial badge never flashes for the accounts that
     // were here before the trial; authReady() then confirms or corrects it.
@@ -600,7 +634,14 @@
 
     function authReady() {
         if (state.ready) return state.ready;
-        state.ready = db().auth.getSession().then(function (res) {
+        if (!LIKELY_SIGNED_IN && !(window.supabase && window.supabase.createClient)) {
+            // No stored session and no library: this is an anonymous visitor. Nothing to check,
+            // and nothing to download to find that out.
+            state.authDone = true;
+            state.ready = Promise.resolve(null);
+            return state.ready;
+        }
+        state.ready = loadSupabase().then(function () { return db().auth.getSession(); }).then(function (res) {
             state.user = (res.data && res.data.session && res.data.session.user) || null;
             state.authDone = true;
             return state.user;
@@ -608,12 +649,19 @@
         return state.ready;
     }
 
-    function onAuth(cb) {
+    var pendingAuthCbs = [];
+    function attachAuth(cb) {
         db().auth.onAuthStateChange(function (_event, session) {
             state.user = (session && session.user) || null;
             renderChrome();
             cb(state.user);
         });
+    }
+    function onAuth(cb) {
+        // An anonymous visitor has no session to watch, so watching one must not download the
+        // library. The callback is attached if and when the library is loaded for a real reason.
+        if (window.supabase && window.supabase.createClient) return attachAuth(cb);
+        pendingAuthCbs.push(cb);
     }
 
     // Egyptians type 01xxxxxxxxx, +201xxxxxxxxx or 00201xxxxxxxxx. Store E.164 (+20...).
@@ -1097,6 +1145,17 @@
         applySystemTheme();
         countVisit();
         checkBuild();
+        // Load the Supabase library only when there is a reason to: a stored session, a page
+        // whose whole job is signing in, or the visitor's first interaction (a tap on save,
+        // alert or account). A reader who lands, reads a car page and leaves never fetches it.
+        if (LIKELY_SIGNED_IN || window.WW_NEEDS_AUTH) {
+            loadSupabase().then(null, function () { });
+        } else {
+            ["pointerdown", "keydown", "touchstart"].forEach(function (ev) {
+                window.addEventListener(ev, function () { loadSupabase().then(null, function () { }); },
+                    { once: true, passive: true });
+            });
+        }
         try { authReady().then(function (u) { if (!u) setTimeout(showWelcome, 1200); }); } catch (e) { }
         opts = opts || {};
         applyDirection();

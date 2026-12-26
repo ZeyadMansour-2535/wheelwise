@@ -247,7 +247,6 @@ gtag('config', 'G-FV39ZT3L50');
 <div class="car-actions"><a class="btn btn-ghost" href="cars.html"><span class="lang-ar">كل السيارات</span><span class="lang-en" lang="en" dir="ltr">All cars</span></a><a class="btn btn-ghost" href="about.html"><span class="lang-ar">عن الموقع</span><span class="lang-en" lang="en" dir="ltr">About the site</span></a></div>
 </main>
 <div id="chrome-bottom"></div>
-<script src="vendor/supabase-js.js"></script>
 <script src="supabase-config.js?v={V}"></script>
 <script src="i18n.js?v={V}"></script>
 <script src="app.js?v={V}"></script>
@@ -349,7 +348,6 @@ def reduced_page(c):
 <div class="car-actions"><a class="btn btn-ghost" href="cars.html"><span class="lang-ar">كل السيارات</span><span class="lang-en" lang="en" dir="ltr">All cars</span></a><a class="btn btn-ghost" href="about.html"><span class="lang-ar">عن الموقع</span><span class="lang-en" lang="en" dir="ltr">About the site</span></a></div>
 </main>
 <div id="chrome-bottom"></div>
-<script src="vendor/supabase-js.js"></script>
 <script src="supabase-config.js?v=%(V)s"></script>
 <script src="i18n.js?v=%(V)s"></script>
 <script src="app.js?v=%(V)s"></script>
