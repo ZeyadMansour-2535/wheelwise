@@ -103,11 +103,20 @@ def bi(ar, en):
     return ('<span class="lang-ar">%s</span><span class="lang-en" lang="en" dir="ltr">%s</span>' % (ar, en))
 
 
+def credit_line(im):
+    """An illustration is labelled as an illustration and credited to nobody."""
+    if (im.get("source_name") or "") == "illustrative":
+        return ('<span class="lang-ar">صورة توضيحية للطراز، ليست صورة السيارة الفعلية، ولا تُنسب إلى مصدر.</span>'
+                '<span class="lang-en" lang="en" dir="ltr">Illustration of the model, not a photograph of the actual car; no source is credited.</span>')
+    return photo_credit(im)
+
+
 def page(c):
     slug = c["slug"]; ims = by.get(c["id"], [])
     listing_ims, commons_ims = photos_split(ims)
     ims = listing_ims + commons_ims
     illustrative = (not listing_ims) and bool(commons_ims)
+    generated = any((im.get("source_name") or "") == "illustrative" for im in ims)
     url = "%s/car-%s.html" % (BASE, slug)
     ttl = "%s – السعر والمواصفات والصور | WheelWise" % name(c)
     dsc = desc_ar(c)
@@ -117,7 +126,7 @@ def page(c):
     # Every photo a visitor can open in the gallery gets its own credit line, in the
     # same order as the gallery, so no visible photo is shown without attribution.
     credits = "".join(
-        '<li><span class="attr-n" dir="ltr">%d</span> %s</li>' % (i, photo_credit(im))
+        '<li><span class="attr-n" dir="ltr">%d</span> %s</li>' % (i, credit_line(im))
         for i, im in enumerate(ims, 1)) or "<li>لا توجد صور منشورة.</li>"
     src_line_ar = ("السعر من %s في %s، والمواصفات من %s في %s. السعر إرشادي وليس عرضاً للبيع."
                    % (esc(c.get("price_source_name") or "المصدر"), date(c.get("price_checked_on")),
@@ -150,7 +159,12 @@ def page(c):
                       % (esc(lurl), label, esc(lname),
                          bi("قراءة " + date(c.get("price_checked_on"), 0), "read " + date(c.get("price_checked_on"), 1))))
     photo_note = ""
-    if illustrative:
+    if generated:
+        photo_note = ('<p class="photo-flag"><strong>%s</strong> %s</p>' % (
+            bi("صورة توضيحية.", "Illustration."),
+            bi("لا توجد صورة من إعلان هذا الطراز، والصورة أعلاه توضيحية للطراز وليست صورة السيارة المعروضة.",
+               "There is no photo of this trim's listing, so the image above is an illustration of the model, not a photograph of the actual car.")))
+    elif illustrative:
         photo_note = ('<p class="photo-flag"><strong>صورة توضيحية.</strong> '
                       'لا توجد صورة من إعلان هذا الطراز، والصورة أعلاه توضيحية للطراز من ويكيميديا كومنز وليست صورة السيارة المعروضة.</p>')
     elif not ims:
@@ -259,7 +273,20 @@ REDUCED_SLUGS = {"kia-pv5-2026-elite"}
 
 
 def is_reduced(c, ims):
-    return c["slug"] in REDUCED_SLUGS or any(im.get("source_name") == "illustrative" for im in ims)
+    """The short page is only for the trims it was designed for.
+
+    The earlier illustrative set was made for trims the source publishes no specifications
+    for, and those pages were built short. An illustration added under the new
+    illustrative_generated evidence does not change a page's shape: a trim that already had a
+    full page keeps its specifications, price history and credits, and only gains the
+    illustration label. Nothing else about the catalogue changes.
+    """
+    if c["slug"] in REDUCED_SLUGS:
+        return True
+    legacy_illustrative = [im for im in ims
+                           if (im.get("source_name") or "") == "illustrative"
+                           and (im.get("match_evidence") or "") != "illustrative_generated"]
+    return bool(legacy_illustrative) and not (c.get("spec_source_name") or "").strip()
 
 
 def reduced_page(c):

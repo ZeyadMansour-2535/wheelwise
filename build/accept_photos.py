@@ -102,16 +102,25 @@ def main(path):
         evidence = sql_str(cand.get("evidence")) if ok else "null"
         confirmed_on = "current_date" if ok else "null"
         by = sql_str(cand.get("confirmed_by") or cand.get("source_name") or "") if ok else "null"
+        # "auto" puts the new image after whatever the car already has, so a car whose older
+        # rows are hidden keeps them untouched and the new visible image still sorts first.
+        if cand.get("position") == "auto":
+            pos = "coalesce((select max(p.position) from public.car_images p where p.car_id = c.id), 0) + 1"
+        else:
+            pos = str(int(cand["position"]) if cand.get("position") is not None else 99)
+        w = "null" if cand.get("width") is None else str(int(cand["width"]))
+        h = "null" if cand.get("height") is None else str(int(cand["height"]))
         rows.append(
-            "select c.id, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, current_date from public.cars c where c.slug = %s"
-            % ((int(cand["position"]) if cand.get("position") is not None else 99), sql_str(cand["image_url"]),
+            "select c.id, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, current_date, %s, %s from public.cars c where c.slug = %s"
+            % (pos, sql_str(cand["image_url"]),
                sql_str(cand["source_url"]), sql_str(cand.get("source_name") or ""),
                sql_str(cand["licence"]), sql_str(cand["credit"]), hidden, reason,
-               evidence, confirmed_on, by, sql_str(cand["slug"])))
+               evidence, confirmed_on, by, w, h, sql_str(cand["slug"])))
         print("-- %-45s %-14s %s" % (cand["slug"], cand.get("evidence"), "accept" if ok else "HIDDEN: " + why),
               file=sys.stderr)
     print("insert into public.car_images\n  (car_id, position, public_url, source_url, source_name, credit_license,"
-          " credit_text, hidden, hidden_reason, match_evidence, match_confirmed_on, match_confirmed_by, read_on)")
+          " credit_text, hidden, hidden_reason, match_evidence, match_confirmed_on, match_confirmed_by, read_on,"
+          " width, height)")
     print("\nunion all\n".join(rows) + ";")
 
 
