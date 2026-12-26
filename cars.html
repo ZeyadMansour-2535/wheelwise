@@ -131,6 +131,49 @@ document.addEventListener("DOMContentLoaded", function () {
     var n = Number(v);
     return isFinite(n) ? n : null;
   }
+  // ---- Arabic search ----------------------------------------------------------
+  // The catalogue is written in Latin script, so an Arabic query found nothing. The
+  // names file (build/make_ar.py writes it) is fetched the first time a visitor types
+  // an Arabic letter, and each car's Arabic name is matched with the same folding
+  // this applies, so "بي ام دبليو" and "بي إم دبليو" are the same query.
+  var AR = null, arTried = false, arHay = null;
+  var AR_CHARS = /[\u0600-\u06FF]/;
+  function normAr(s) {
+    return String(s || "")
+      .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+      .replace(/[\u0623\u0625\u0622\u0671]/g, "\u0627")
+      .replace(/\u0649/g, "\u064A")
+      .replace(/\u0629/g, "\u0647");
+  }
+  function arName(car) {
+    if (!AR) return "";
+    var make = AR.makes[car.make];
+    if (!make) return "";
+    var model = AR.models[car.make + "|" + car.model];
+    if (!model) {
+      model = String(car.model || "").split(/\s+/).map(function (w) {
+        return AR.words[w.toLowerCase()] || w;
+      }).join(" ");
+    }
+    var trim = String(car.trim || "").split(/\s+/).map(function (w) {
+      return AR.words[w.toLowerCase()] || w;
+    }).join(" ");
+    return make + " " + model + " " + (car.model_year || "") + " " + trim;
+  }
+  function loadAr() {
+    if (arTried) return;
+    arTried = true;
+    fetch("data/names-ar.json", { cache: "force-cache" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (!j) return;
+        AR = j;
+        arHay = {};
+        all.forEach(function (c) { arHay[c.slug] = normAr(arName(c)); });
+        if (state.q) render(false);
+      })
+      .catch(function () { });
+  }
   function fromUrl() {
     var p = new URLSearchParams(location.search);
     state.q = p.get("q") || "";
@@ -150,6 +193,7 @@ document.addEventListener("DOMContentLoaded", function () {
     document.getElementById("sort").value = state.sort;
     document.getElementById("f-min").value = state.min === null ? "" : String(state.min);
     document.getElementById("f-max").value = state.max === null ? "" : String(state.max);
+    if (AR_CHARS.test(state.q)) loadAr();
   }
   // Nothing the visitor types is rewritten: the number on screen is the number that
   // filters. Only a value that is not a number at all is cleared, and only on leaving
@@ -177,7 +221,12 @@ document.addEventListener("DOMContentLoaded", function () {
   function matches(c) {
     if (state.q) {
       var hay = (c.make + " " + c.model + " " + (c.model_year || "") + " " + (c.trim || "")).toLowerCase();
-      if (hay.indexOf(state.q.toLowerCase()) < 0) return false;
+      var arh = arHay ? (arHay[c.slug] || "") : "";
+      var tokens = normAr(state.q.toLowerCase()).split(/\s+/);
+      for (var t = 0; t < tokens.length; t++) {
+        if (!tokens[t]) continue;
+        if (hay.indexOf(tokens[t]) < 0 && (!arh || arh.indexOf(tokens[t]) < 0)) return false;
+      }
     }
     if (state.make && c.make !== state.make) return false;
     if (state.body === "crossover") { if (!W.isCrossover(c)) return false; }
@@ -289,7 +338,11 @@ document.addEventListener("DOMContentLoaded", function () {
   }
   var timer = null;
   function bind() {
-    document.getElementById("q").addEventListener("input", function () { clearTimeout(timer); timer = setTimeout(function () { read(false); }, 160); });
+    document.getElementById("q").addEventListener("input", function () {
+      if (AR_CHARS.test(this.value)) loadAr();
+      clearTimeout(timer);
+      timer = setTimeout(function () { read(false); }, 160);
+    });
     ["f-make", "f-body", "f-fuel", "f-seats", "sort"].forEach(function (id) { document.getElementById(id).addEventListener("change", function () { read(true); }); });
     ["f-min", "f-max"].forEach(function (id) {
       var el = document.getElementById(id);
