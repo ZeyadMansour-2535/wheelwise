@@ -444,7 +444,7 @@ document.addEventListener("DOMContentLoaded", function () {
         var d = Number(r.new_price) - Number(r.old_price);
         var pct = Number(r.old_price) ? Math.abs(d / Number(r.old_price) * 100).toFixed(1) : "0";
         var word = d > 0 ? "ارتفع" : "انخفض";
-        var url = "https://zeyadmansour-2535.github.io/wheelwise/" + r.slug + ".html";
+        var url = "https://wheelwise.weblet.tech/" + r.slug + ".html";
         return "تغيّر سعر " + r.make + " " + r.model + " " + (r.model_year || "") + ": " + word + " من " +
           money(r.old_price) + " إلى " + money(r.new_price) + " جنيه (" + pct + "%).\n" +
           "قراءة " + String(r.changed_on).slice(0, 10) + " · " + url;

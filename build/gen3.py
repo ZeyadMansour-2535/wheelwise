@@ -2,8 +2,8 @@
 from gen2 import *
 import json, os
 
-V = "20261226-015"
-BASE = "https://zeyadmansour-2535.github.io/wheelwise"
+V = "20261226-017"
+BASE = "https://wheelwise.weblet.tech"
 HEAD_SCRIPT = '''<script>
 try { var l = localStorage.getItem("ww-lang"); if (l !== "ar" && l !== "en") { l = "en"; }
 document.documentElement.setAttribute("lang", l); document.documentElement.setAttribute("dir", l === "ar" ? "rtl" : "ltr"); } catch (e) { }

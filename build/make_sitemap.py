@@ -1,22 +1,39 @@
-# Rebuilds /workspace/wwrepo/sitemap.xml from the pages that actually exist.
-# Every car page plus the static pages, excluding 404 and the account utility pages.
-import os, datetime, re
-REPO = "/workspace/wwrepo"
-BASE = "https://zeyadmansour-2535.github.io/wheelwise"
-SKIP = {"404.html"}
+# Rebuilds sitemap.xml from the pages that actually exist in the repo.
+# Public pages only: the account, auth, admin and redirect stubs are not pages a
+# visitor should arrive at from a search result, so they stay out.
+import datetime
+import os
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(HERE)
+BASE = "https://wheelwise.weblet.tech"
+
+# 404 is not a page; 11/21/31/51 are redirect stubs; the rest are behind sign-in or
+# are a visitor's own data.
+SKIP = {
+    "404.html", "11.html", "21.html", "31.html", "51.html",
+    "account.html", "admin.html", "alerts.html", "confirm.html",
+    "password.html", "reset.html", "signin.html", "signup.html", "results.html",
+}
+
 today = datetime.date.today().isoformat()
-pages = []
-for f in sorted(os.listdir(REPO)):
-    if not f.endswith(".html") or f in SKIP:
-        continue
-    pages.append(f)
+pages = [f for f in sorted(os.listdir(REPO)) if f.endswith(".html") and f not in SKIP]
+
+
 def prio(f):
-    if f.startswith("car-"): return "0.7"
-    if f in ("index.html", "cars.html"): return "1.0"
+    if f.startswith("car-"):
+        return "0.7"
+    if f in ("index.html", "cars.html"):
+        return "1.0"
     return "0.6"
-out = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+
+
+out = ['<?xml version="1.0" encoding="UTF-8"?>',
+       '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
 for f in pages:
-    out.append('  <url><loc>%s/%s</loc><lastmod>%s</lastmod><priority>%s</priority></url>' % (BASE, f, today, prio(f)))
+    out.append('  <url><loc>%s/%s</loc><lastmod>%s</lastmod><priority>%s</priority></url>'
+               % (BASE, f, today, prio(f)))
 out.append('</urlset>')
-open(os.path.join(REPO, "sitemap.xml"), "w", encoding="utf-8").write("\n".join(out) + "\n")
+with open(os.path.join(REPO, "sitemap.xml"), "w", encoding="utf-8") as fh:
+    fh.write("\n".join(out) + "\n")
 print("urls", len(pages))
