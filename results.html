@@ -103,7 +103,7 @@ document.addEventListener("DOMContentLoaded", function () {
       ? '<div class="center" style="margin:8px 0 22px"><button type="button" class="btn btn-ghost" id="seeAll">' + (shownAll ? W.t("res_hide_all") : W.t("res_see_all", { n: all.length })) + '</button></div>'
       : "";
     var list = (shownAll && rest.length) ? '<div class="results-list">' + all.map(rowHtml).join("") + "</div>" : "";
-    document.getElementById("sub").textContent = W.t("res_total", { n: match.total });
+    document.getElementById("sub").textContent = W.t("res_total", { cars: W.carsWord(match.total) });
     document.getElementById("output").innerHTML = banner + head + toggle + list +
       '<p class="foot-note"><a href="quiz.html">' + W.t("res_adjust") + ' <span class="arrow">→</span></a></p>';
     var sa = document.getElementById("seeAll");
