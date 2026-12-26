@@ -245,12 +245,17 @@
     // GitHub Pages caches the HTML for ten minutes, so a visitor can sit on an old
     // build after a push. Compare the deployed build once per session and reload
     // once if it moved.
-    var BUILD = "20261226-013";
+    var BUILD = "20261226-014";
     function checkBuild() {
         try {
+            // Once per session: a stored answer cannot go stale within a visit, and the
+            // page should never wait on a second round trip to decide it is current.
+            var seen = sessionStorage.getItem("ww-build-checked");
+            if (seen === BUILD) return;
             fetch("version.json?t=" + Date.now(), { cache: "no-store" })
                 .then(function (r) { return r.ok ? r.json() : null; })
                 .then(function (j) {
+                    try { sessionStorage.setItem("ww-build-checked", (j && j.build) || BUILD); } catch (e) { }
                     if (!j || !j.build || j.build === BUILD) return;
                     if (sessionStorage.getItem("ww-reloaded") === "1") return;
                     sessionStorage.setItem("ww-reloaded", "1");
@@ -482,6 +487,20 @@
     function fetchCars() {
         var hit = cachedCars();
         if (hit) return Promise.resolve(hit);
+        // The build writes the same rows to data/cars-list.json, so the page can render from
+        // one cached file instead of a database query plus a dozen photo lookups. If that
+        // file is missing or stale, the database path below still works exactly as before.
+        return fetch("data/cars-list.json?v=" + BUILD, { cache: "force-cache" })
+            .then(function (r) { if (!r.ok) throw new Error("no static list"); return r.json(); })
+            .then(function (rows) {
+                if (!rows || !rows.length) throw new Error("empty static list");
+                try { sessionStorage.setItem(CARS_KEY, JSON.stringify({ at: Date.now(), rows: rows })); } catch (e) { }
+                return rows;
+            })
+            .then(null, function () { return fetchCarsFromDb(); });
+    }
+
+    function fetchCarsFromDb() {
         return db().from("cars").select(LIST_COLS).order("price_egp", { ascending: true })
             .then(function (res) {
                 if (res.error) throw new Error(res.error.message);
@@ -1263,7 +1282,7 @@
     function carTile(c, extra) {
         var sil = '<span class="act-sil" aria-hidden="true">' + (W.silhouette ? W.silhouette(c.body_type) : "") + "</span>";
         var thumb = c.hero_url
-            ? '<img src="' + W.escapeHtml(c.hero_url) + '" alt="" loading="lazy">'
+            ? '<img src="' + W.escapeHtml(c.thumb_url || c.hero_url) + '" alt="" loading="lazy" decoding="async">'
             : sil;
         return '<a class="act-car" href="car.html?slug=' + encodeURIComponent(c.slug) + '">' +
             '<span class="act-thumb" data-sil="' + W.escapeHtml(sil) + '">' + thumb + "</span>" +

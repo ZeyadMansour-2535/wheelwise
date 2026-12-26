@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 from gen3 import *
+import sys
 OUT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 
 SIL_PATHS = {
@@ -386,3 +387,7 @@ if __name__ == "__main__":
         if t2 != t:
             open(fp, "w", encoding="utf-8").write(t2)
     print("pages", n)
+    # The list page reads its rows from the site itself, so the file has to be rebuilt
+    # whenever cars.json or images.json changed.
+    import subprocess
+    subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "make_data.py")], check=True)
