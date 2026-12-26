@@ -151,9 +151,9 @@ document.addEventListener("DOMContentLoaded", function () {
     document.getElementById("f-min").value = state.min === null ? "" : String(state.min);
     document.getElementById("f-max").value = state.max === null ? "" : String(state.max);
   }
-  // A price is used exactly as typed. Correcting it while the visitor types turns
-  // 2,000,000 into 21,388,500 after the first digit, so the correction only happens
-  // when the field is left, and only in the direction that cannot hide cars.
+  // Nothing the visitor types is rewritten: the number on screen is the number that
+  // filters. Only a value that is not a number at all is cleared, and only on leaving
+  // the field, so a half-typed number is never fought over.
   function typedPrice(el) {
     var raw = (el.value || "").trim();
     if (raw === "") return null;
@@ -161,12 +161,15 @@ document.addEventListener("DOMContentLoaded", function () {
     return isFinite(v) ? v : null;
   }
   function normalizePrice(el) {
-    var v = typedPrice(el);
-    if (v === null) { if ((el.value || "").trim() !== "") el.value = ""; return; }
-    // A minimum below the cheapest car returns the same rows as the cheapest car, so
-    // raising it is harmless. A maximum below the cheapest car is left alone: the
-    // honest answer to "under 300,000" is that nothing matches, not the 535,000 car.
-    if (el.id === "f-min" && PRICE_FLOOR !== null && v < PRICE_FLOOR) v = PRICE_FLOOR;
+    if ((el.value || "").trim() === "") return;
+    if (typedPrice(el) === null) el.value = "";
+  }
+  // The arrows are ours to keep in range, so they step from the end of the range they
+  // move toward and stop at the cheapest and dearest car.
+  function stepPrice(el, delta) {
+    var base = el.value === "" ? (el.id === "f-max" ? (PRICE_CEIL || 0) : (PRICE_FLOOR || 0)) : Number(el.value);
+    var v = base + delta;
+    if (PRICE_FLOOR !== null && v < PRICE_FLOOR) v = PRICE_FLOOR;
     if (PRICE_CEIL !== null && v > PRICE_CEIL) v = PRICE_CEIL;
     el.value = String(v);
   }
@@ -314,13 +317,8 @@ document.addEventListener("DOMContentLoaded", function () {
     document.querySelector(".compare-controls").addEventListener("click", function (e) {
       var st = e.target.closest("[data-step]");
       if (!st) return;
-      var id = st.getAttribute("data-target");
-      var el = document.getElementById(id);
-      // Stepping an empty field starts from the end of the range it moves toward, so the
-      // arrows always do what they say: down on an empty maximum lowers the cap.
-      var base = el.value === "" ? (id === "f-max" ? (PRICE_CEIL || 0) : (PRICE_FLOOR || 0)) : Number(el.value);
-      el.value = String(base + Number(st.getAttribute("data-step")));
-      normalizePrice(el);
+      var el = document.getElementById(st.getAttribute("data-target"));
+      stepPrice(el, Number(st.getAttribute("data-step")));
       read(true);
     });
     document.getElementById("cmpBar").addEventListener("click", function (e) {
