@@ -20,6 +20,7 @@ COLS = ["id", "slug", "make", "model", "model_year", "trim", "price_egp", "price
         "use_cases", "tech_level", "budget_band", "power_hp", "price_listing_status",
         "price_source_name"]
 
+THUMBS = os.path.join(OUT, "img", "thumbs")
 COMMONS = re.compile(r"^https://upload\.wikimedia\.org/wikipedia/commons/(?:thumb/)?([0-9a-f])/([0-9a-f]{2})/([^/]+)$")
 
 
@@ -55,7 +56,14 @@ def main():
             row[k] = c.get(k)
         if c["id"] in hero:
             row["hero_url"] = hero[c["id"]]
-            row["thumb_url"] = commons_thumb(hero[c["id"]]) or hero[c["id"]]
+            # A local 480px copy (build/make_thumbs.py) beats every remote original: it is the
+            # same card image at a tenth of the bytes and it comes from our own host. Wikimedia
+            # already serves resized copies, so those keep their thumb URL.
+            local = os.path.join(THUMBS, c["slug"] + ".jpg")
+            if os.path.exists(local):
+                row["thumb_url"] = "img/thumbs/%s.jpg" % c["slug"]
+            else:
+                row["thumb_url"] = commons_thumb(hero[c["id"]]) or hero[c["id"]]
             hosts[(hero[c["id"]].split("/")[2] if "//" in hero[c["id"]] else "local")] += 1
         row["photo_count"] = count.get(c["id"], 0)
         rows.append(row)
