@@ -983,6 +983,12 @@ if (typeof Deno !== "undefined" && Deno.serve) {
     if (req.method !== "POST" && req.method !== "GET") {
       return new Response("Method not allowed", { status: 405 });
     }
+    // The anon key is public, so a valid JWT does not mean the scheduler called this.
+    // Only a caller holding the shared secret may start a price run.
+    const RUN_SECRET = Deno.env.get("WW_RUN_SECRET");
+    if (RUN_SECRET && req.headers.get("x-ww-run") !== RUN_SECRET) {
+      return new Response("forbidden", { status: 401 });
+    }
     let options = {};
     try {
       const url = new URL(req.url);

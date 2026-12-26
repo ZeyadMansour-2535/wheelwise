@@ -50,3 +50,38 @@ of its own accord unless it is called.
   RPC. `price_alert_log` is unique on `(alert_id, change_id)`, so a change can be mailed once
   and only once, even across retries or two workers.
 - Activity and quiz: `activity`, `quiz_results` (both row-level secured to the signed-in user).
+
+## Who may run the two runner functions (26 Dec 2026)
+
+`price-refresh` and `price-alerts` used to accept any caller holding the public anon key, which
+is printed in `supabase-config.js` for anyone to read. Both now require the same shared-secret
+header `tg-webhook` already uses:
+
+    x-ww-run: <the value of the function secret WW_RUN_SECRET>
+
+The check only arms itself when `WW_RUN_SECRET` exists, so **deploying the code changes nothing
+on its own** and cannot stop the daily run. Arm it in this order, never another one:
+
+1. Deploy both functions (dashboard editor, paste the file, Deploy).
+2. Teach the scheduler the header - the pg_cron job `wheelwise-price-refresh`:
+
+       select cron.alter_job(2, command := $job$
+         select net.http_post(
+           url := 'https://azjbxqslguijzjgdfrvb.supabase.co/functions/v1/price-refresh',
+           headers := '{"Content-Type":"application/json","x-ww-run":"<SECRET>","Authorization":"Bearer sb_publishable_...","apikey":"sb_publishable_..."}'::jsonb,
+           body := '{}'::jsonb, timeout_milliseconds := 180000)
+         where (now() at time zone 'Africa/Cairo')::time >= time '03:00'
+           and not exists (select 1 from public.price_update_log l
+                           where (l.started_at at time zone 'Africa/Cairo')::date = (now() at time zone 'Africa/Cairo')::date
+                             and l.finished_at is not null and l.errors is null and l.dry_run = false);
+       $job$);
+
+3. Only then set the secret `WW_RUN_SECRET` (Edge Functions -> Secrets) to the same value.
+4. Prove it: a call with the header runs, a call without it answers 401, and the next 03:00
+   Cairo run writes its usual `price_update_log` row.
+
+To undo in a hurry: delete the `WW_RUN_SECRET` secret. The functions go back to their old
+behaviour immediately, with no redeploy.
+
+`ww-feedback` stays open (it has to be - it is the trial feedback box) but now has a brake:
+3 reviews per IP per ten minutes, and 10 across the whole site in the same window, answered 429.

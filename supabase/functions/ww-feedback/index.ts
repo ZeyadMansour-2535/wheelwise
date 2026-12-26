@@ -66,9 +66,51 @@ async function smtpSend(subject: string, text: string) {
   return /^250/.test(done) ? "ok" : "send failed: " + done.slice(0, 60);
 }
 
+// Trial feedback is open to anyone, so it needs a brake: a short per-IP window and a
+// global cap that holds even when the traffic comes from many addresses. Both are
+// deliberately generous; a real person writing one review never meets them.
+const HITS = new Map<string, number[]>();
+const IP_WINDOW_MS = 10 * 60 * 1000;
+const IP_MAX = 3;
+const GLOBAL_WINDOW_MS = 10 * 60 * 1000;
+const GLOBAL_MAX = 10;
+
+function clientIp(req: Request): string {
+  const h = req.headers;
+  return (h.get("cf-connecting-ip") || h.get("x-real-ip") || (h.get("x-forwarded-for") || "").split(",")[0] || "").trim();
+}
+
+function overIpLimit(ip: string): boolean {
+  if (!ip) return false;
+  const now = Date.now();
+  const seen = (HITS.get(ip) || []).filter(function (t) { return now - t < IP_WINDOW_MS; });
+  if (seen.length >= IP_MAX) { HITS.set(ip, seen); return true; }
+  seen.push(now);
+  HITS.set(ip, seen);
+  if (HITS.size > 5000) HITS.clear();
+  return false;
+}
+
+async function recentFeedback(): Promise<number> {
+  const since = new Date(Date.now() - GLOBAL_WINDOW_MS).toISOString();
+  const r = await fetch(SB + "/rest/v1/feedback?select=id&created_at=gte." + encodeURIComponent(since) + "&limit=1", {
+    headers: { apikey: KEY, Authorization: "Bearer " + KEY, Prefer: "count=exact", Range: "0-0" },
+  });
+  const cr = r.headers.get("content-range") || "";
+  const n = parseInt((cr.split("/")[1] || "").trim(), 10);
+  return isNaN(n) ? 0 : n;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return json({ error: "method not allowed" }, 405);
+  const ip = clientIp(req);
+  if (overIpLimit(ip)) return json({ error: "too many reviews from this connection, try again later" }, 429);
+  try {
+    if ((await recentFeedback()) >= GLOBAL_MAX) {
+      return json({ error: "the review box is busy right now, please try again in a little while" }, 429);
+    }
+  } catch (_) { /* a failed count must never block a real review */ }
   let p: any = {};
   try { p = await req.json(); } catch { }
   const message = String(p.message || "").trim().slice(0, 2000);

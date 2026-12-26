@@ -24,7 +24,15 @@ function body(a: any, c: any, prev: number | null) {
     '<p style="font-size:13px;color:#555">رسالة واحدة عن هذا التغيير، ولن تصلك رسالة ثانية عنه. لإيقاف التنبيه: <a href="' + unsub + '">أوقف تنبيه هذا الطراز</a>.</p>' +
     '<p style="font-size:13px;color:#555" lang="en" dir="ltr">One message about this change only. To stop: <a href="' + unsub + '">turn this alert off</a>.</p></div>';
 }
-Deno.serve(async () => {
+// Only the scheduler may run this. The anon key is public, so a JWT alone proves nothing:
+// the caller must also send the shared secret. If the secret is not configured yet the
+// function keeps working, so deploying this can never stop the alerts by itself.
+const RUN_SECRET = Deno.env.get("WW_RUN_SECRET");
+
+Deno.serve(async (req) => {
+  if (RUN_SECRET && req.headers.get("x-ww-run") !== RUN_SECRET) {
+    return new Response("forbidden", { status: 401 });
+  }
   try {
     return await run();
   } catch (e) {
