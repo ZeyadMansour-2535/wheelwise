@@ -245,7 +245,7 @@
     // GitHub Pages caches the HTML for ten minutes, so a visitor can sit on an old
     // build after a push. Compare the deployed build once per session and reload
     // once if it moved.
-    var BUILD = "20261226-016";
+    var BUILD = "20261226-017";
     function checkBuild() {
         try {
             // Once per session: a stored answer cannot go stale within a visit, and the
@@ -629,6 +629,21 @@
             // the browse list gets. Without this every compared car showed "no photo".
             .then(function (rows) { return attachHeroes(rows); });
     }
+
+    // Load the Supabase library only when there is a reason to: a stored session, a page whose
+    // whole job is signing in (WW_NEEDS_AUTH), or the visitor's first interaction (a tap on save,
+    // alert or account). A reader who lands, reads a car page and leaves never fetches it.
+    // This runs at script load, not inside mount(), because the sign-in pages never call mount.
+    (function () {
+        if (LIKELY_SIGNED_IN || window.WW_NEEDS_AUTH) {
+            loadSupabase().then(null, function () { });
+            return;
+        }
+        ["pointerdown", "keydown", "touchstart"].forEach(function (ev) {
+            window.addEventListener(ev, function () { loadSupabase().then(null, function () { }); },
+                { once: true, passive: true });
+        });
+    })();
 
     /* ---------------- accounts ---------------- */
 
@@ -1145,17 +1160,6 @@
         applySystemTheme();
         countVisit();
         checkBuild();
-        // Load the Supabase library only when there is a reason to: a stored session, a page
-        // whose whole job is signing in, or the visitor's first interaction (a tap on save,
-        // alert or account). A reader who lands, reads a car page and leaves never fetches it.
-        if (LIKELY_SIGNED_IN || window.WW_NEEDS_AUTH) {
-            loadSupabase().then(null, function () { });
-        } else {
-            ["pointerdown", "keydown", "touchstart"].forEach(function (ev) {
-                window.addEventListener(ev, function () { loadSupabase().then(null, function () { }); },
-                    { once: true, passive: true });
-            });
-        }
         try { authReady().then(function (u) { if (!u) setTimeout(showWelcome, 1200); }); } catch (e) { }
         opts = opts || {};
         applyDirection();
