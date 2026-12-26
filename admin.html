@@ -193,12 +193,18 @@ document.addEventListener("DOMContentLoaded", function () {
     if (n == null) return "—";
     return Number(n).toLocaleString("en-US");
   }
+  // A cell is text. Anything that must be markup goes through raw(), so a new column can
+  // never put unescaped data on the owner's screen by forgetting an esc() call.
+  function raw(html) { return { __raw: String(html == null ? "" : html) }; }
+  function cell(c) {
+    return (c && typeof c === "object" && c.__raw !== undefined) ? c.__raw : esc(c == null ? "" : String(c));
+  }
   function table(head, rows, opts) {
     opts = opts || {};
     if (!rows.length) return '<p class="admin-empty">' + (opts.empty || "لا شيء مسجّل.") + "</p>";
     var body = rows.map(function (cells) {
       return "<tr>" + cells.map(function (c, i) {
-        return '<td data-label="' + esc(tr(head[i] || "")) + '">' + c + "</td>";
+        return '<td data-label="' + esc(tr(head[i] || "")) + '">' + cell(c) + "</td>";
       }).join("") + "</tr>";
     }).join("");
     return '<div class="admin-scroll"><table class="admin-table"><thead><tr>' +
@@ -410,7 +416,7 @@ document.addEventListener("DOMContentLoaded", function () {
           { empty: "لا بحث بلا نتيجة مسجّل بعد." });
         var t3 = '<h2 style="margin-top:22px">الطرازات الأكثر مشاهدة</h2>' + table(["الطراز", "المشاهدات"],
           cars.map(function (x) {
-            return ['<a href="' + esc(x.slug) + '.html">' + esc(x.make + " " + x.model + " " + (x.model_year || "")) + '</a>', x.views];
+            return [raw('<a href="' + esc(x.slug) + '.html">' + esc(x.make + " " + x.model + " " + (x.model_year || "")) + '</a>'), x.views];
           }), { empty: "لا مشاهدات مسجّلة بعد." });
         body.innerHTML = kpis + note + t1 + t2 + t3;
       });
@@ -425,10 +431,10 @@ document.addEventListener("DOMContentLoaded", function () {
         var cls = d > 0 ? "up" : (d < 0 ? "down" : "");
         var sign = d > 0 ? "+" : (d < 0 ? "\u2212" : "");
         return [fmt(r.changed_on),
-          '<a href="' + esc(r.slug) + '.html">' + esc(r.make + " " + r.model + " " + (r.model_year || "")) + '</a>',
-          '<span dir="ltr">' + money(r.old_price) + '</span>',
-          '<span dir="ltr">' + money(r.new_price) + '</span>',
-          '<span dir="ltr" class="' + cls + '">' + sign + money(d) + ' (' + sign + pct.toFixed(1) + '%)</span>',
+          raw('<a href="' + esc(r.slug) + '.html">' + esc(r.make + " " + r.model + " " + (r.model_year || "")) + '</a>'),
+          raw('<span dir="ltr">' + money(r.old_price) + '</span>'),
+          raw('<span dir="ltr">' + money(r.new_price) + '</span>'),
+          raw('<span dir="ltr" class="' + cls + '">' + sign + money(d) + ' (' + sign + pct.toFixed(1) + '%)</span>'),
           '<button type="button" class="admin-copy" data-post="' + i + '">منشور</button>'];
       });
       body.innerHTML = table(["التاريخ", "الطراز", "السعر قبل", "السعر بعد", "الفرق", ""], trs,
@@ -464,7 +470,7 @@ document.addEventListener("DOMContentLoaded", function () {
         '<div class="admin-kpi"><b>' + active + '</b><span>مفعّل الآن</span></div></div>';
       var trs = rows.map(function (r) {
         return [esc(r.email || "—"),
-          '<a href="' + esc(r.slug || "") + '.html">' + esc((r.make || "") + " " + (r.model || "") + " " + (r.model_year || "")) + '</a>',
+          raw('<a href="' + esc(r.slug || "") + '.html">' + esc((r.make || "") + " " + (r.model || "") + " " + (r.model_year || "")) + '</a>'),
           fmt(r.created_at), (r.active ? "مفعّل" : "موقوف")];
       });
       body.innerHTML = kpis + table(["البريد", "الطراز", "تاريخ التنبيه", "الحالة"], trs, { empty: "لا تنبيهات بعد." });
@@ -477,7 +483,7 @@ document.addEventListener("DOMContentLoaded", function () {
       var kpis = '<div class="admin-kpis">' +
         '<div class="admin-kpi"><b>' + rows.length + '</b><span>طراز بلا صورة</span></div></div>';
       var trs = rows.map(function (r) {
-        return ['<a href="' + esc(r.slug) + '.html">' + esc(r.make + " " + r.model + " " + (r.model_year || "")) + '</a>',
+        return [raw('<a href="' + esc(r.slug) + '.html">' + esc(r.make + " " + r.model + " " + (r.model_year || "")) + '</a>'),
           esc(r.trim_name || "")];
       });
       body.innerHTML = kpis + table(["الطراز", "الفئة"], trs, { empty: "كل طراز له صورة." }) +
