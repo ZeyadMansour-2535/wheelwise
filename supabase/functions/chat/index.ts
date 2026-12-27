@@ -277,7 +277,8 @@ Deno.serve(async (req) => {
   let body: any = {};
   try { body = await req.json(); } catch { return json({ error: "bad json" }, 400); }
   const question = String(body.question || "").slice(0, 400);
-  const lang = body.lang === "ar" ? "ar" : "en";
+  // A question typed in Arabic gets an Arabic answer, whatever language the page is in.
+  const lang = /[\u0600-\u06FF]/.test(question) ? "ar" : (body.lang === "ar" ? "ar" : "en");
   if (!question.trim()) return json({ error: "empty question" }, 400);
 
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
