@@ -12,6 +12,67 @@ async function rest(p: string, init: RequestInit = {}) {
   return t ? JSON.parse(t) : null;
 }
 const egp = (v: number) => (v || 0).toLocaleString("en-US");
+
+// Third channel: a browser notification, sent after the mail and the Telegram
+// message. send-push holds the VAPID keys; this function never sees the private
+// one, only the service role key that lets it call.
+async function sendPush(payload: any) {
+  const r = await fetch(SB + "/functions/v1/send-push", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: "Bearer " + KEY, apikey: KEY },
+    body: JSON.stringify(payload),
+  });
+  const t = await r.text();
+  try { return JSON.parse(t); } catch (_) { return { ok: false, error: r.status + " " + t.slice(0, 120) }; }
+}
+
+function pushStatus(p: any): string {
+  if (!p) return "none";
+  if (p.error) return "error: " + String(p.error).slice(0, 80);
+  const bits = ["sent:" + (p.sent || 0)];
+  if (p.pruned) bits.push("pruned:" + p.pruned);
+  if (p.failed) bits.push("failed:" + p.failed);
+  if (p.note) bits.push(String(p.note));
+  return bits.join(" ");
+}
+
+// One notification per changed trim per run. An account subscription covers every
+// alert on that account; a browser with no account is told once about the trim it
+// asked about, and remembers the change it was told about so it is never told twice.
+async function pushForChange(c: any, shown: any, prev: number | null, changeId: string) {
+  const ids: string[] = [];
+  const anonIds: string[] = [];
+  const users = await rest("price_alerts?select=user_id&car_id=eq." + c.id + "&active=eq.true&user_id=not.is.null");
+  const uids = [...new Set((users || []).map((u: any) => u.user_id).filter(Boolean))];
+  if (uids.length) {
+    const subs = await rest("push_subscriptions?select=id&user_id=in.(" + uids.join(",") + ")");
+    (subs || []).forEach((s: any) => ids.push(s.id));
+  }
+  const anon = await rest("push_subscriptions?select=id,last_change_id&user_id=is.null&car_id=eq." + encodeURIComponent(c.id));
+  (anon || []).forEach((s: any) => {
+    if (s.last_change_id !== changeId) { ids.push(s.id); anonIds.push(s.id); }
+  });
+  if (!ids.length) return { sent: 0, note: "no subscriptions" };
+  const name = [c.make, c.model, c.model_year].filter(Boolean).join(" ");
+  const from = prev === null ? "" : " من " + egp(prev) + " جنيه";
+  const r = await sendPush({
+    subscription_ids: ids,
+    title: "تغيّر سعر " + name,
+    body: "السعر الآن " + egp(shown.price_egp) + " جنيه" + from + ".",
+    url: SITE + "/car-" + c.slug,
+    tag: changeId,
+  });
+  if (anonIds.length) {
+    try {
+      await rest("push_subscriptions?id=in.(" + anonIds.join(",") + ")", {
+        method: "PATCH",
+        headers: { Prefer: "return=minimal" },
+        body: JSON.stringify({ last_change_id: changeId }),
+      });
+    } catch (_) { /* the push is out; the marker can lag */ }
+  }
+  return r;
+}
 function body(a: any, c: any, prev: number | null) {
   const name = [c.make, c.model, c.model_year, c.trim].filter(Boolean).join(" ");
   const url = SITE + "/car-" + c.slug + ".html";
@@ -165,6 +226,7 @@ async function run() {
   const by: Record<string, any> = {};
   (cars || []).forEach((c: any) => { by[c.id] = c; });
   let sent = 0, skipped = 0, failed = 0, lastErr = "";
+  const pushed = new Set<string>();
   for (const a of alerts) {
     const c = by[a.car_id];
     if (!c) { skipped++; continue; }
@@ -205,7 +267,46 @@ async function run() {
           });
         } catch (_) { /* the mail is out; a failed note must not fail the send */ }
       }
+      // Push last, once per trim. A browser that is gone is pruned inside
+      // send-push; a failure here must not undo the mail that is already out.
+      if (!pushed.has(c.id)) {
+        pushed.add(c.id);
+        try {
+          const p = await pushForChange(c, shown, prev, changeId);
+          await rest("price_alert_log?change_id=eq." + encodeURIComponent(changeId), {
+            method: "PATCH",
+            headers: { Prefer: "return=minimal" },
+            body: JSON.stringify({ push_status: pushStatus(p), push_message_id: changeId }),
+          });
+        } catch (_) { /* mail and Telegram already went out */ }
+      }
     } catch (e) { failed++; lastErr = String(e && (e.message || e)); }
   }
+  // A browser with no account watches a trim nobody may have an account alert on.
+  // Those trims are checked here, so the promise made on the page still holds.
+  try {
+    const extra = await rest("push_subscriptions?select=car_id&user_id=is.null&car_id=not.is.null&limit=5000");
+    const extraIds = [...new Set((extra || []).map((s: any) => s.car_id))].filter((id: string) => !pushed.has(id));
+    if (extraIds.length) {
+      const extraCars = await rest("cars?select=id,slug,make,model,model_year,price_egp,price_history&id=in.(" + extraIds.join(",") + ")");
+      for (const c of extraCars || []) {
+        const hist = Array.isArray(c.price_history) ? c.price_history : [];
+        if (hist.length < 2) continue;
+        const last = hist[hist.length - 1];
+        const prev = Number(hist[hist.length - 2].price);
+        if (Number(last.price) === prev) continue;
+        const changeId = c.id + ":" + last.checked_on + ":" + last.price;
+        const now = Number(last.price);
+        const p = await pushForChange({ ...c, price_egp: now }, { price_egp: now }, prev, changeId);
+        try {
+          await rest("price_alert_log?change_id=eq." + encodeURIComponent(changeId), {
+            method: "PATCH",
+            headers: { Prefer: "return=minimal" },
+            body: JSON.stringify({ push_status: pushStatus(p), push_message_id: changeId }),
+          });
+        } catch (_) { /* no log row when nobody has an account alert */ }
+      }
+    }
+  } catch (_) { /* an extra pass must never fail the run */ }
   return Response.json({ ok: true, sent, skipped, failed, lastErr });
 }
