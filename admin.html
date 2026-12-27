@@ -115,6 +115,7 @@ document.addEventListener("DOMContentLoaded", function () {
   // is the English side of every label, section title, table header and status word.
   var EN = {
     "لوحة المالك": "Owner", "سجّل الدخول بحساب المالك لعرض هذه الصفحة.": "Sign in with the owner account to see this page.",
+    "هذه الصفحة لمالك الموقع فقط.": "This page is for the site owner only.", "العودة للرئيسية": "Back to the home page",
     "لوحة الموقع": "Site dashboard",
     "كل حساب سجّل في الموقع، وماذا فعل.": "Every account that signed up, and what it did.",
     "الحسابات": "Accounts", "البحث": "Search", "تغيّر الأسعار": "Price changes",
@@ -229,8 +230,12 @@ document.addEventListener("DOMContentLoaded", function () {
 
   W.authReady().then(function (u) {
     if (!u || OWNERS.indexOf(u.id) < 0) {
+      // Signed out, or signed in as someone else: say which, and leave a way out.
       sub.textContent = "";
-      body.innerHTML = '<p class="admin-empty">لا شيء هنا.</p>';
+      body.innerHTML = '<p class="admin-empty">' +
+        (u ? "هذه الصفحة لمالك الموقع فقط." : "سجّل الدخول بحساب المالك لعرض هذه الصفحة.") +
+        '</p><p class="admin-empty"><a class="btn btn-ghost" href="index.html">العودة للرئيسية</a></p>';
+      localize(document.body);
       return;
     }
     tabs.hidden = false;
