@@ -80,26 +80,37 @@ const STOP = new Set([
   "to", "car", "cars", "vehicle", "vehicles", "new", "used", "good", "best", "family", "cheap", "cheapest", "price",
   "prices", "seats", "seat", "seat", "please", "want", "need", "looking", "show", "give", "tell", "which", "what",
   "some", "any", "between", "from", "that", "this", "you", "have", "has", "are", "was", "one", "two", "three",
+  "four", "five", "six", "seven", "eight", "nine", "ten", "people", "person", "passenger", "passengers",
   "من", "في", "على", "عن", "الى", "إلى", "تحت", "أقل", "اقل", "فوق", "أكثر", "اكثر", "مليون", "ألف", "الف",
   "جنيه", "عايز", "عاوز", "محتاج", "عربية", "عربيات", "سيارة", "سيارات", "ميزانية", "ميزانيتي", "حدود",
   "حوالى", "حوالي", "كمان", "بس", "يكون", "بتاع", "بتاعة", "اللي", "التي", "الذي", "مع", "او", "أو", "و",
   "مقاعد", "مقعد", "راكب", "أفراد", "افراد", "جديد", "جديدة", "مستعمل", "سعر", "أسعار", "اسعار", "كام",
+  "اتنين", "تلاتة", "تلات", "أربعة", "اربع", "اربعين", "خمسة", "ستة", "سبعة", "سبع", "تمانية", "تسعة", "عشرة",
+  "فرد", "أشخاص", "اشخاص", "ناس",
+  "automatic", "auto", "manual", "transmission", "gearbox", "اوتوماتيك", "أوتوماتيك", "مانيوال", "مانوال", "فتيس",
 ]);
 
 type Parsed = {
   bodies: string[];
   fuels: string[];
+  transmission: string | null;
   seatsMin: number | null;
   maxPrice: number | null;
   minPrice: number | null;
   words: string[];
 };
 
+// "ev" must not match inside "seven", and "van" must not match inside a trim name.
+function hasWord(haystack: string, word: string): boolean {
+  const esc = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp("(^|[^a-z0-9\\u0600-\\u06FF])" + esc + "($|[^a-z0-9\\u0600-\\u06FF])").test(haystack);
+}
+
 function parseQuestion(question: string): Parsed {
   let q = question.toLowerCase();
   q = q.replace(/[٠-٩]/g, (d) => DIGITS[d] || d);
   q = q.replace(/(\d),(?=\d{3}\b)/g, "$1");
-  const parsed: Parsed = { bodies: [], fuels: [], seatsMin: null, maxPrice: null, minPrice: null, words: [] };
+  const parsed: Parsed = { bodies: [], fuels: [], transmission: null, seatsMin: null, maxPrice: null, minPrice: null, words: [] };
 
   // budget: "1.2 million", "1200000", "1.2 مليون", "900 الف", "مليون"
   const num = "([0-9]+(?:\\.[0-9]+)?)";
@@ -129,11 +140,13 @@ function parseQuestion(question: string): Parsed {
   }
 
   for (const [word, body] of Object.entries(BODY_WORDS)) {
-    if (q.includes(word) && !parsed.bodies.includes(body)) parsed.bodies.push(body);
+    if (hasWord(q, word) && !parsed.bodies.includes(body)) parsed.bodies.push(body);
   }
   for (const [word, fuel] of Object.entries(FUEL_WORDS)) {
-    if (q.includes(word) && !parsed.fuels.includes(fuel)) parsed.fuels.push(fuel);
+    if (hasWord(q, word) && !parsed.fuels.includes(fuel)) parsed.fuels.push(fuel);
   }
+  if (hasWord(q, "automatic") || hasWord(q, "auto") || q.includes("اوتوماتيك") || q.includes("أوتوماتيك")) parsed.transmission = "automatic";
+  else if (hasWord(q, "manual") || q.includes("مانيوال") || q.includes("مانوال")) parsed.transmission = "manual";
 
   const seatMatch = q.match(/([2-9])\s*(seats?|مقاعد|مقعد|راكب|افراد|أفراد)/) || q.match(/(seven|six|five|eight)\s*(seats?|مقاعد)/);
   if (seatMatch) {
@@ -165,6 +178,7 @@ function describe(p: Parsed): string {
   if (p.bodies.length) bits.push("body=" + p.bodies.join("/"));
   if (p.fuels.length) bits.push("fuel=" + p.fuels.join("/"));
   if (p.seatsMin) bits.push("seats>=" + p.seatsMin);
+  if (p.transmission) bits.push("transmission=" + p.transmission);
   if (p.maxPrice) bits.push("price<=" + p.maxPrice);
   if (p.minPrice) bits.push("price>=" + p.minPrice);
   if (p.words.length) bits.push("text=" + p.words.join(" "));
@@ -181,6 +195,7 @@ async function query(p: Parsed, opts: { keepPrice: boolean }): Promise<any[]> {
   if (p.bodies.length) qs += `&body_type=in.(${p.bodies.join(",")})`;
   if (p.fuels.length) qs += `&fuel_type=in.(${p.fuels.join(",")})`;
   if (p.seatsMin) qs += `&seats=gte.${p.seatsMin}`;
+  if (p.transmission) qs += `&transmission=ilike.%${p.transmission}%`;
   if (p.words.length) {
     const filters = p.words.map((w) => `make.ilike.%${w}%,model.ilike.%${w}%`).join(",");
     qs += `&or=(${filters})`;
@@ -201,6 +216,7 @@ async function countMatching(p: Parsed): Promise<number | null> {
   if (p.bodies.length) qs += `&body_type=in.(${p.bodies.join(",")})`;
   if (p.fuels.length) qs += `&fuel_type=in.(${p.fuels.join(",")})`;
   if (p.seatsMin) qs += `&seats=gte.${p.seatsMin}`;
+  if (p.transmission) qs += `&transmission=ilike.%${p.transmission}%`;
   if (p.words.length) {
     const filters = p.words.map((w) => `make.ilike.%${w}%,model.ilike.%${w}%`).join(",");
     qs += `&or=(${filters})`;
@@ -223,16 +239,29 @@ async function catalogue(question: string): Promise<Result> {
   if (withBudget.length) {
     return { rows: withBudget, total, note: `filters: ${describe(parsed)}` };
   }
-  // Nothing inside the budget: keep the shape of the question, drop only the price, and
-  // say plainly that these are the cheapest that match. Never let the model invent a floor.
-  const withoutPrice = await query(parsed, { keepPrice: false });
-  if (withoutPrice.length) {
-    const cheapest = withoutPrice[0];
-    return {
-      rows: withoutPrice,
-      total: null,
-      note: `filters: ${describe(parsed)} | nothing inside the budget; the cheapest that matches is ${cheapest.make} ${cheapest.model} ${cheapest.model_year} at ${cheapest.price_egp} EGP`,
-    };
+  // A word the catalogue does not know must not turn a real question into "nothing".
+  // Retry without the free text, then without the budget, before saying nothing matches.
+  if (parsed.words.length) {
+    const noWords = await query({ ...parsed, words: [] }, { keepPrice: true });
+    if (noWords.length) {
+      const cheapest = noWords[0];
+      return {
+        rows: noWords,
+        total: null,
+        note: `filters: ${describe({ ...parsed, words: [] })} | the text "${parsed.words.join(" ")}" matched no make or model, so it was ignored | the cheapest that matches is ${cheapest.make} ${cheapest.model} ${cheapest.model_year} at ${cheapest.price_egp} EGP`,
+      };
+    }
+  }
+  if (parsed.maxPrice || parsed.minPrice) {
+    const withoutPrice = await query({ ...parsed, words: [] }, { keepPrice: false });
+    if (withoutPrice.length) {
+      const cheapest = withoutPrice[0];
+      return {
+        rows: withoutPrice,
+        total: null,
+        note: `filters: ${describe({ ...parsed, words: [] })} | nothing inside the budget; the cheapest that matches is ${cheapest.make} ${cheapest.model} ${cheapest.model_year} at ${cheapest.price_egp} EGP`,
+      };
+    }
   }
   return { rows: [], total: null, note: `filters: ${describe(parsed)} | nothing in the catalogue matches` };
 }
@@ -270,8 +299,8 @@ Deno.serve(async (req) => {
   const countLine = total === null ? "" : `\nMATCHES IN CATALOGUE: ${total} trims.`;
   const catalogueText = rows.length ? rows.map(rowText).join("\n") : "(nothing in the catalogue matches this question)";
   const system = lang === "ar"
-    ? "إنت مساعد WheelWise لاختيار العربيات في مصر. جاوب في جملتين أو تلاتة بالعامية المصرية. الكتالوج اللي تحت هو مصدرك الوحيد: استخدم صفوفه واسرد السعر وتاريخ القراءة زي ما هما بالظبط، ومتألفش سعر ولا مواصفة ولا تقول إن السوق مفيهوش حاجة. لو مفيش صفوف مطابقة قول إن الكتالوج مفيهوش حاجة بالمواصفات دي، ولو فيه صفوف بس أغلى من الميزانية قول إن أرخص واحدة مطابقة هي اللي في الصف الأول وسعرها كام. لو السؤال مش عن عربية ابدأ بـ «إجابة عامة (مش من الكتالوج):»."
-    : "You are WheelWise's assistant for the Egyptian car market. Answer in two or three short sentences. The CATALOGUE rows below are your only source: quote their prices and read dates exactly, never invent a price or a spec, and never claim what the wider market does or does not have. If no rows match, say the catalogue has nothing with those requirements. If rows match but are above the budget, say the cheapest match is the first row and give its price. If the question is not about a car, start with 'General answer (not from the catalogue):'.";
+    ? "إنت مساعد WheelWise لاختيار العربيات في مصر. جاوب في جملتين أو تلاتة بالعامية المصرية. الكتالوج اللي تحت هو مصدرك الوحيد: استخدم صفوفه واسرد السعر وتاريخ القراءة زي ما هما بالظبط، ومتألفش سعر ولا مواصفة ولا تقول إن السوق مفيهوش حاجة. ابدأ دايماً بأرخص صف (الصف الأول) وقول سعره. لو مفيش صفوف مطابقة قول إن الكتالوج مفيهوش حاجة بالمواصفات دي. لو الصفوف أغلى من الميزانية قول كده بالظبط. لو السؤال مش عن عربية ابدأ بـ «إجابة عامة (مش من الكتالوج):»."
+    : "You are WheelWise's assistant for the Egyptian car market. Answer in two or three short sentences. The CATALOGUE rows below are your only source: quote their prices and read dates exactly, never invent a price or a spec, and never claim what the wider market does or does not have. Always lead with the cheapest row (the first one) and its price. If no rows match, say the catalogue has nothing with those requirements. If the rows are above the budget, say so plainly. If the question is not about a car, start with 'General answer (not from the catalogue):'.";
   const prompt = `${system}\n\nQUERY UNDERSTOOD AS: ${note}${countLine}\n\nCATALOGUE (prices read December 2026):\n${catalogueText}\n\nQUESTION: ${question}`;
 
   const errs: string[] = [];
