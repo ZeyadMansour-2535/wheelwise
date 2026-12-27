@@ -230,15 +230,16 @@ async function run() {
   for (const a of alerts) {
     const c = by[a.car_id];
     if (!c) { skipped++; continue; }
+    // price_history holds the prices the car has LEFT, newest last: price-refresh
+    // appends the price it is replacing before it writes the new one. So the current
+    // price is the car's own column and the previous price is the last history entry.
     const hist = Array.isArray(c.price_history) ? c.price_history : [];
     if (!hist.length) { skipped++; continue; }
-    const last = hist[hist.length - 1];
-    const prev = hist.length > 1 ? Number(hist[hist.length - 2].price) : null;
-    if (prev === null || Number(last.price) === prev) { skipped++; continue; }
-    // Quote the price from the same reading we compared, not the car's current column:
-    // when those two drift the sentence reads "now X, was X", which is nonsense.
-    const shown = { ...c, price_egp: Number(last.price) };
-    const changeId = c.id + ":" + last.checked_on + ":" + last.price;
+    const prev = Number(hist[hist.length - 1].price);
+    const cur = Number(c.price_egp);
+    if (!prev || prev === cur) { skipped++; continue; }
+    const shown = { ...c, price_egp: cur };
+    const changeId = c.id + ":" + (c.price_checked_on || "") + ":" + cur;
     let claimed = false;
     try { claimed = (await rest("rpc/claim_alert_change", { method: "POST", body: JSON.stringify({ p_alert_id: a.id, p_change_id: changeId }) })) === true; } catch (_) { failed++; continue; }
     if (!claimed) { skipped++; continue; }

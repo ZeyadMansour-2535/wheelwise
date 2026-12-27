@@ -1533,7 +1533,14 @@
 
     // Loaded only where the push offer lives, and only when the browser can do it.
     function loadPush() {
-        if (window.WW_PUSH || !document.querySelector(".price-alert")) return;
+        if (window.WW_PUSH) return;
+        // The trim page can fill its alert block after this runs, so keep asking
+        // for a few seconds instead of giving up on the first look.
+        if (!document.querySelector(".price-alert")) {
+            loadPush.tries = (loadPush.tries || 0) + 1;
+            if (loadPush.tries < 20) setTimeout(loadPush, 400);
+            return;
+        }
         if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) return;
         var first = document.createElement("script");
         first.src = "/push-config.js?v=" + BUILD;
@@ -1548,7 +1555,7 @@
         document.head.appendChild(first);
     }
 
-    document.addEventListener("DOMContentLoaded", function () {
+    function init() {
         watchSearch();
         loadPush();
         W.authReady().then(function (u) {
@@ -1560,5 +1567,9 @@
             if (document.getElementById("quizClear")) wireQuizClear(u);
             if (document.getElementById("actViews")) renderActivity(u);
         }).catch(function () { });
-    });
+    }
+    // A page restored from the back/forward cache is already interactive when this
+    // script runs, and DOMContentLoaded never fires again for it.
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+    else init();
 })();
