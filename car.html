@@ -10,7 +10,7 @@
 <meta property="og:site_name" content="WheelWise">
 <meta property="og:title" content="Car details – WheelWise">
 <meta property="og:description" content="Full spec, trims, price and source date for a car in the WheelWise catalogue.">
-<meta property="og:url" content="https://wheelwise.weblet.tech/car.html">
+<meta property="og:url" content="https://wheelwise.weblet.tech/car">
 <meta property="og:image" content="https://wheelwise.weblet.tech/img/renault-megane-2026.jpg">
 <meta property="og:image:width" content="1050">
 <meta property="og:image:height" content="607">
@@ -180,13 +180,13 @@ document.addEventListener("DOMContentLoaded", function () {
       '<button class="btn btn-ghost" type="button" id="cmpBtn" aria-pressed="' + (cmpOn ? "true" : "false") + '">' + (cmpOn ? W.t("cars_in_compare") : W.t("car_compare")) + "</button>" +
       '<button class="btn btn-ghost" type="button" id="alertBtn" aria-pressed="false">' + W.t("alert_add") + "</button>" +
       '<a class="btn btn-ghost" href="' + wa + '" target="_blank" rel="noopener">' + W.t("car_share") + "</a>" +
-      '<a class="btn btn-primary" href="quiz.html">' + W.t("car_take_quiz") + ' <span class="arrow">→</span></a>' +
+      '<a class="btn btn-primary" href="quiz">' + W.t("car_take_quiz") + ' <span class="arrow">→</span></a>' +
       "</div>" +
       '<p class="muted" id="alertMsg" hidden></p>' +
       '<p class="muted car-alert-note">' + W.t("alert_note") + "</p>" +
       '<div class="car-actions">' +
-      '<a class="btn btn-ghost" href="cars.html">' + W.t("car_back_to_cars") + "</a>" +
-      '<a class="btn btn-ghost" href="results.html">' + W.t("car_back_to_matches") + "</a>" +
+      '<a class="btn btn-ghost" href="cars">' + W.t("car_back_to_cars") + "</a>" +
+      '<a class="btn btn-ghost" href="results">' + W.t("car_back_to_matches") + "</a>" +
       "</div></div></div>";
     document.getElementById("saveBtn").addEventListener("click", function () {
       var r = W.savedToggle(car.slug);
@@ -231,7 +231,7 @@ document.addEventListener("DOMContentLoaded", function () {
       box.innerHTML = '<h2 class="trims-title">' + W.t("car_trims_title", { model: W.escapeHtml(car.make + " " + car.model + " " + car.model_year) }) + '</h2><ul class="trims-list">' +
         same.map(function (c) {
           var here = c.slug === car.slug;
-          return "<li" + (here ? ' class="current"' : "") + '><a href="car.html?slug=' + encodeURIComponent(c.slug) + '">' + W.escapeHtml(c.trim || W.t("standard")) + "</a>" +
+          return "<li" + (here ? ' class="current"' : "") + '><a href="car?slug=' + encodeURIComponent(c.slug) + '">' + W.escapeHtml(c.trim || W.t("standard")) + "</a>" +
             '<span class="trim-price">' + W.fmtEGP(c.price_egp) + "</span>" +
             (c.price_official_egp ? '<span class="trim-official">' + W.t("official_list_price") + " " + W.fmtEGP(c.price_official_egp) + "</span>" : "") + "</li>";
         }).join("") + "</ul>";
@@ -241,7 +241,7 @@ document.addEventListener("DOMContentLoaded", function () {
   function load() {
     var slug = new URLSearchParams(location.search).get("slug");
     if (!slug) {
-      document.getElementById("output").innerHTML = '<div class="notice"><h2>' + W.t("car_no_selection") + "</h2><p>" + W.t("car_no_selection_lead") + '</p><a class="btn btn-primary" href="cars.html">' + W.t("home_cta_browse") + "</a></div>";
+      document.getElementById("output").innerHTML = '<div class="notice"><h2>' + W.t("car_no_selection") + "</h2><p>" + W.t("car_no_selection_lead") + '</p><a class="btn btn-primary" href="cars">' + W.t("home_cta_browse") + "</a></div>";
       return;
     }
     W.fetchCar(slug).then(function (car) {
@@ -253,7 +253,7 @@ document.addEventListener("DOMContentLoaded", function () {
         render(car);
       });
     }).catch(function (err) {
-      document.getElementById("output").innerHTML = '<div class="notice"><h2>' + W.t("car_not_found") + "</h2><p>" + W.escapeHtml(err.message) + '</p><a class="btn btn-primary" href="cars.html">' + W.t("home_cta_browse") + "</a></div>";
+      document.getElementById("output").innerHTML = '<div class="notice"><h2>' + W.t("car_not_found") + "</h2><p>" + W.escapeHtml(err.message) + '</p><a class="btn btn-primary" href="cars">' + W.t("home_cta_browse") + "</a></div>";
     });
   }
   load();

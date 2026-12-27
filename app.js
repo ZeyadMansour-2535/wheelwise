@@ -223,8 +223,8 @@
               '<li>' + t("welcome_point_compare") + '</li>' +
             '</ul>' +
             '<div class="welcome-actions">' +
-              '<a class="btn btn-primary" href="signup.html">' + t("auth_signup_cta") + '</a>' +
-              '<a class="btn btn-ghost" href="signin.html">' + t("auth_signin_cta") + '</a>' +
+              '<a class="btn btn-primary" href="signup">' + t("auth_signup_cta") + '</a>' +
+              '<a class="btn btn-ghost" href="signin">' + t("auth_signin_cta") + '</a>' +
               '<button type="button" class="link-btn welcome-later">' + t("welcome_later") + '</button>' +
             '</div>';
         document.body.appendChild(box);
@@ -392,7 +392,7 @@
             top.innerHTML =
                 '<header class="nav">' +
                 '<div class="wrap nav-inner">' +
-                '<a class="brand" href="index.html">' +
+                '<a class="brand" href="./">' +
                 '<span class="monogram">WW</span>' +
                 '<span class="wordmark">WheelWise</span>' +
                 '</a>' +
@@ -438,10 +438,10 @@
                 "<li>" + t("footer_currency") + "</li>" +
                 "<li>" + t("footer_source") + "</li></ul></div>" +
                 "<div><h4>" + t("footer_legal") + "</h4><ul>" +
-                '<li><a href="privacy.html">' + t("privacy") + "</a></li>" +
-                '<li><a href="terms.html">' + t("terms") + "</a></li>" +
-                '<li><a href="cookies.html">' + t("cookies") + "</a></li>" +
-                '<li><a href="about.html">' + t("about_site") + "</a></li>" +
+                '<li><a href="privacy">' + t("privacy") + "</a></li>" +
+                '<li><a href="terms">' + t("terms") + "</a></li>" +
+                '<li><a href="cookies">' + t("cookies") + "</a></li>" +
+                '<li><a href="about">' + t("about_site") + "</a></li>" +
                 '<li><a href="mailto:wheelwise.eg@gmail.com">' + t("contact_us") + "</a></li>" +
                 "</ul></div></div>" +
                 '<div class="footer-bottom"><span>' + t("footer_copy") + "</span>" +
@@ -1347,7 +1347,7 @@
         var thumb = c.hero_url
             ? '<img src="' + W.escapeHtml(c.thumb_url || c.hero_url) + '" alt="" loading="lazy" decoding="async">'
             : sil;
-        return '<a class="act-car" href="car.html?slug=' + encodeURIComponent(c.slug) + '">' +
+        return '<a class="act-car" href="car?slug=' + encodeURIComponent(c.slug) + '">' +
             '<span class="act-thumb" data-sil="' + W.escapeHtml(sil) + '">' + thumb + "</span>" +
             '<span class="act-car-text"><strong>' + W.escapeHtml(W.shortTitle(c)) + "</strong>" +
             '<span class="act-car-meta">' + W.escapeHtml(W.metaLine([W.bodyLabel(c.body_type), W.fuelLabel(c.fuel_type)])) + "</span>" +
@@ -1444,7 +1444,7 @@
                 if (searchBox) {
                     searchBox.innerHTML = searches.length
                         ? searches.map(function (s) {
-                            return '<a class="act-chip" href="cars.html?q=' + encodeURIComponent(s.query) + '">' +
+                            return '<a class="act-chip" href="cars?q=' + encodeURIComponent(s.query) + '">' +
                                 '<span class="act-chip-q">' + W.escapeHtml(s.query) + "</span>" +
                                 '<span class="act-chip-d">' + W.fmtDate(String(s.created_at).slice(0, 10)) + "</span></a>";
                         }).join("")
@@ -1474,7 +1474,7 @@
                                     var c = cars && cars[0];
                                     if (!c) return;
                                     var el = document.getElementById("actQuizTop");
-                                    if (el) el.innerHTML = W.t("act_quiz_top") + ' <a href="car.html?slug=' + encodeURIComponent(c.slug) + '">' + W.escapeHtml(W.shortTitle(c)) + "</a>";
+                                    if (el) el.innerHTML = W.t("act_quiz_top") + ' <a href="car?slug=' + encodeURIComponent(c.slug) + '">' + W.escapeHtml(W.shortTitle(c)) + "</a>";
                                 });
                             }
                         }, function () { quizBox.innerHTML = '<p class="muted">' + W.t("act_quiz_empty") + "</p>"; });

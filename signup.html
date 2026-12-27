@@ -10,7 +10,7 @@
 <meta property="og:site_name" content="WheelWise">
 <meta property="og:title" content="Sign in – WheelWise">
 <meta property="og:description" content="Sign in or create an account to keep your quiz results, saved cars and compare list.">
-<meta property="og:url" content="https://wheelwise.weblet.tech/signin.html">
+<meta property="og:url" content="https://wheelwise.weblet.tech/signin">
 <meta property="og:image" content="https://wheelwise.weblet.tech/img/renault-megane-2026.jpg">
 <meta property="og:image:width" content="1050">
 <meta property="og:image:height" content="607">
@@ -49,7 +49,7 @@ gtag('config', 'G-FV39ZT3L50');
     <h1 data-i18n="auth_signup_title">Create your account</h1>
     <div class="notice notice-trial" id="signupClosed" hidden>
       <p data-i18n="signup_closed">Accounts are closed during the trial. Sign in if you already have one.</p>
-      <p><a class="btn btn-ghost" href="signin.html" data-i18n="auth_signin_cta">Sign in</a></p>
+      <p><a class="btn btn-ghost" href="signin" data-i18n="auth_signin_cta">Sign in</a></p>
     </div>
     <p class="lead" data-i18n="auth_signup_lead">Save cars, keep your quiz results and pick up where you left off.</p>
 
@@ -108,7 +108,7 @@ gtag('config', 'G-FV39ZT3L50');
       <button class="btn btn-primary auth-submit" type="submit" id="authSubmit"><span data-i18n="auth_signup_cta">Create account</span></button>
       <p class="form-msg" id="authMsg" role="status"></p>
     </form>
-    <p class="auth-switch"><span data-i18n="auth_have_account">Already have an account?</span> <a href="signin.html" data-i18n="auth_signin_cta">Sign in</a></p>
+    <p class="auth-switch"><span data-i18n="auth_have_account">Already have an account?</span> <a href="signin" data-i18n="auth_signin_cta">Sign in</a></p>
     <p class="auth-fine" data-i18n="auth_terms_note">By continuing you agree to our Terms and Privacy Policy.</p>
   </section>
 
@@ -243,7 +243,7 @@ document.addEventListener("DOMContentLoaded", function () {
       if (res && res.data && res.data.session) { location.href = "account.html"; return; }
       try { sessionStorage.setItem("ww-pending-email", email.value.trim()); } catch (e) { }
       msg.className = "form-msg ok";
-      msg.innerHTML = W.escapeHtml(W.t("auth_check_email")) + ' <a href="confirm.html?email=' + encodeURIComponent(email.value.trim()) + '">' + W.escapeHtml(W.t("cnf_open")) + "</a>";
+      msg.innerHTML = W.escapeHtml(W.t("auth_check_email")) + ' <a href="confirm?email=' + encodeURIComponent(email.value.trim()) + '">' + W.escapeHtml(W.t("cnf_open")) + "</a>";
     }).catch(function (err) {
       busy(submit, false, "auth_signup_cta");
       msg.textContent = friendly(err);

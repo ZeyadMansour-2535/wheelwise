@@ -210,7 +210,7 @@ gtag('config', 'G-FV39ZT3L50');
 <body>
 <div id="chrome-top"></div>
 <main class="wrap">
-<nav class="crumbs"><a href="index.html"><span class="lang-ar">الرئيسية</span><span class="lang-en" lang="en" dir="ltr">Home</span></a><span>/</span><a href="cars.html"><span class="lang-ar">السيارات</span><span class="lang-en" lang="en" dir="ltr">All cars</span></a><span>/</span><span>{name}</span></nav>
+<nav class="crumbs"><a href="./"><span class="lang-ar">الرئيسية</span><span class="lang-en" lang="en" dir="ltr">Home</span></a><span>/</span><a href="cars"><span class="lang-ar">السيارات</span><span class="lang-en" lang="en" dir="ltr">All cars</span></a><span>/</span><span>{name}</span></nav>
 <div class="detail">
 <div>{photo_note}{gallery}</div>
 <div>
@@ -227,7 +227,7 @@ gtag('config', 'G-FV39ZT3L50');
 <a class="btn btn-ghost" href="{wa}" id="waShare" data-msg="{wa_msg}" target="_blank" rel="noopener"><span class="lang-ar">مشاركة على واتساب</span><span class="lang-en" lang="en" dir="ltr">Share on WhatsApp</span></a>
 <span class="wa-num" id="waNum" hidden></span>
 <p class="form-msg" id="waMsg" role="status" hidden></p>
-<a class="btn btn-primary" href="quiz.html"><span class="lang-ar">ابدأ الاختبار</span><span class="lang-en" lang="en" dir="ltr">Start the quiz</span> <span class="arrow">→</span></a>
+<a class="btn btn-primary" href="quiz"><span class="lang-ar">ابدأ الاختبار</span><span class="lang-en" lang="en" dir="ltr">Start the quiz</span> <span class="arrow">→</span></a>
 </div>
 <div class="price-alert">
 <p class="pa-title"><span class="lang-ar">تنبيه السعر</span><span class="lang-en" lang="en" dir="ltr">Price alert</span></p>
@@ -244,7 +244,7 @@ gtag('config', 'G-FV39ZT3L50');
 <section class="lang-en" lang="en" dir="ltr"><h2>Price history</h2>{hist_en}</section>
 <section class="lang-ar attr"><h2>المصدر والحقوق</h2><p>{src_ar}</p><ul class="attr-list">{credits}</ul><p class="spec-note">صور هذا الطراز من مصدرها المذكور أعلاه، وحقوقها لأصحابها. الأسعار والمواصفات تُقرأ من المصدر بتاريخه المذكور، وقد تتغير.</p></section>
 <section class="lang-en attr" lang="en" dir="ltr"><h2>Source and credits</h2><p>{src_en}</p><p class="spec-note">Photos come from the sources listed above and remain the property of their owners. Prices and specifications are read from the source on the dates shown and may change.</p></section>
-<div class="car-actions"><a class="btn btn-ghost" href="cars.html"><span class="lang-ar">كل السيارات</span><span class="lang-en" lang="en" dir="ltr">All cars</span></a><a class="btn btn-ghost" href="about.html"><span class="lang-ar">عن الموقع</span><span class="lang-en" lang="en" dir="ltr">About the site</span></a></div>
+<div class="car-actions"><a class="btn btn-ghost" href="cars"><span class="lang-ar">كل السيارات</span><span class="lang-en" lang="en" dir="ltr">All cars</span></a><a class="btn btn-ghost" href="about"><span class="lang-ar">عن الموقع</span><span class="lang-en" lang="en" dir="ltr">About the site</span></a></div>
 </main>
 <div id="chrome-bottom"></div>
 <script src="supabase-config.js?v={V}"></script>
@@ -329,7 +329,7 @@ def reduced_page(c):
 <body>
 <div id="chrome-top"></div>
 <main class="wrap">
-<nav class="crumbs"><a href="index.html"><span class="lang-ar">الرئيسية</span><span class="lang-en" lang="en" dir="ltr">Home</span></a><span>/</span><a href="cars.html"><span class="lang-ar">السيارات</span><span class="lang-en" lang="en" dir="ltr">All cars</span></a><span>/</span><span>%(name)s</span></nav>
+<nav class="crumbs"><a href="./"><span class="lang-ar">الرئيسية</span><span class="lang-en" lang="en" dir="ltr">Home</span></a><span>/</span><a href="cars"><span class="lang-ar">السيارات</span><span class="lang-en" lang="en" dir="ltr">All cars</span></a><span>/</span><span>%(name)s</span></nav>
 <div class="detail">
 <div>%(photo)s</div>
 <div>
@@ -341,11 +341,11 @@ def reduced_page(c):
 <button class="btn btn-ghost" type="button" id="saveBtn" aria-pressed="false"><span class="lang-ar">احفظ هذه السيارة</span><span class="lang-en" lang="en" dir="ltr">Save this car</span></button>
 <button class="btn btn-ghost" type="button" id="cmpBtn" aria-pressed="false"><span class="lang-ar">أضف إلى المقارنة</span><span class="lang-en" lang="en" dir="ltr">Add to compare</span></button>
 <a class="btn btn-ghost" href="%(wa)s" id="waShare" data-msg="%(wa_msg)s" target="_blank" rel="noopener"><span class="lang-ar">مشاركة على واتساب</span><span class="lang-en" lang="en" dir="ltr">Share on WhatsApp</span></a>
-<a class="btn btn-primary" href="quiz.html"><span class="lang-ar">ابدأ الاختبار</span><span class="lang-en" lang="en" dir="ltr">Start the quiz</span> <span class="arrow">→</span></a>
+<a class="btn btn-primary" href="quiz"><span class="lang-ar">ابدأ الاختبار</span><span class="lang-en" lang="en" dir="ltr">Start the quiz</span> <span class="arrow">→</span></a>
 </div>
 </div>
 </div>
-<div class="car-actions"><a class="btn btn-ghost" href="cars.html"><span class="lang-ar">كل السيارات</span><span class="lang-en" lang="en" dir="ltr">All cars</span></a><a class="btn btn-ghost" href="about.html"><span class="lang-ar">عن الموقع</span><span class="lang-en" lang="en" dir="ltr">About the site</span></a></div>
+<div class="car-actions"><a class="btn btn-ghost" href="cars"><span class="lang-ar">كل السيارات</span><span class="lang-en" lang="en" dir="ltr">All cars</span></a><a class="btn btn-ghost" href="about"><span class="lang-ar">عن الموقع</span><span class="lang-en" lang="en" dir="ltr">About the site</span></a></div>
 </main>
 <div id="chrome-bottom"></div>
 <script src="supabase-config.js?v=%(V)s"></script>

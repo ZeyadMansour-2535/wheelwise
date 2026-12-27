@@ -10,7 +10,7 @@
 <meta property="og:site_name" content="WheelWise">
 <meta property="og:title" content="Your account – WheelWise">
 <meta property="og:description" content="Your email, your saved cars, your compare list and every quiz you have taken.">
-<meta property="og:url" content="https://wheelwise.weblet.tech/account.html">
+<meta property="og:url" content="https://wheelwise.weblet.tech/account">
 <meta property="og:image" content="https://wheelwise.weblet.tech/img/renault-megane-2026.jpg">
 <meta property="og:image:width" content="1050">
 <meta property="og:image:height" content="607">
@@ -25,8 +25,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261226-017">
-<link rel="stylesheet" href="ui.css?v=20261226-017">
+<link rel="stylesheet" href="styles.css?v=20261227-018">
+<link rel="stylesheet" href="ui.css?v=20261227-018">
 <script>
 try { var l = localStorage.getItem("ww-lang"); if (l !== "ar" && l !== "en") { l = "en"; }
 document.documentElement.setAttribute("lang", l); document.documentElement.setAttribute("dir", l === "ar" ? "rtl" : "ltr"); } catch (e) { }
@@ -78,7 +78,7 @@ gtag('config', 'G-FV39ZT3L50');
         <div class="vs-cell"><span class="vs-num" id="vsViewsTotal">…</span><span class="vs-lbl" id="vsViewsTotalLbl"></span></div>
         <div class="vs-cell"><span class="vs-num" id="vsViewsToday">…</span><span class="vs-lbl" id="vsViewsTodayLbl"></span></div>
       </div>
-      <a class="btn btn-ghost" id="adminLink" href="admin.html" data-i18n="admin_link" hidden>حسابات الموقع</a>
+      <a class="btn btn-ghost" id="adminLink" href="admin" data-i18n="admin_link" hidden>حسابات الموقع</a>
       <h3 class="sd-sub" id="reviewsTitle" data-i18n="sd_reviews">المراجعات</h3>
       <div id="reviewsList"></div>
     </section>
@@ -94,8 +94,8 @@ gtag('config', 'G-FV39ZT3L50');
       <h2 data-i18n="acct_guest_title">Not signed in</h2>
       <p class="set-lead" data-i18n="acct_guest_note">Sign in to keep your quiz results, saved cars and compare list.</p>
       <div class="set-actions">
-        <a class="btn btn-primary" href="signin.html" data-i18n="auth_signin_cta">Sign in</a>
-        <a class="btn btn-ghost" href="signup.html" data-i18n="auth_signup_cta">Create account</a>
+        <a class="btn btn-primary" href="signin" data-i18n="auth_signin_cta">Sign in</a>
+        <a class="btn btn-ghost" href="signup" data-i18n="auth_signup_cta">Create account</a>
       </div>
     </div>
   </div>
@@ -157,7 +157,7 @@ gtag('config', 'G-FV39ZT3L50');
             <strong data-i18n="acct_password">Password</strong>
             <span id="pwHint">••••••••</span>
           </div>
-          <a class="btn btn-ghost" href="password.html" id="pwBtn" data-i18n="acct_password_cta">Change password</a>
+          <a class="btn btn-ghost" href="password" id="pwBtn" data-i18n="acct_password_cta">Change password</a>
         </div>
       </section>
 
@@ -205,10 +205,10 @@ gtag('config', 'G-FV39ZT3L50');
 
 <div id="chrome-bottom"></div>
 
-<script src="supabase-config.js?v=20261226-017"></script>
-<script src="i18n.js?v=20261226-017"></script>
+<script src="supabase-config.js?v=20261227-018"></script>
+<script src="i18n.js?v=20261227-018"></script>
 <script>window.WW_NEEDS_AUTH=1;</script>
-<script src="app.js?v=20261226-017"></script>
+<script src="app.js?v=20261227-018"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
   var W = window.WW;
@@ -227,7 +227,7 @@ document.addEventListener("DOMContentLoaded", function () {
     return '<article class="pcard"><div class="pcard-body"><h3>' + W.escapeHtml(W.shortTitle(c)) + "</h3>" +
       '<p class="pcard-meta">' + W.escapeHtml(W.metaLine([String(c.model_year), W.bodyLabel(c.body_type), W.fuelLabel(c.fuel_type)])) + "</p>" +
       '<p class="pcard-price">' + W.fmtEGP(c.price_egp) + "</p></div>" +
-      '<div class="pcard-actions"><a class="btn btn-ghost" href="car.html?slug=' + encodeURIComponent(c.slug) + '">' + W.t("cars_view") + "</a>" + (extra || "") + "</div></article>";
+      '<div class="pcard-actions"><a class="btn btn-ghost" href="car?slug=' + encodeURIComponent(c.slug) + '">' + W.t("cars_view") + "</a>" + (extra || "") + "</div></article>";
   }
   function paintAvatar(user) {
     var url = W.avatarOf ? W.avatarOf(user) : "";
@@ -427,7 +427,7 @@ document.addEventListener("DOMContentLoaded", function () {
           ? saved.map(function (s) { return by[s] ? carCard(by[s], '<button class="pill-btn" type="button" data-unsave="' + W.escapeHtml(s) + '">' + W.t("acct_remove") + "</button>") : ""; }).join("")
           : '<p class="muted">' + W.t("acct_saved_empty") + "</p>";
         $("cmpGrid").innerHTML = cmp.length
-          ? cmp.map(function (s) { return by[s] ? carCard(by[s]) : ""; }).join("") + '<a class="btn btn-primary pcard-cta" href="compare.html">' + W.t("cmp_title") + "</a>"
+          ? cmp.map(function (s) { return by[s] ? carCard(by[s]) : ""; }).join("") + '<a class="btn btn-primary pcard-cta" href="compare">' + W.t("cmp_title") + "</a>"
           : '<p class="muted">' + W.t("acct_compare_empty") + "</p>";
       });
     }
@@ -444,18 +444,18 @@ document.addEventListener("DOMContentLoaded", function () {
             var slug = r.top_car_slug || (r.scores && r.scores.length ? (r.scores[0].slug || "") : "");
             var car = slug ? by[slug] : null;
             var name = car
-              ? '<a class="qh-car" href="car.html?slug=' + encodeURIComponent(car.slug) + '">' + W.escapeHtml(W.shortTitle(car)) + "</a>"
+              ? '<a class="qh-car" href="car?slug=' + encodeURIComponent(car.slug) + '">' + W.escapeHtml(W.shortTitle(car)) + "</a>"
               : (slug ? '<span class="qh-missing">' + W.t("acct_quiz_no_result") + "</span>" : '<span class="qh-missing">' + W.t("acct_quiz_no_result") + "</span>");
             return '<li><div><strong>' + W.escapeHtml(W.fmtDate(String(r.created_at).slice(0, 10))) + "</strong>" +
               (score !== null ? ' <span class="qh-meta">· ' + W.t("acct_score") + " " + Math.round(score) + "%</span>" : "") +
               ' ' + name + "</div>" +
-              '<a class="btn btn-ghost" href="results.html?r=' + encodeURIComponent(r.id) + '">' + W.t("acct_reopen") + "</a></li>";
+              '<a class="btn btn-ghost" href="results?r=' + encodeURIComponent(r.id) + '">' + W.t("acct_reopen") + "</a></li>";
           }).join("") + "</ul>";
         }, function () {
           box.innerHTML = '<ul class="quiz-history">' + res.data.map(function (r) {
             return '<li><div><strong>' + W.escapeHtml(W.fmtDate(String(r.created_at).slice(0, 10))) + "</strong> " +
               '<span class="qh-missing">' + W.t("acct_quiz_no_result") + "</span></div>" +
-              '<a class="btn btn-ghost" href="results.html?r=' + encodeURIComponent(r.id) + '">' + W.t("acct_reopen") + "</a></li>";
+              '<a class="btn btn-ghost" href="results?r=' + encodeURIComponent(r.id) + '">' + W.t("acct_reopen") + "</a></li>";
           }).join("") + "</ul>";
         });
       });

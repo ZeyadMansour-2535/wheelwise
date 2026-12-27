@@ -178,7 +178,7 @@
                 var carsHtml = "";
                 if (res.cars && res.cars.length) {
                     carsHtml = '<div class="chat-cars">' + res.cars.map(function (c) {
-                        return '<div class="chat-car"><a href="car.html?slug=' + encodeURIComponent(c.slug) + '">' + esc(W.title(c)) + "</a><span class=\"p\">" + W.fmtEGP(c.price_egp) + "</span></div>";
+                        return '<div class="chat-car"><a href="car?slug=' + encodeURIComponent(c.slug) + '">' + esc(W.title(c)) + "</a><span class=\"p\">" + W.fmtEGP(c.price_egp) + "</span></div>";
                     }).join("") + "</div>";
                 }
                 bubble('<span class="chat-tag">' + esc(tag) + "</span>" + esc(res.text) + carsHtml, "bot");

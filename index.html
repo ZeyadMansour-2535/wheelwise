@@ -10,7 +10,7 @@
 <meta property="og:site_name" content="WheelWise">
 <meta property="og:title" content="WheelWise – the right car, ranked for how you drive">
 <meta property="og:description" content="An Egyptian car picker: 931 trims from contactcars.com and sayarat, ranked against your budget, your commute and your family.">
-<meta property="og:url" content="https://wheelwise.weblet.tech/index.html">
+<meta property="og:url" content="https://wheelwise.weblet.tech/">
 <meta property="og:image" content="https://wheelwise.weblet.tech/img/renault-megane-2026.jpg">
 <meta property="og:image:width" content="1050">
 <meta property="og:image:height" content="607">
@@ -52,8 +52,8 @@ gtag('config', 'G-FV39ZT3L50');
       <h1 data-i18n="home_h1">The right car, ranked for how you drive.</h1>
       <p data-i18n="home_lead">Answer fourteen questions and WheelWise sorts every car in the catalogue against your budget, your commute and your family, priced in EGP with the total on the card.</p>
       <div class="hero-cta">
-        <a class="btn btn-primary" href="quiz.html"><span data-i18n="home_cta_quiz">Start the quiz</span> <span class="arrow">→</span></a>
-        <a class="btn btn-ghost" href="cars.html" data-i18n="home_cta_browse">Browse all cars</a>
+        <a class="btn btn-primary" href="quiz"><span data-i18n="home_cta_quiz">Start the quiz</span> <span class="arrow">→</span></a>
+        <a class="btn btn-ghost" href="cars" data-i18n="home_cta_browse">Browse all cars</a>
       </div>
       <div class="hero-meta">
         <span data-i18n="home_meta1">Prices in EGP</span>
@@ -70,7 +70,7 @@ gtag('config', 'G-FV39ZT3L50');
         <h2 data-i18n="showroom_title">In the showroom</h2>
         <p id="showroom-sub"></p>
       </div>
-      <a class="link-arrow" href="cars.html"><span data-i18n="home_cta_browse">Browse all cars</span> <span class="arrow">→</span></a>
+      <a class="link-arrow" href="cars"><span data-i18n="home_cta_browse">Browse all cars</span> <span class="arrow">→</span></a>
     </div>
     <div class="grid" id="grid"><div class="loading">…</div></div>
   </section>
@@ -95,7 +95,7 @@ gtag('config', 'G-FV39ZT3L50');
       <h2 data-i18n="home_chat_title">Ask about any car</h2>
       <p data-i18n="home_lead">Answer fourteen questions and WheelWise sorts every car in the catalogue against your budget, your commute and your family.</p>
     </div>
-    <a class="btn btn-primary" href="quiz.html"><span data-i18n="home_cta_quiz">Start the quiz</span> <span class="arrow">→</span></a>
+    <a class="btn btn-primary" href="quiz"><span data-i18n="home_cta_quiz">Start the quiz</span> <span class="arrow">→</span></a>
   </section>
 </main>
 <div id="chrome-bottom"></div>
@@ -129,21 +129,21 @@ document.addEventListener("DOMContentLoaded", function () {
       var f = feature.rep;
       document.getElementById("feature").innerHTML = W.photo(f) +
         '<span class="feature-badge">' + W.t("featured_this_week") + '</span>' +
-        '<div class="feature-caption"><div><h3><a href="car.html?slug=' + encodeURIComponent(f.slug) + '">' + W.escapeHtml(W.title(f)) + '</a></h3>' +
+        '<div class="feature-caption"><div><h3><a href="car?slug=' + encodeURIComponent(f.slug) + '">' + W.escapeHtml(W.title(f)) + '</a></h3>' +
         '<div class="meta">' + W.escapeHtml(W.metaLine([String(f.model_year), W.gearboxLabel(f.transmission), W.fuelLabel(f.fuel_type), W.trimsWord(feature.trimCount)])) + '</div></div>' +
         '<div class="price">' + W.fmtEGP(feature.minPrice) + '</div></div>';
       var CAP = 12;
       var shown = ordered.slice(0, CAP);
       var cards = shown.map(function (g) {
         return '<article class="car-card"><div class="car-photo">' + W.photo(g) +
-          '<a class="pill" href="car.html?slug=' + encodeURIComponent(g.slug) + '">' + W.t("cars_view") + '</a></div>' +
+          '<a class="pill" href="car?slug=' + encodeURIComponent(g.slug) + '">' + W.t("cars_view") + '</a></div>' +
           '<div class="car-body"><h3>' + W.escapeHtml(g.make + " " + g.model + " " + g.model_year) + '</h3>' +
           '<div class="car-meta">' + W.escapeHtml(W.metaLine([String(g.model_year), W.bodyLabel(g.body_type), W.gearboxLabel(g.transmission), W.fuelLabel(g.fuel_type)])) + '</div>' +
           '<div class="car-price-row"><div><div class="car-price">' + W.escapeHtml(W.priceRange(g)) + '</div>' +
           (W.listPriceLine(g) ? '<div class="price-note">' + W.escapeHtml(W.listPriceLine(g)) + '</div>' : '') +
           '<div class="price-note">' + W.escapeHtml(W.trimsWord(g.trimCount)) + '</div></div></div></div></article>';
       }).join("");
-      var more = groups.length > CAP ? '<div class="grid-more"><a class="btn btn-ghost" href="cars.html">' + W.t("view_all_cars", { cars: W.carsWord(groups.length) }) + ' <span class="arrow">→</span></a></div>' : "";
+      var more = groups.length > CAP ? '<div class="grid-more"><a class="btn btn-ghost" href="cars">' + W.t("view_all_cars", { cars: W.carsWord(groups.length) }) + ' <span class="arrow">→</span></a></div>' : "";
       document.getElementById("grid").innerHTML = cards + more;
     }).catch(function (err) {
       document.getElementById("grid").innerHTML = '<div class="notice"><h2>' + W.t("load_failed") + '</h2><p>' + W.escapeHtml(err.message) + '</p></div>';

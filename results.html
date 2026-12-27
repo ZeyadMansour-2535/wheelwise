@@ -10,7 +10,7 @@
 <meta property="og:site_name" content="WheelWise">
 <meta property="og:title" content="Your matches – WheelWise">
 <meta property="og:description" content="Every car that meets your must-haves, ranked against your fourteen answers, with the reason each one made the list.">
-<meta property="og:url" content="https://wheelwise.weblet.tech/results.html">
+<meta property="og:url" content="https://wheelwise.weblet.tech/results">
 <meta property="og:image" content="https://wheelwise.weblet.tech/img/renault-megane-2026.jpg">
 <meta property="og:image:width" content="1050">
 <meta property="og:image:height" content="607">
@@ -81,7 +81,7 @@ document.addEventListener("DOMContentLoaded", function () {
       '<ul class="reasons">' + reasons + caveats + "</ul>" +
       '<div class="car-price-row"><div><div class="car-price">' + W.fmtEGP(car.price_egp) + "</div>" +
       '<div class="price-note">' + W.escapeHtml(W.t("chat_cars_note")) + "</div></div></div></div>" +
-      '<div class="card-actions"><a class="btn btn-ghost" href="car.html?slug=' + encodeURIComponent(car.slug) + '">' + W.t("cars_view") + '</a>' +
+      '<div class="card-actions"><a class="btn btn-ghost" href="car?slug=' + encodeURIComponent(car.slug) + '">' + W.t("cars_view") + '</a>' +
       '<button type="button" class="pill-btn" data-cmp="' + W.escapeHtml(car.slug) + '">' + W.t("cars_add_compare") + '</button></div></article>';
   }
   function rowHtml(row, i) {
@@ -91,7 +91,7 @@ document.addEventListener("DOMContentLoaded", function () {
       '<div class="rr-meta">' + W.escapeHtml(W.metaLine([String(car.model_year), W.bodyLabel(car.body_type), W.gearboxLabel(car.transmission), W.fuelLabel(car.fuel_type), car.seats ? car.seats + " " + W.t("seats_word") : null])) + "</div>" +
       '<div class="rr-why">' + W.escapeHtml(row.reasons[0] || "") + "</div></div>" +
       '<div><div class="rr-price">' + W.fmtEGP(car.price_egp) + "</div>" +
-      '<div class="rr-actions"><a class="btn btn-ghost" href="car.html?slug=' + encodeURIComponent(car.slug) + '">' + W.t("cars_view") + "</a>" +
+      '<div class="rr-actions"><a class="btn btn-ghost" href="car?slug=' + encodeURIComponent(car.slug) + '">' + W.t("cars_view") + "</a>" +
       '<button type="button" class="pill-btn" data-cmp="' + W.escapeHtml(car.slug) + '">' + W.t("cars_add_compare") + "</button></div></div></div>";
   }
   function renderFits(match) {
@@ -105,7 +105,7 @@ document.addEventListener("DOMContentLoaded", function () {
     var list = (shownAll && rest.length) ? '<div class="results-list">' + all.map(rowHtml).join("") + "</div>" : "";
     document.getElementById("sub").textContent = W.t("res_total", { cars: W.carsWord(match.total) });
     document.getElementById("output").innerHTML = banner + head + toggle + list +
-      '<p class="foot-note"><a href="quiz.html">' + W.t("res_adjust") + ' <span class="arrow">→</span></a></p>';
+      '<p class="foot-note"><a href="quiz">' + W.t("res_adjust") + ' <span class="arrow">→</span></a></p>';
     var sa = document.getElementById("seeAll");
     if (sa) sa.addEventListener("click", function () { shownAll = !shownAll; renderFits(match); });
   }
@@ -125,7 +125,7 @@ document.addEventListener("DOMContentLoaded", function () {
         '<ul class="reasons">' + notes + "</ul>" +
         '<div class="car-price-row"><div><div class="car-price">' + W.fmtEGP(row.car.price_egp) + "</div>" +
         '<div class="price-note">' + W.escapeHtml(W.t("chat_cars_note")) + "</div></div></div></div>" +
-        '<div class="card-actions"><a class="btn btn-ghost" href="car.html?slug=' + encodeURIComponent(row.car.slug) + '">' + W.t("cars_view") + "</a></div></article>";
+        '<div class="card-actions"><a class="btn btn-ghost" href="car?slug=' + encodeURIComponent(row.car.slug) + '">' + W.t("cars_view") + "</a></div></article>";
     }).join("");
     var blocker = match.blockers && match.blockers.length ? match.blockers[0] : null;
     var blockerLine = blocker ? '<p class="foot-note">' + W.t("res_blocker", { label: blocker.label, count: blocker.count, total: match.total }) + "</p>" : "";
@@ -154,7 +154,7 @@ document.addEventListener("DOMContentLoaded", function () {
       '<div class="notice"><h2>' + W.t("res_none_title") + "</h2><p>" + W.t("res_none_lead", { total: match.total }) + "</p>" +
       blockerLine + floorLine + unknownLine + "</div>" + nextLine +
       '<div class="results">' + rows + "</div>" +
-      '<p class="foot-note"><a href="quiz.html">' + W.t("res_loosen") + ' <span class="arrow">→</span></a></p>';
+      '<p class="foot-note"><a href="quiz">' + W.t("res_loosen") + ' <span class="arrow">→</span></a></p>';
     var rb = document.getElementById("raiseBtn");
     if (rb) rb.addEventListener("click", function () { if (window.WWQ.raiseBudget(match.nextBand.key)) location.reload(); });
   }
@@ -171,7 +171,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (!answers) {
       document.getElementById("sub").textContent = "";
       document.getElementById("output").innerHTML = '<div class="notice"><h2>' + W.t("res_no_answers_title") + "</h2><p>" + W.t("res_no_answers_lead") + "</p>" +
-        '<a class="btn btn-primary" href="quiz.html">' + W.t("res_take_quiz") + ' <span class="arrow">→</span></a></div>';
+        '<a class="btn btn-primary" href="quiz">' + W.t("res_take_quiz") + ' <span class="arrow">→</span></a></div>';
       return;
     }
     W.fetchCars().then(function (rows) {

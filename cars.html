@@ -10,7 +10,7 @@
 <meta property="og:site_name" content="WheelWise">
 <meta property="og:title" content="All cars – WheelWise">
 <meta property="og:description" content="Search every trim in the Egyptian market by make, body, fuel, seats and price. Prices from contactcars.com and sayarat.">
-<meta property="og:url" content="https://wheelwise.weblet.tech/cars.html">
+<meta property="og:url" content="https://wheelwise.weblet.tech/cars">
 <meta property="og:image" content="https://wheelwise.weblet.tech/img/renault-megane-2026.jpg">
 <meta property="og:image:width" content="1050">
 <meta property="og:image:height" content="607">
@@ -267,7 +267,7 @@ document.addEventListener("DOMContentLoaded", function () {
       '<td>' + W.escapeHtml(W.gearboxLabel(car.transmission) || W.t("na")) + '</td>' +
       '<td class="num">' + W.escapeHtml(car.seats === null || car.seats === undefined ? W.t("na") : car.seats) + '</td>' +
       '<td>' + W.escapeHtml(W.usesLabel(car.use_cases) || W.t("na")) + '</td>' +
-      '<td class="row-actions"><a class="btn btn-ghost" href="car.html?slug=' + encodeURIComponent(car.slug) + '">' + W.t("cars_view") + '</a>' + cmpBtn(car.slug) + '</td>' +
+      '<td class="row-actions"><a class="btn btn-ghost" href="car?slug=' + encodeURIComponent(car.slug) + '">' + W.t("cars_view") + '</a>' + cmpBtn(car.slug) + '</td>' +
       '</tr>';
   }
   // A number is only worth showing if the card says what it is: last known, or unverified.
@@ -286,7 +286,7 @@ document.addEventListener("DOMContentLoaded", function () {
         ? '<div class="lc-badge"><span class="lang-ar">سعر سوق متوسط · المواصفات غير منشورة</span><span class="lang-en" lang="en" dir="ltr">Market average price · specs not published</span></div>'
         : '') +
       '<div class="lc-meta">' + W.escapeHtml(W.metaLine([String(car.model_year), W.bodyLabel(car.body_type), W.fuelLabel(car.fuel_type), W.gearboxLabel(car.transmission), car.seats ? car.seats + " " + W.t("seats_word") : null])) + '</div>' +
-      '<div class="lc-actions"><a class="btn btn-ghost" href="car.html?slug=' + encodeURIComponent(car.slug) + '">' + W.t("cars_view") + '</a>' + cmpBtn(car.slug) + '</div>' +
+      '<div class="lc-actions"><a class="btn btn-ghost" href="car?slug=' + encodeURIComponent(car.slug) + '">' + W.t("cars_view") + '</a>' + cmpBtn(car.slug) + '</div>' +
       '</div></article>';
   }
   function renderBar() {
@@ -295,7 +295,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (!list.length) { bar.innerHTML = ""; return; }
     bar.innerHTML = '<div class="cmp-bar"><div class="cmp-chips">' + list.map(function (s) {
       return '<span class="cmp-chip">' + W.escapeHtml(s.replace(/-/g, " ")) + '<button type="button" data-rm="' + W.escapeHtml(s) + '" aria-label="remove">×</button></span>';
-    }).join("") + '</div><a class="btn btn-primary" href="compare.html">' + W.t("nav_compare") + ' (' + list.length + ') <span class="arrow">→</span></a></div>';
+    }).join("") + '</div><a class="btn btn-primary" href="compare">' + W.t("nav_compare") + ' (' + list.length + ') <span class="arrow">→</span></a></div>';
   }
   function render(push) {
     var rows = sorted(all.filter(matches));

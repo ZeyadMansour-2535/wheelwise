@@ -31,8 +31,10 @@ def prio(f):
 out = ['<?xml version="1.0" encoding="UTF-8"?>',
        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
 for f in pages:
-    out.append('  <url><loc>%s/%s</loc><lastmod>%s</lastmod><priority>%s</priority></url>'
-               % (BASE, f, today, prio(f)))
+    # Pages serves these extensionless; a .html address would only 308 to it.
+    loc = BASE + '/' + ('' if f == 'index.html' else f[:-5])
+    out.append('  <url><loc>%s</loc><lastmod>%s</lastmod><priority>%s</priority></url>'
+               % (loc, today, prio(f)))
 out.append('</urlset>')
 with open(os.path.join(REPO, "sitemap.xml"), "w", encoding="utf-8") as fh:
     fh.write("\n".join(out) + "\n")
