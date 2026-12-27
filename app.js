@@ -245,7 +245,7 @@
     // GitHub Pages caches the HTML for ten minutes, so a visitor can sit on an old
     // build after a push. Compare the deployed build once per session and reload
     // once if it moved.
-    var BUILD = "20261227-018";
+    var BUILD = "20261227-019";
     function checkBuild() {
         try {
             // Once per session: a stored answer cannot go stale within a visit, and the
@@ -1482,8 +1482,75 @@
             }, function () { });
     }
 
+    // Browser push: offered on the trim page, next to the price alert. Only a press
+    // asks the browser for permission, and a visitor with no account is stored as
+    // the browser plus this one trim.
+    function wirePush() {
+        var block = document.querySelector(".price-alert");
+        if (!block || document.getElementById("pushOpt")) return;
+        if (!window.WW_PUSH || !window.WW_PUSH.supported()) return;
+        var wrap = document.createElement("div");
+        wrap.className = "push-opt";
+        wrap.id = "pushOpt";
+        wrap.innerHTML = '<button class="pill-btn" type="button" id="pushBtn" aria-pressed="false"></button>' +
+            '<p class="form-msg" id="pushMsg" role="status" hidden></p>' +
+            '<p class="pa-note" id="pushNote"></p>';
+        var note = block.querySelector(".pa-note");
+        if (note) block.insertBefore(wrap, note); else block.appendChild(wrap);
+        var btn = document.getElementById("pushBtn");
+        var msg = document.getElementById("pushMsg");
+        var noteEl = document.getElementById("pushNote");
+        function labels(st) {
+            var on = st === "on" || st === "granted";
+            btn.textContent = on ? W.t("push_on") : W.t("push_btn");
+            btn.setAttribute("aria-pressed", on ? "true" : "false");
+            noteEl.textContent = W.t("push_note");
+            if (st === "denied") {
+                btn.disabled = true;
+                if (msg) { msg.textContent = W.t("push_blocked"); msg.hidden = false; }
+            }
+        }
+        W.onLang(function () { labels(btn.getAttribute("aria-pressed") === "true" ? "on" : "off"); });
+        window.WW_PUSH.state().then(labels, function () { });
+        btn.addEventListener("click", function () {
+            var on = btn.getAttribute("aria-pressed") === "true";
+            btn.disabled = true;
+            var op = on ? window.WW_PUSH.disable() : window.WW_PUSH.enable(window.WW_CAR && window.WW_CAR.id);
+            op.then(function () {
+                if (msg) { msg.textContent = on ? W.t("push_off_msg") : W.t("push_on_msg"); msg.hidden = false; }
+                return window.WW_PUSH.state();
+            }).then(function (st) {
+                btn.disabled = false;
+                labels(st);
+            }, function (err) {
+                btn.disabled = false;
+                var denied = String(err && err.message) === "denied";
+                if (msg) { msg.textContent = denied ? W.t("push_blocked") : W.t("push_fail"); msg.hidden = false; }
+                window.WW_PUSH.state().then(labels, function () { });
+            });
+        });
+    }
+
+    // Loaded only where the push offer lives, and only when the browser can do it.
+    function loadPush() {
+        if (window.WW_PUSH || !document.querySelector(".price-alert")) return;
+        if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) return;
+        var first = document.createElement("script");
+        first.src = "/push-config.js?v=" + BUILD;
+        first.onload = function () {
+            var second = document.createElement("script");
+            second.src = "/push.js?v=" + BUILD;
+            second.onload = wirePush;
+            second.onerror = function () { };
+            document.head.appendChild(second);
+        };
+        first.onerror = function () { };
+        document.head.appendChild(first);
+    }
+
     document.addEventListener("DOMContentLoaded", function () {
         watchSearch();
+        loadPush();
         W.authReady().then(function (u) {
             if (!u) return;
             if (window.WW_CAR && window.WW_CAR.slug) logActivity("viewed", { slug: window.WW_CAR.slug });
