@@ -172,19 +172,19 @@
 
     function navItems() {
         return [
-            { href: "index.html", key: "nav_home", id: "home" },
-            { href: "cars.html", key: "nav_cars", id: "cars" },
-            { href: "quiz.html", key: "nav_quiz", id: "quiz" },
-            { href: "compare.html", key: "nav_compare", id: "compare" },
-            { href: "account.html", key: "nav_account", id: "account" }
+            { href: "./", key: "nav_home", id: "home" },
+            { href: "cars", key: "nav_cars", id: "cars" },
+            { href: "quiz", key: "nav_quiz", id: "quiz" },
+            { href: "compare", key: "nav_compare", id: "compare" },
+            { href: "account", key: "nav_account", id: "account" }
         ];
     }
 
     function currentPage() {
         var f = (location.pathname.split("/").pop() || "index.html").toLowerCase();
-        if (f === "" || f === "index.html" || f === "11.html") return "home";
-        if (f.indexOf("cars") === 0 || f === "51.html") return "cars";
-        if (f.indexOf("quiz") === 0 || f === "21.html") return "quiz";
+        if (f === "" || f === "index.html" || f === "11.html" || f === "11") return "home";
+        if (f.indexOf("cars") === 0 || f === "51.html" || f === "51") return "cars";
+        if (f.indexOf("quiz") === 0 || f === "21.html" || f === "21") return "quiz";
         if (f.indexOf("compare") === 0) return "compare";
         if (f.indexOf("account") === 0 || f.indexOf("signin") === 0) return "account";
         if (f.indexOf("car") === 0) return "cars";
@@ -691,7 +691,7 @@
     }
 
     function signUp(email, password, displayName, phone, names) {
-        var redirect = location.origin + location.pathname.replace(/[^/]*$/, "") + "account.html";
+        var redirect = location.origin + location.pathname.replace(/[^/]*$/, "") + "account";
         var meta = {};
         var name = String(displayName || "").trim();
         if (names && names.username) meta.username = String(names.username).trim().toLowerCase();
@@ -709,7 +709,7 @@
     }
 
     function resetPassword(email) {
-        var redirect = location.origin + location.pathname.replace(/[^/]*$/, "") + "signin.html?reset=1";
+        var redirect = location.origin + location.pathname.replace(/[^/]*$/, "") + "signin?reset=1";
         return db().auth.resetPasswordForEmail(email, { redirectTo: redirect });
     }
 
@@ -718,7 +718,7 @@
     }
 
     function signInWithGoogle() {
-        var redirect = location.origin + location.pathname.replace(/[^/]*$/, "") + "account.html";
+        var redirect = location.origin + location.pathname.replace(/[^/]*$/, "") + "account";
         return db().auth.signInWithOAuth({ provider: "google", options: { redirectTo: redirect } });
     }
 
@@ -780,7 +780,7 @@
     }
 
     function sendResetCode(email) {
-        var redirect = location.origin + location.pathname.replace(/[^/]*$/, "") + "reset.html";
+        var redirect = location.origin + location.pathname.replace(/[^/]*$/, "") + "reset";
         return db().auth.resetPasswordForEmail(email, { redirectTo: redirect });
     }
 
@@ -858,7 +858,7 @@
     }
 
     function sendResetCode(email) {
-        var redirect = location.origin + location.pathname.replace(/[^/]*$/, "") + "reset.html";
+        var redirect = location.origin + location.pathname.replace(/[^/]*$/, "") + "reset";
         return db().auth.resetPasswordForEmail(email, { redirectTo: redirect });
     }
 
@@ -1314,7 +1314,7 @@
         }
         if (!u) {
             setState(false);
-            b.addEventListener("click", function () { location.href = "signin.html?next=" + encodeURIComponent(location.pathname); });
+            b.addEventListener("click", function () { location.href = "signin?next=" + encodeURIComponent(location.pathname); });
             return;
         }
         W.db().from("price_alerts").select("id,active").eq("user_id", u.id).eq("car_id", window.WW_CAR.id).limit(1)
