@@ -143,7 +143,7 @@ document.addEventListener("DOMContentLoaded", function () {
           (W.listPriceLine(g) ? '<div class="price-note">' + W.escapeHtml(W.listPriceLine(g)) + '</div>' : '') +
           '<div class="price-note">' + W.escapeHtml(W.trimsWord(g.trimCount)) + '</div></div></div></div></article>';
       }).join("");
-      var more = groups.length > CAP ? '<div class="grid-more"><a class="btn btn-ghost" href="cars.html">' + W.t("view_all_cars", { n: groups.length }) + ' <span class="arrow">→</span></a></div>' : "";
+      var more = groups.length > CAP ? '<div class="grid-more"><a class="btn btn-ghost" href="cars.html">' + W.t("view_all_cars", { cars: W.carsWord(groups.length) }) + ' <span class="arrow">→</span></a></div>' : "";
       document.getElementById("grid").innerHTML = cards + more;
     }).catch(function (err) {
       document.getElementById("grid").innerHTML = '<div class="notice"><h2>' + W.t("load_failed") + '</h2><p>' + W.escapeHtml(err.message) + '</p></div>';

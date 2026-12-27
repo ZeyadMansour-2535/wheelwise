@@ -120,7 +120,8 @@
             }).sort(function (a, b) { return (Number(a.price_egp) || 0) - (Number(b.price_egp) || 0); });
             return { kind: "none", text: W.t("chat_no_match"), cars: relaxed.slice(0, 3), relaxed: true };
         }
-        var text = models.length <= 3 ? W.t("chat_found_all", { n: models.length }) : W.t("chat_found", { n: models.length });
+        var modelsText = W.modelsWord(models.length);
+        var text = models.length <= 3 ? W.t("chat_found_all", { models: modelsText }) : W.t("chat_found", { models: modelsText });
         return { kind: "catalogue", text: text, cars: models.slice(0, 3), total: models.length };
     }
 

@@ -70,7 +70,7 @@ document.addEventListener("DOMContentLoaded", function () {
       return;
     }
     W.fetchCarsBySlugs(slugs).then(function (cars) {
-      sub.textContent = cars.length === 1 ? W.t("cmp_one_more") : W.t("cmp_ready", { n: cars.length });
+      sub.textContent = cars.length === 1 ? W.t("cmp_one_more") : W.t("cmp_ready", { cars: W.carsWord(cars.length) });
       var rows = [
         ["", function (c) { return '<div class="cmp-photo">' + W.photo(c, { small: true }) + '</div><div class="cmp-name">' + W.escapeHtml(W.title(c)) + '</div><div class="cmp-price">' + W.fmtEGP(c.price_egp) + "</div>"; }],
         [W.t("col_price"), function (c) { return W.fmtEGP(c.price_egp); }],

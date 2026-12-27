@@ -30,7 +30,7 @@ window.WW_I18N = {
         featured_this_week: "Featured this week",
         showroom_title: "In the showroom",
         showroom_sub: "Read December 2026 · {models} across {trims}, prices read from contactcars.com and sayarat.",
-        view_all_cars: "View all {n} cars",
+        view_all_cars: "View all {cars}",
         home_chat_title: "Ask about any car",
         home_chat_sub: "Type what you need and I will answer from the catalogue: budget, seats, body, fuel, gearbox, brand.",
         chat_placeholder: "e.g. SUV under 1.2 million that seats seven",
@@ -40,7 +40,7 @@ window.WW_I18N = {
         chat_hint3: "Electric SUV",
         chat_need_detail: "Tell me one thing to narrow it down: a budget, a body style, seats, fuel, gearbox or a brand. I answer only from the WheelWise catalogue, so I will not guess.",
         chat_no_match: "Nothing in the catalogue matches all of that. Here are the closest on budget:",
-        chat_found: "{n} models match. The cheapest three:",
+        chat_found: "{models} matched. The cheapest three:",
         chat_from_site: "From the WheelWise catalogue · prices read December 2026",
         chat_from_web: "From the web, not the catalogue · check the source",
         chat_from_general: "General answer, not from the catalogue · check anything important",
@@ -194,7 +194,7 @@ window.WW_I18N = {
         featured_this_week: "سيارة الأسبوع",
         showroom_title: "في المعرض",
         showroom_sub: "قراءة ديسمبر 2026 · {models} من {trims}، بأسعار مقروءة من contactcars وsayarat.",
-        view_all_cars: "اعرض كل السيارات ({n})",
+        view_all_cars: "اعرض كل السيارات ({cars})",
         home_chat_title: "اسأل عن أي سيارة",
         home_chat_sub: "اكتب ما تحتاجه وسأجيبك من الكتالوج: الميزانية، عدد المقاعد، فئة الهيكل، الوقود، ناقل الحركة، الماركة.",
         chat_placeholder: "مثال: SUV بأقل من 1.2 مليون تتسع لسبعة",
@@ -204,7 +204,7 @@ window.WW_I18N = {
         chat_hint3: "SUV كهربائية",
         chat_need_detail: "حدد عنصراً واحداً لتضييق النتائج: ميزانية، فئة الهيكل، عدد المقاعد، الوقود، ناقل الحركة، أو ماركة. أجيب فقط من كتالوج WheelWise، ولن أخمّن.",
         chat_no_match: "لا توجد سيارة في الكتالوج تطابق كل هذه الشروط. هذه أقرب الخيارات في حدود الميزانية:",
-        chat_found: "{n} موديل مطابق. أرخص ثلاثة:",
+        chat_found: "{models} مطابق. أرخص ثلاثة:",
         chat_from_site: "من كتالوج WheelWise · الأسعار مقروءة في ديسمبر 2026",
         chat_from_web: "من الويب، وليس من الكتالوج · راجع المصدر",
         chat_from_general: "إجابة عامة، ليست من الكتالوج · تحقق من أي معلومة مهمة",
@@ -397,6 +397,8 @@ Object.assign(window.WW_I18N.en, {
     "cmp_full": "You can compare three cars at a time. Remove one first.",
     "acct_switch": "Switch to the other account",
     "alert_stop": "Stop",
+    "page_title_alerts": "Price alerts – WheelWise",
+    "page_title_about": "About the site – WheelWise",
     "page_title_account": "Your account – WheelWise",
     "sd_open": "Site details",
     "sd_title": "Site details",
@@ -405,7 +407,7 @@ Object.assign(window.WW_I18N.en, {
     "reviews_load_failed": "Could not load.",
     "cmp_note": "Prices are price-guide values from contactcars.com, read December 2026.",
     "cmp_one_more": "One more car and the comparison fills in.",
-    "cmp_ready": "{n} cars compared",
+    "cmp_ready": "{cars} compared",
     "cmp_title": "Compare",
     "col_best": "Best for",
     "col_body": "Body",
@@ -580,6 +582,8 @@ Object.assign(window.WW_I18N.ar, {
     "cmp_full": "يمكنك مقارنة ثلاث سيارات في المرة. أزل واحدة أولاً.",
     "acct_switch": "التبديل إلى الحساب الآخر",
     "alert_stop": "إيقاف",
+    "page_title_alerts": "تنبيهات السعر – WheelWise",
+    "page_title_about": "عن الموقع – WheelWise",
     "page_title_account": "حسابك – WheelWise",
     "sd_open": "تفاصيل الموقع",
     "sd_title": "تفاصيل الموقع",
@@ -588,7 +592,7 @@ Object.assign(window.WW_I18N.ar, {
     "reviews_load_failed": "تعذّر التحميل.",
     "cmp_note": "الأسعار قيم استرشادية من contactcars وsayarat، قراءة ديسمبر 2026.",
     "cmp_one_more": "سيارة أخرى تكتمل بها المقارنة.",
-    "cmp_ready": "{n} سيارات في المقارنة",
+    "cmp_ready": "{cars} في المقارنة",
     "cmp_title": "المقارنة",
     "col_best": "الأنسب لـ",
     "col_body": "الهيكل",
@@ -713,8 +717,8 @@ Object.assign(window.WW_I18N.ar, {
     not_published_line: "لا ينشر المصدر: {fields}."
 });
 
-Object.assign(window.WW_I18N.en, { chat_found_all: "{n} models match, all of them:" });
-Object.assign(window.WW_I18N.ar, { chat_found_all: "{n} موديل مطابق، وكلها:" });
+Object.assign(window.WW_I18N.en, { chat_found_all: "{models} matched, all of them:" });
+Object.assign(window.WW_I18N.ar, { chat_found_all: "{models} مطابق، وكلها:" });
 
 // AUTH_KEYS_ADDED
 Object.assign(window.WW_I18N.en, {"auth_signin_title": "Welcome back", "auth_signin_lead": "Sign in to keep your saved cars, quiz results and compare list.", "auth_signup_title": "Create your account", "auth_signup_lead": "Save cars, keep your quiz results and pick up where you left off.", "auth_email": "Email", "auth_password": "Password", "auth_name": "Display name", "auth_phone": "Phone (optional)", "auth_phone_hint": "Egyptian number, e.g. 01012345678", "auth_signin_cta": "Sign in", "auth_signup_cta": "Create account", "auth_google": "Continue with Google", "auth_or": "or", "auth_forgot": "Forgot your password?", "auth_forgot_title": "Reset your password", "auth_forgot_lead": "We'll email you a link to set a new password.", "auth_forgot_cta": "Send reset link", "auth_forgot_sent": "If that email has an account, a reset link is on its way.", "auth_no_account": "New here?", "auth_have_account": "Already have an account?", "auth_show": "Show", "auth_hide": "Hide", "auth_err_email": "Enter a valid email address.", "auth_err_password": "Use at least 8 characters.", "auth_err_phone": "That doesn't look like an Egyptian number.", "auth_strength_weak": "Weak", "auth_strength_fair": "Fair", "auth_strength_good": "Good", "auth_strength_strong": "Strong", "auth_check_email": "Check your email to confirm your account, then sign in.", "auth_err_credentials": "That email and password don't match.", "auth_err_exists": "An account with this email already exists. Try signing in.", "auth_err_generic": "Something went wrong. Try again in a moment.", "auth_working": "Working…", "auth_google_unavailable": "Google sign-in is being set up. Use email for now.", "auth_terms_note": "By continuing you agree to our Terms and Privacy Policy.", "photo_license": "license", "sp_gearbox_type": "Gearbox type", "auth_err_signup_db": "We could not create the account just now. Try again in a moment, or sign in if you already have one.",});
