@@ -245,7 +245,7 @@
     // GitHub Pages caches the HTML for ten minutes, so a visitor can sit on an old
     // build after a push. Compare the deployed build once per session and reload
     // once if it moved.
-    var BUILD = "20261226-017";
+    var BUILD = "20261227-018";
     function checkBuild() {
         try {
             // Once per session: a stored answer cannot go stale within a visit, and the
@@ -360,7 +360,7 @@
         // The function stores the review and mails it to the owner in one step.
         fetch(window.WW_CONFIG.supabaseUrl + "/functions/v1/ww-feedback", {
             method: "POST",
-            headers: { "Content-Type": "application/json", apikey: window.WW_CONFIG.supabaseAnonKey },
+            headers: { "Content-Type": "application/json", apikey: window.WW_CONFIG.supabaseAnonKey, Authorization: "Bearer " + window.WW_CONFIG.supabaseAnonKey },
             body: JSON.stringify(row)
         }).then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); }).then(function () {
             try { localStorage.setItem(FB_KEY, String(Date.now())); } catch (e) { }
@@ -797,7 +797,7 @@
         if (url) {
             return fetch(url, {
                 method: "POST",
-                headers: { "Content-Type": "application/json", apikey: window.WW_CONFIG.supabaseAnonKey },
+                headers: { "Content-Type": "application/json", apikey: window.WW_CONFIG.supabaseAnonKey, Authorization: "Bearer " + window.WW_CONFIG.supabaseAnonKey },
                 body: JSON.stringify(payload)
             }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
               .then(function (out) { if (out && out.ok) return out; return loginLookupDirect(payload); });
