@@ -291,13 +291,14 @@ async function run() {
     if (extraIds.length) {
       const extraCars = await rest("cars?select=id,slug,make,model,model_year,price_egp,price_history&id=in.(" + extraIds.join(",") + ")");
       for (const c of extraCars || []) {
+        // Same reading as the account alerts: the history's last entry is the price
+        // the car left, the car's own column is the price now.
         const hist = Array.isArray(c.price_history) ? c.price_history : [];
-        if (hist.length < 2) continue;
-        const last = hist[hist.length - 1];
-        const prev = Number(hist[hist.length - 2].price);
-        if (Number(last.price) === prev) continue;
-        const changeId = c.id + ":" + last.checked_on + ":" + last.price;
-        const now = Number(last.price);
+        if (!hist.length) continue;
+        const prev = Number(hist[hist.length - 1].price);
+        const now = Number(c.price_egp);
+        if (!prev || prev === now) continue;
+        const changeId = c.id + ":" + (c.price_checked_on || "") + ":" + now;
         const p = await pushForChange({ ...c, price_egp: now }, { price_egp: now }, prev, changeId);
         try {
           await rest("price_alert_log?change_id=eq." + encodeURIComponent(changeId), {
