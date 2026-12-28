@@ -245,7 +245,7 @@
     // GitHub Pages caches the HTML for ten minutes, so a visitor can sit on an old
     // build after a push. Compare the deployed build once per session and reload
     // once if it moved.
-    var BUILD = "20261227-019";
+    var BUILD = "20261227-020";
     function checkBuild() {
         try {
             // Once per session: a stored answer cannot go stale within a visit, and the
