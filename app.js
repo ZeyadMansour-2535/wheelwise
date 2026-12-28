@@ -245,7 +245,7 @@
     // GitHub Pages caches the HTML for ten minutes, so a visitor can sit on an old
     // build after a push. Compare the deployed build once per session and reload
     // once if it moved.
-    var BUILD = "20261227-020";
+    var BUILD = "20261227-021";
     function checkBuild() {
         try {
             // Once per session: a stored answer cannot go stale within a visit, and the
@@ -1542,11 +1542,16 @@
             return;
         }
         if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) return;
+        // The version comes from this script's own tag, so the two files always
+        // carry the same cache key as app.js itself.
+        var tag = document.querySelector('script[src*="app.js"]');
+        var stamp = /[?&]v=([^&]+)/.exec((tag && tag.src) || "");
+        var ver = stamp ? "?v=" + stamp[1] : "";
         var first = document.createElement("script");
-        first.src = "/push-config.js?v=" + BUILD;
+        first.src = "/push-config.js" + ver;
         first.onload = function () {
             var second = document.createElement("script");
-            second.src = "/push.js?v=" + BUILD;
+            second.src = "/push.js" + ver;
             second.onload = wirePush;
             second.onerror = function () { };
             document.head.appendChild(second);
