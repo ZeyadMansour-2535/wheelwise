@@ -245,7 +245,7 @@
     // GitHub Pages caches the HTML for ten minutes, so a visitor can sit on an old
     // build after a push. Compare the deployed build once per session and reload
     // once if it moved.
-    var BUILD = "20261227-021";
+    var BUILD = "20261227-022";
     function checkBuild() {
         try {
             // Once per session: a stored answer cannot go stale within a visit, and the
@@ -1501,7 +1501,9 @@
         var msg = document.getElementById("pushMsg");
         var noteEl = document.getElementById("pushNote");
         function labels(st) {
-            var on = st === "on" || st === "granted";
+            // "granted" is permission without a subscription: the button still has to
+            // offer to turn notifications on, not claim they already are.
+            var on = st === "on";
             btn.textContent = on ? W.t("push_on") : W.t("push_btn");
             btn.setAttribute("aria-pressed", on ? "true" : "false");
             noteEl.textContent = W.t("push_note");
