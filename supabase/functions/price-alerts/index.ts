@@ -289,7 +289,7 @@ async function run() {
     const extra = await rest("push_subscriptions?select=car_id&user_id=is.null&car_id=not.is.null&limit=5000");
     const extraIds = [...new Set((extra || []).map((s: any) => s.car_id))].filter((id: string) => !pushed.has(id));
     if (extraIds.length) {
-      const extraCars = await rest("cars?select=id,slug,make,model,model_year,price_egp,price_history&id=in.(" + extraIds.join(",") + ")");
+      const extraCars = await rest("cars?select=id,slug,make,model,model_year,price_egp,price_checked_on,price_history&id=in.(" + extraIds.join(",") + ")");
       for (const c of extraCars || []) {
         // Same reading as the account alerts: the history's last entry is the price
         // the car left, the car's own column is the price now.
