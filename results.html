@@ -76,7 +76,7 @@ gtag('config', 'G-FV39ZT3L50');
 <script src="chat.js?v=20261231-030"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
-  var W = window.WW, cars = [], answers = null, shownAll = false;
+  var W = window.WW, cars = [], answers = null, openedRun = null, shownAll = false;
   function card(row, index) {
     var car = row.car;
     var reasons = row.reasons.map(function (r) { return "<li>" + W.escapeHtml(r) + "</li>"; }).join("");
@@ -102,6 +102,14 @@ document.addEventListener("DOMContentLoaded", function () {
       '<div class="rr-actions"><a class="btn btn-ghost" href="car?slug=' + encodeURIComponent(car.slug) + '">' + W.t("cars_view") + "</a>" +
       '<button type="button" class="pill-btn" data-cmp="' + W.escapeHtml(car.slug) + '">' + W.t("cars_add_compare") + "</button></div></div></div>";
   }
+  // Two ways to run the quiz again, and they write different rows: a retake replaces the
+  // result this browser is showing, a new quiz is saved beside the earlier ones.
+  function retakeBlock() {
+    return '<div class="retake-block">' +
+      '<a class="btn btn-primary" id="retakeBtn" href="quiz?restart=retake">' + W.t("res_retake") + "</a>" +
+      '<a class="btn btn-ghost" id="newQuizBtn" href="quiz?restart=new">' + W.t("res_new_quiz") + "</a>" +
+      '<p class="retake-note">' + W.t("res_retake_note") + "</p></div>";
+  }
   function renderFits(match) {
     var banner = budgetBanner();
     var all = match.all;
@@ -113,6 +121,7 @@ document.addEventListener("DOMContentLoaded", function () {
     var list = (shownAll && rest.length) ? '<div class="results-list">' + all.map(rowHtml).join("") + "</div>" : "";
     document.getElementById("sub").textContent = W.t("res_total", { cars: W.carsWord(match.total) });
     document.getElementById("output").innerHTML = banner + head + toggle + list +
+      retakeBlock() +
       '<p class="foot-note"><a href="quiz">' + W.t("res_adjust") + ' <span class="arrow">→</span></a></p>';
     var sa = document.getElementById("seeAll");
     if (sa) sa.addEventListener("click", function () { shownAll = !shownAll; renderFits(match); });
@@ -162,20 +171,69 @@ document.addEventListener("DOMContentLoaded", function () {
       '<div class="notice"><h2>' + W.t("res_none_title") + "</h2><p>" + W.t("res_none_lead", { total: match.total }) + "</p>" +
       blockerLine + floorLine + unknownLine + "</div>" + nextLine +
       '<div class="results">' + rows + "</div>" +
+      retakeBlock() +
       '<p class="foot-note"><a href="quiz">' + W.t("res_loosen") + ' <span class="arrow">→</span></a></p>';
     var rb = document.getElementById("raiseBtn");
     if (rb) rb.addEventListener("click", function () { if (window.WWQ.raiseBudget(match.nextBand.key)) location.reload(); });
   }
-  function saveResult(match) {
-    if (!W.user()) return;
-    var scores = (match.all || []).slice(0, 20).map(function (r) { return { slug: r.car.slug, score: Math.round(r.percent * 10) / 10 }; });
-    W.db().from("quiz_results").insert({
-      user_id: W.user().id, answers: answers,
-      top_car_slug: match.all && match.all.length ? match.all[0].car.slug : null, scores: scores
-    }).then(function (res) { if (res.error) console.warn("quiz save failed", res.error.message); });
+  // Which saved run this result belongs to. A retake carries it over from the run it started
+  // from and updates that row, so the account page keeps one entry per quiz. A new quiz drops
+  // it, so the save adds a second row and the earlier one stays where it is.
+  var RESULT_KEY = "quizResultId";
+  function resultId() { try { return localStorage.getItem(RESULT_KEY); } catch (e) { return null; } }
+  function setResultId(id) {
+    try { if (id) localStorage.setItem(RESULT_KEY, id); else localStorage.removeItem(RESULT_KEY); } catch (e) { }
   }
+  var saveTried = false;
+  function saveResult(match) {
+    var u = W.user();
+    // A run opened from its saved row is already stored, and the page redraws on auth and on a
+    // language switch, so the save happens once per visit.
+    if (!u || openedRun || saveTried) return;
+    saveTried = true;
+    var scores = (match.all || []).slice(0, 20).map(function (r) { return { slug: r.car.slug, score: Math.round(r.percent * 10) / 10 }; });
+    var body = {
+      answers: answers,
+      top_car_slug: match.all && match.all.length ? match.all[0].car.slug : null, scores: scores
+    };
+    function insert() {
+      var row = { user_id: u.id, answers: body.answers, top_car_slug: body.top_car_slug, scores: body.scores };
+      W.db().from("quiz_results").insert(row).select("id").then(function (res) {
+        if (res.error) { console.warn("quiz save failed", res.error.message); return; }
+        var saved = res.data && res.data[0];
+        if (saved && saved.id) setResultId(saved.id);
+      }, function (err) { console.warn("quiz save failed", err && err.message); });
+    }
+    var id = resultId();
+    if (!id) { insert(); return; }
+    W.db().from("quiz_results").update(body).eq("id", id).eq("user_id", u.id).select("id").then(function (res) {
+      if (res.error) { console.warn("quiz retake save failed", res.error.message); insert(); return; }
+      if (!(res.data && res.data.length)) insert();
+    }, function (err) {
+      console.warn("quiz retake save failed", err && err.message);
+      insert();
+    });
+  }
+  // A saved run opened from the account page ("Re-open") is its own result, not whatever this
+  // browser last answered, so it is loaded from its row before anything is drawn.
   function render() {
-    answers = window.WWQ.readAnswers();
+    var wanted = W.queryParam ? W.queryParam("r") : null;
+    if (!wanted) { draw(); return; }
+    W.authReady().then(function (u) {
+      if (!u) { draw(); return; }
+      W.db().from("quiz_results").select("id,answers").eq("id", wanted).eq("user_id", u.id).limit(1).then(function (res) {
+        var row = res && res.data && res.data[0];
+        if (row && row.answers) {
+          openedRun = answers = row.answers;
+          try { localStorage.setItem("quizAnswers", JSON.stringify(answers)); } catch (e) { }
+          setResultId(row.id);
+        }
+        draw();
+      }, function () { draw(); });
+    }, function () { draw(); });
+  }
+  function draw() {
+    answers = openedRun || window.WWQ.readAnswers();
     if (!answers) {
       document.getElementById("sub").textContent = "";
       document.getElementById("output").innerHTML = '<div class="notice"><h2>' + W.t("res_no_answers_title") + "</h2><p>" + W.t("res_no_answers_lead") + "</p>" +

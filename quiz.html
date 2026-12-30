@@ -91,6 +91,18 @@ document.addEventListener("DOMContentLoaded", function () {
   var TOTAL = questions.length;
   var saved = null;
   try { saved = JSON.parse(localStorage.getItem("quizAnswers") || "null"); } catch (e) { saved = null; }
+  // Arriving from the results screen. Both buttons start at question one with empty answers;
+  // "new" also drops the row the previous run belonged to, so the next save is a separate
+  // result. A retake keeps that row and updates it instead of adding a second one.
+  var restart = W.queryParam ? W.queryParam("restart") : null;
+  if (restart === "retake" || restart === "new") {
+    saved = null;
+    try {
+      localStorage.removeItem("quizAnswers");
+      localStorage.removeItem("quizBudgetPicked");
+      if (restart === "new") localStorage.removeItem("quizResultId");
+    } catch (e) { }
+  }
   var step = 1;
   function update(i) {
     step = i;
