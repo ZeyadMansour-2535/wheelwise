@@ -245,7 +245,7 @@
     // GitHub Pages caches the HTML for ten minutes, so a visitor can sit on an old
     // build after a push. Compare the deployed build once per session and reload
     // once if it moved.
-    var BUILD = "20261231-040";
+    var BUILD = "20261231-050";
     function checkBuild() {
         try {
             // Once per session: a stored answer cannot go stale within a visit, and the
@@ -480,7 +480,7 @@
         if (sbLoading) return sbLoading;
         sbLoading = new Promise(function (resolve, reject) {
             var el = document.createElement("script");
-            var giveUp = setTimeout(function () { sbLoading = null; reject(new Error("Supabase library timed out.")); }, 15000);
+            var giveUp = setTimeout(function () { sbLoading = null; reject(new Error("Supabase library timed out.")); }, 8000);
             el.src = "vendor/supabase-js.js?v=" + BUILD;
             el.async = true;
             el.onload = function () {
@@ -570,8 +570,8 @@
                 if (!rows || !rows.length) throw new Error("empty static list");
                 try { sessionStorage.setItem(CARS_KEY, JSON.stringify({ at: Date.now(), rows: rows })); } catch (e) { }
                 return rows;
-            }), 10000, "car list")
-            .then(null, function () { return withTimeout(fetchCarsFromDb(), 15000, "car list from database"); });
+            }), 8000, "car list")
+            .then(null, function () { return withTimeout(fetchCarsFromDb(), 10000, "car list from database"); });
         carsInFlight = carsInFlight.then(function (rows) { carsInFlight = null; return rows; },
             function (err) { carsInFlight = null; throw err; });
         return carsInFlight;
@@ -705,10 +705,13 @@
                     delete car.car_images;
                     return { car: car, images: images };
                 });
-        }), 12000, "car detail").then(null, function () {
-            return withTimeout(fetchCar(slug), 12000, "car row").then(function (car) {
+        }), 8000, "car detail").then(null, function (err) {
+            // A refused embed is worth retrying the old way. A stall is not: the retry would
+            // open the same two queries on the same stuck connection and only add another wait.
+            if (/timed out/.test(String(err && err.message))) throw err;
+            return withTimeout(fetchCar(slug), 8000, "car row").then(function (car) {
                 if (!car) return { car: null, images: [] };
-                return withTimeout(fetchImages(car.id), 12000, "car photos").then(function (list) { return { car: car, images: list }; });
+                return withTimeout(fetchImages(car.id), 8000, "car photos").then(function (list) { return { car: car, images: list }; });
             });
         });
     }
@@ -720,7 +723,7 @@
         if (!slugs.length) return Promise.resolve([]);
         var key = slugs.slice().sort().join("|");
         if (slugInFlight[key]) return slugInFlight[key];
-        var p = withTimeout(fetchCarsBySlugsOnce(slugs), 15000, "compare cars");
+        var p = withTimeout(fetchCarsBySlugsOnce(slugs), 10000, "compare cars");
         slugInFlight[key] = p.then(function (rows) { delete slugInFlight[key]; return rows; },
             function (err) { delete slugInFlight[key]; throw err; });
         return slugInFlight[key];
