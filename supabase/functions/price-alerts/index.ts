@@ -1,17 +1,71 @@
-// Price alerts: one message per real price change, never two for the same change.
+// Price alerts: one message per real price change, per recipient, on every channel
+// that recipient has linked.
+//
+// This is the only sender. price-refresh calls it after a run that moved prices; it
+// does not send anything itself. That is deliberate: two senders was how one price
+// change could reach the same person twice.
+//
+// Who gets it: the account that asked for the alert, not an address copied off the
+// session at the time. The address is read from the account row (auth.users) and the
+// Telegram chat from telegram_links, so an account with only one of the two linked
+// gets only that one, and nothing is pinned to a fixed mailbox.
+//
+// Once only: claim_alert_change is the gate. It records (alert, change) in
+// price_alert_log, unique, and refuses a price the alert has already been told about,
+// so a retry, a second worker or a later run that re-reads the same move all send
+// nothing.
+//
 // Secrets: SMTP_USER, SMTP_PASS. Nothing secret is stored here.
 const SB = Deno.env.get("SUPABASE_URL")!;
 const KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const FROM = Deno.env.get("SMTP_USER") || "wheelwise.eg@gmail.com";
 const SITE = "https://wheelwise.weblet.tech";
 const H = { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" };
+
 async function rest(p: string, init: RequestInit = {}) {
   const r = await fetch(SB + "/rest/v1/" + p, { ...init, headers: { ...H, ...(init.headers || {}) } });
   const t = await r.text();
-  if (!r.ok) throw new Error(p + " " + r.status + " " + t);
+  if (!r.ok) throw new Error(p + " " + r.status + " " + t.slice(0, 200));
   return t ? JSON.parse(t) : null;
 }
 const egp = (v: number) => (v || 0).toLocaleString("en-US");
+
+type Recipient = {
+  alert_id: string;
+  user_id: string | null;
+  email: string | null;
+  chat_id: number | string | null;
+  car_id: string;
+  unsub_token: string;
+};
+
+// Every active alert with the account's own address and its linked chat.
+// The RPC is the source of truth; the table read is only a fallback for a database
+// that has not had the migration that adds it.
+async function recipients(): Promise<Recipient[]> {
+  try {
+    const rows = await rest("rpc/alert_recipients", { method: "POST", body: "{}" });
+    if (Array.isArray(rows)) {
+      return rows.map((r: any) => ({
+        alert_id: r.alert_id,
+        user_id: r.user_id || null,
+        email: r.email || null,
+        chat_id: r.chat_id ?? null,
+        car_id: r.car_id,
+        unsub_token: r.unsub_token,
+      }));
+    }
+  } catch (_) { /* fall through to the plain table read */ }
+  const rows = await rest("price_alerts?select=id,email,unsub_token,car_id,user_id&active=eq.true&limit=2000");
+  return (rows || []).map((a: any) => ({
+    alert_id: a.id,
+    user_id: a.user_id || null,
+    email: a.email || null,
+    chat_id: null,
+    car_id: a.car_id,
+    unsub_token: a.unsub_token,
+  }));
+}
 
 // Third channel: a browser notification, sent after the mail and the Telegram
 // message. send-push holds the VAPID keys; this function never sees the private
@@ -36,9 +90,9 @@ function pushStatus(p: any): string {
   return bits.join(" ");
 }
 
-// One notification per changed trim per run. An account subscription covers every
-// alert on that account; a browser with no account is told once about the trim it
-// asked about, and remembers the change it was told about so it is never told twice.
+// One browser notification per changed trim per run. An account subscription covers
+// every alert on that account; a browser with no account is told once about the trim
+// it asked about, and remembers the change it was told about so it is never told twice.
 async function pushForChange(c: any, shown: any, prev: number | null, changeId: string) {
   const ids: string[] = [];
   const anonIds: string[] = [];
@@ -73,7 +127,8 @@ async function pushForChange(c: any, shown: any, prev: number | null, changeId: 
   }
   return r;
 }
-function body(a: any, c: any, prev: number | null) {
+
+function body(a: Recipient, c: any, prev: number | null) {
   const name = [c.make, c.model, c.model_year, c.trim].filter(Boolean).join(" ");
   const url = SITE + "/car-" + c.slug + ".html";
   const unsub = SITE + "/alerts.html?unsub=" + a.unsub_token;
@@ -85,9 +140,11 @@ function body(a: any, c: any, prev: number | null) {
     '<p style="font-size:13px;color:#555">رسالة واحدة عن هذا التغيير، ولن تصلك رسالة ثانية عنه. لإيقاف التنبيه: <a href="' + unsub + '">أوقف تنبيه هذا الطراز</a>.</p>' +
     '<p style="font-size:13px;color:#555" lang="en" dir="ltr">One message about this change only. To stop: <a href="' + unsub + '">turn this alert off</a>.</p></div>';
 }
-// Only the scheduler may run this. The anon key is public, so a JWT alone proves nothing:
-// the caller must also send the shared secret. If the secret is not configured yet the
-// function keeps working, so deploying this can never stop the alerts by itself.
+
+// Only the scheduler may run this. The anon key is public, so a JWT alone proves
+// nothing: the caller must also send the shared secret. If the secret is not
+// configured yet the function keeps working, so deploying this can never stop the
+// alerts by itself.
 const RUN_SECRET = Deno.env.get("WW_RUN_SECRET");
 
 Deno.serve(async (req) => {
@@ -100,7 +157,6 @@ Deno.serve(async (req) => {
     return Response.json({ ok: false, error: String(e && (e.stack || e.message || e)) }, { status: 200 });
   }
 });
-
 
 // Minimal SMTP over TLS using Deno's own socket, so the function depends on no
 // external mail library and cannot fail at boot on an import.
@@ -170,8 +226,9 @@ async function smtpSend(to: string, subject: string, html: string, messageId: st
   }
 }
 
-// Telegram: the same alert, for accounts that linked the bot. Email always goes,
-// this is additional. A failure here never stops the mail.
+// Telegram: the same alert, for accounts that linked the bot. Email and Telegram are
+// two channels of one notification, not two notifications: each recipient gets the
+// ones they linked, once each.
 async function botToken(): Promise<string> {
   // The database is the source of truth; the environment is only a fallback, so a
   // stale secret can never shadow the row that is actually maintained.
@@ -204,13 +261,6 @@ async function tgSend(chat: number, text: string): Promise<TgResult> {
     return { ok: false, status: -1, body: String(e && (e.message || e)).split(BOT).join("[token]").slice(0, 400), messageId: null, tokenLen: BOT.length };
   }
 }
-async function tgChatFor(userId: string): Promise<number | null> {
-  try {
-    const rows = await rest("telegram_links?select=chat_id,active&user_id=eq." + userId + "&active=eq.true&limit=1");
-    const row = (rows || [])[0];
-    return row && row.chat_id ? Number(row.chat_id) : null;
-  } catch (_) { return null; }
-}
 function tgText(c: any, prev: number | null): string {
   const name = [c.make, c.model, c.model_year].filter(Boolean).join(" ");
   const from = prev === null ? "" : " من " + egp(prev) + " جنيه";
@@ -219,15 +269,17 @@ function tgText(c: any, prev: number | null): string {
 }
 
 async function run() {
-  const alerts = await rest("price_alerts?select=id,email,unsub_token,car_id,user_id&active=eq.true&limit=2000");
-  if (!alerts || !alerts.length) return Response.json({ ok: true, sent: 0, checked: 0 });
-  const ids = [...new Set(alerts.map((a: any) => a.car_id))];
+  const list = await recipients();
+  if (!list.length) return Response.json({ ok: true, sent: 0, checked: 0 });
+  const ids = [...new Set(list.map((a) => a.car_id))];
   const cars = await rest("cars?select=id,slug,make,model,model_year,trim,price_egp,price_checked_on,price_history,price_source_name&id=in.(" + ids.join(",") + ")");
   const by: Record<string, any> = {};
   (cars || []).forEach((c: any) => { by[c.id] = c; });
-  let sent = 0, skipped = 0, failed = 0, lastErr = "";
+  let sent = 0, skipped = 0, failed = 0, noChannel = 0, lastErr = "";
   const pushed = new Set<string>();
-  for (const a of alerts) {
+  const today = new Date().toISOString().slice(0, 10);
+
+  for (const a of list) {
     const c = by[a.car_id];
     if (!c) { skipped++; continue; }
     // price_history holds the prices the car has LEFT, newest last: price-refresh
@@ -239,50 +291,73 @@ async function run() {
     const cur = Number(c.price_egp);
     if (!prev || prev === cur) { skipped++; continue; }
     const shown = { ...c, price_egp: cur };
-    const changeId = c.id + ":" + (c.price_checked_on || "") + ":" + cur;
+    const changeId = c.id + ":" + (c.price_checked_on || today) + ":" + cur;
+
+    // Nothing goes out for a recipient with no channel to send on.
+    const chat = a.chat_id === null || a.chat_id === undefined ? null : Number(a.chat_id);
+    if (!a.email && !chat) { noChannel++; continue; }
+
+    // The gate: one row per (alert, change), and never the same price twice for the
+    // same alert. Everything below only runs for the caller that won the claim.
     let claimed = false;
-    try { claimed = (await rest("rpc/claim_alert_change", { method: "POST", body: JSON.stringify({ p_alert_id: a.id, p_change_id: changeId }) })) === true; } catch (_) { failed++; continue; }
-    if (!claimed) { skipped++; continue; }
     try {
-      // A Message-ID we choose, so the row in our log and the message in the inbox
-      // can be tied together afterwards.
-      const msgId = "<alert." + changeId.replace(/[^A-Za-z0-9]+/g, "-") + "@wheelwise.weblet.tech>";
-      const accepted = await smtpSend(a.email, "\u062a\u063a\u064a\u0651\u0631 \u0633\u0639\u0631 " + [c.make, c.model, c.model_year].filter(Boolean).join(" ") + " - WheelWise", body(a, shown, prev), msgId);
+      claimed = (await rest("rpc/claim_alert_change", {
+        method: "POST",
+        body: JSON.stringify({ p_alert_id: a.alert_id, p_change_id: changeId, p_price: cur }),
+      })) === true;
+    } catch (_) { failed++; continue; }
+    if (!claimed) { skipped++; continue; }
+
+    const msgId = "<alert." + changeId.replace(/[^A-Za-z0-9]+/g, "-") + "@wheelwise.weblet.tech>";
+    let mailOk = false;
+    if (a.email) {
       try {
-        await rest("price_alert_log?alert_id=eq." + a.id + "&change_id=eq." + encodeURIComponent(changeId), {
-          method: "PATCH",
-          headers: { Prefer: "return=minimal" },
-          body: JSON.stringify({ smtp_id: msgId + " | " + accepted }),
-        });
-      } catch (_) { /* the mail is out; a failed note must not fail the send */ }
-      sent++;
-      if (a.user_id) {
-        const chat = await tgChatFor(a.user_id);
-        let tg: TgResult = { ok: false, status: 0, body: chat ? "" : "no linked telegram chat for this user", messageId: null, tokenLen: 0 };
-        if (chat) { try { tg = await tgSend(chat, tgText(shown, prev)); } catch (e) { tg = { ok: false, status: -1, body: String(e).slice(0, 200), messageId: null, tokenLen: 0 }; } }
+        const accepted = await smtpSend(
+          a.email,
+          "تغيّر سعر " + [c.make, c.model, c.model_year].filter(Boolean).join(" ") + " - WheelWise",
+          body(a, shown, prev),
+          msgId,
+        );
+        mailOk = true;
         try {
-          await rest("price_alert_log?alert_id=eq." + a.id + "&change_id=eq." + encodeURIComponent(changeId), {
+          await rest("price_alert_log?alert_id=eq." + a.alert_id + "&change_id=eq." + encodeURIComponent(changeId), {
             method: "PATCH",
             headers: { Prefer: "return=minimal" },
-            body: JSON.stringify({ tg_status: tg.status, tg_body: tg.body, tg_message_id: tg.messageId }),
+            body: JSON.stringify({ smtp_id: msgId + " | " + accepted }),
           });
         } catch (_) { /* the mail is out; a failed note must not fail the send */ }
-      }
-      // Push last, once per trim. A browser that is gone is pruned inside
-      // send-push; a failure here must not undo the mail that is already out.
-      if (!pushed.has(c.id)) {
-        pushed.add(c.id);
-        try {
-          const p = await pushForChange(c, shown, prev, changeId);
-          await rest("price_alert_log?change_id=eq." + encodeURIComponent(changeId), {
-            method: "PATCH",
-            headers: { Prefer: "return=minimal" },
-            body: JSON.stringify({ push_status: pushStatus(p), push_message_id: changeId }),
-          });
-        } catch (_) { /* mail and Telegram already went out */ }
-      }
-    } catch (e) { failed++; lastErr = String(e && (e.message || e)); }
+      } catch (e) { failed++; lastErr = "mail: " + String(e && (e.message || e)).slice(0, 160); }
+    }
+
+    let tg: TgResult = { ok: false, status: 0, body: chat ? "" : "no telegram linked on this account", messageId: null, tokenLen: 0 };
+    if (chat) {
+      try { tg = await tgSend(chat, tgText(shown, prev)); } catch (e) { tg = { ok: false, status: -1, body: String(e).slice(0, 200), messageId: null, tokenLen: 0 }; }
+    }
+    try {
+      await rest("price_alert_log?alert_id=eq." + a.alert_id + "&change_id=eq." + encodeURIComponent(changeId), {
+        method: "PATCH",
+        headers: { Prefer: "return=minimal" },
+        body: JSON.stringify({ tg_status: tg.status, tg_body: tg.body, tg_message_id: tg.messageId }),
+      });
+    } catch (_) { /* the mail is out; a failed note must not fail the send */ }
+
+    if (mailOk || tg.ok) sent++;
+
+    // Push last, once per trim. A browser that is gone is pruned inside send-push; a
+    // failure here must not undo the mail that is already out.
+    if (!pushed.has(c.id)) {
+      pushed.add(c.id);
+      try {
+        const p = await pushForChange(c, shown, prev, changeId);
+        await rest("price_alert_log?change_id=eq." + encodeURIComponent(changeId), {
+          method: "PATCH",
+          headers: { Prefer: "return=minimal" },
+          body: JSON.stringify({ push_status: pushStatus(p), push_message_id: changeId }),
+        });
+      } catch (_) { /* mail and Telegram already went out */ }
+    }
   }
+
   // A browser with no account watches a trim nobody may have an account alert on.
   // Those trims are checked here, so the promise made on the page still holds.
   try {
@@ -291,14 +366,12 @@ async function run() {
     if (extraIds.length) {
       const extraCars = await rest("cars?select=id,slug,make,model,model_year,price_egp,price_checked_on,price_history&id=in.(" + extraIds.join(",") + ")");
       for (const c of extraCars || []) {
-        // Same reading as the account alerts: the history's last entry is the price
-        // the car left, the car's own column is the price now.
         const hist = Array.isArray(c.price_history) ? c.price_history : [];
         if (!hist.length) continue;
         const prev = Number(hist[hist.length - 1].price);
         const now = Number(c.price_egp);
         if (!prev || prev === now) continue;
-        const changeId = c.id + ":" + (c.price_checked_on || "") + ":" + now;
+        const changeId = c.id + ":" + (c.price_checked_on || today) + ":" + now;
         const p = await pushForChange({ ...c, price_egp: now }, { price_egp: now }, prev, changeId);
         try {
           await rest("price_alert_log?change_id=eq." + encodeURIComponent(changeId), {
@@ -310,5 +383,6 @@ async function run() {
       }
     }
   } catch (_) { /* an extra pass must never fail the run */ }
-  return Response.json({ ok: true, sent, skipped, failed, lastErr });
+
+  return Response.json({ ok: true, sent, skipped, failed, noChannel, lastErr });
 }

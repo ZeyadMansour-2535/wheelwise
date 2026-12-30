@@ -3,7 +3,7 @@
 const SB = Deno.env.get("SUPABASE_URL")!;
 const KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const FROM = Deno.env.get("SMTP_USER") || "wheelwise.eg@gmail.com";
-const TO = "wheelwise.eg@gmail.com";
+const TO_FALLBACK = "wheelwise.eg@gmail.com";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -15,7 +15,7 @@ function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 }
 
-async function smtpSend(subject: string, text: string) {
+async function smtpSend(to: string, subject: string, text: string) {
   const user = FROM;
   const pass = Deno.env.get("SMTP_PASS");
   if (!pass) return "no smtp password";
@@ -47,11 +47,11 @@ async function smtpSend(subject: string, text: string) {
   const auth = await say(btoa(pass));
   if (!/^235/.test(auth)) { try { conn.close(); } catch (_) { } return "auth failed: " + auth.slice(0, 60); }
   await say("MAIL FROM:<" + user + ">");
-  await say("RCPT TO:<" + TO + ">");
+  await say("RCPT TO:<" + to + ">");
   await say("DATA");
   const body = [
     "From: WheelWise <" + user + ">",
-    "To: " + TO,
+    "To: " + to,
     "Subject: =?UTF-8?B?" + btoa(unescape(encodeURIComponent(subject))) + "?=",
     "MIME-Version: 1.0",
     "Content-Type: text/plain; charset=UTF-8",
@@ -64,6 +64,46 @@ async function smtpSend(subject: string, text: string) {
   await say("QUIT");
   try { conn.close(); } catch (_) { }
   return /^250/.test(done) ? "ok" : "send failed: " + done.slice(0, 60);
+}
+
+// Who hears about a review: the site owner, on the channels that account linked.
+// The address comes from the account row, never from a fixed mailbox, so the review
+// does not sit in an inbox nobody reads.
+async function ownerTargets(): Promise<{ email: string; chat: number | null }> {
+  try {
+    const r = await fetch(SB + "/rest/v1/rpc/owner_recipient", {
+      method: "POST",
+      headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" },
+      body: "{}",
+    });
+    if (r.ok) {
+      const rows = await r.json();
+      const row = Array.isArray(rows) ? rows[0] : rows;
+      if (row && row.email) return { email: String(row.email), chat: row.chat_id ? Number(row.chat_id) : null };
+    }
+  } catch (_) { /* fall through to the site inbox */ }
+  return { email: TO_FALLBACK, chat: null };
+}
+
+// The same review on Telegram, for an owner who linked the bot. A failure here never
+// stops the mail, and the mail never stops this.
+async function tgNotify(chat: number, text: string): Promise<string> {
+  try {
+    const tr = await fetch(SB + "/rest/v1/rpc/tg_bot_token", {
+      method: "POST",
+      headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" },
+      body: "{}",
+    });
+    const BOT = tr.ok ? String(await tr.json()).trim() : "";
+    if (!BOT) return "no bot token";
+    const r = await fetch("https://api.telegram.org/bot" + BOT + "/sendMessage", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chat_id: chat, text, disable_web_page_preview: true }),
+    });
+    const raw = await r.text();
+    return (r.ok ? "ok " : "failed ") + raw.split(BOT).join("[token]").slice(0, 120);
+  } catch (e) { return "error: " + String(e).slice(0, 80); }
 }
 
 // Trial feedback is open to anyone, so it needs a brake: a short per-IP window and a
@@ -134,7 +174,10 @@ Deno.serve(async (req) => {
   if (!ins.ok) return json({ error: "could not store the review" }, 500);
 
   const text = "Name: " + name + "\nEmail: " + (row.email || "-") + "\nPage: " + row.page + "\nWhen: " + new Date().toISOString() + "\n\n" + message;
+  const owner = await ownerTargets();
   let mail = "skipped";
-  try { mail = await smtpSend("WheelWise review from " + name, text); } catch (e) { mail = "error: " + String(e).slice(0, 80); }
-  return json({ ok: true, mail });
+  try { mail = await smtpSend(owner.email, "WheelWise review from " + name, text); } catch (e) { mail = "error: " + String(e).slice(0, 80); }
+  let tg = "skipped";
+  if (owner.chat) tg = await tgNotify(owner.chat, "تقييم جديد على WheelWise\n" + name + (row.email ? " · " + row.email : "") + "\n" + row.page + "\n\n" + message.slice(0, 900));
+  return json({ ok: true, mail, tg });
 });

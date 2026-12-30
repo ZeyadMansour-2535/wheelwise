@@ -238,14 +238,14 @@
 
     function applyThemeColor() {
         var m = document.querySelector('meta[name="theme-color"]');
-        if (m) m.setAttribute("content", currentTheme() === "light" ? "#F5F5F4" : "#08090A");
+        if (m) m.setAttribute("content", currentTheme() === "light" ? "#F3EFE8" : "#15171A");
     }
 
     /* ---------------- build check ---------------- */
     // GitHub Pages caches the HTML for ten minutes, so a visitor can sit on an old
     // build after a push. Compare the deployed build once per session and reload
     // once if it moved.
-    var BUILD = "20261227-022";
+    var BUILD = "20261230-100";
     function checkBuild() {
         try {
             // Once per session: a stored answer cannot go stale within a visit, and the
@@ -381,6 +381,15 @@
         if (b) b.remove();
     }
 
+    // The WheelWise mark: rim, W, copper hub. One geometry for the site, the favicon,
+    // the app icon and the profile image, so the wheel is the same wheel everywhere.
+    var MARK_PATHS = '<circle cx="50" cy="50" r="39" fill="none" stroke="currentColor" stroke-width="9"/>' +
+        '<path d="M21 27 L38 66 L50 51 L62 66 L79 27" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<circle cx="50" cy="50" r="8.4" fill="var(--copper)"/>';
+    function markSvg(size) {
+        return '<svg class="mark" width="' + size + '" height="' + size + '" viewBox="0 0 100 100" aria-hidden="true" focusable="false">' + MARK_PATHS + '</svg>';
+    }
+
     function renderChrome() {
         applyThemeColor();
         var top = document.getElementById("chrome-top");
@@ -392,8 +401,8 @@
             top.innerHTML =
                 '<header class="nav">' +
                 '<div class="wrap nav-inner">' +
-                '<a class="brand" href="./">' +
-                '<span class="monogram">WW</span>' +
+                '<a class="brand" href="./" aria-label="WheelWise">' +
+                markSvg(28) +
                 '<span class="wordmark">WheelWise</span>' +
                 '</a>' +
                 (showTrialUi() ? '<span class="trial-badge">' + t("trial_badge") + '</span>' : '') +
@@ -427,7 +436,7 @@
                 '<footer class="footer"><div class="wrap">' +
                 '<div class="footer-grid">' +
                 '<div class="footer-brand">' +
-                '<div class="brand"><span class="monogram">WW</span><span class="wordmark">WheelWise</span></div>' +
+                '<div class="brand">' + markSvg(26) + '<span class="wordmark">WheelWise</span></div>' +
                 "<p>" + t("footer_blurb") + "</p></div>" +
                 "<div><h4>" + t("footer_explore") + "</h4><ul>" +
                 navItems().slice(0, 4).map(function (n) { return '<li><a href="' + n.href + '">' + t(n.key) + "</a></li>"; }).join("") +
@@ -505,6 +514,13 @@
         return client;
     }
 
+    // A page that draws data before any interaction still needs the library, and it used to
+    // throw while the SDK was still arriving, leaving a first-time visitor on "loading".
+    // Every data call now waits for it first.
+    function withDb(fn) {
+        return loadSupabase().then(function () { return fn(db()); });
+    }
+
     // Only the columns a list view needs: the table carries long text fields we do not use here.
     var LIST_COLS = "id,slug,make,model,model_year,trim,price_egp,price_official_egp,price_market_egp,body_type,fuel_type,transmission,seats,image_path,use_cases,tech_level,budget_band,power_hp,summary,price_listing_status,price_source_name";
 
@@ -535,15 +551,17 @@
     }
 
     function fetchCarsFromDb() {
-        return db().from("cars").select(LIST_COLS).order("price_egp", { ascending: true })
-            .then(function (res) {
-                if (res.error) throw new Error(res.error.message);
-                var rows = res.data || [];
-                return attachHeroes(rows).then(function (withHeroes) {
-                    try { sessionStorage.setItem(CARS_KEY, JSON.stringify({ at: Date.now(), rows: withHeroes })); } catch (e) { }
-                    return withHeroes;
+        return withDb(function (c) {
+            return c.from("cars").select(LIST_COLS).order("price_egp", { ascending: true })
+                .then(function (res) {
+                    if (res.error) throw new Error(res.error.message);
+                    var rows = res.data || [];
+                    return attachHeroes(rows).then(function (withHeroes) {
+                        try { sessionStorage.setItem(CARS_KEY, JSON.stringify({ at: Date.now(), rows: withHeroes })); } catch (e) { }
+                        return withHeroes;
+                    });
                 });
-            });
+        });
     }
 
     // The importer stores each car's photos in car_images (position 1 is the source's hero shot).
@@ -589,7 +607,7 @@
 
     function fetchImages(carId) {
         if (!carId) return Promise.resolve([]);
-        return db().from("car_images").select("public_url,storage_path,position,width,height,credit_text,credit_license,credit_license_url,source_url").eq("car_id", carId).eq("hidden", false).order("position", { ascending: true })
+        return withDb(function (c) { return c.from("car_images").select("public_url,storage_path,position,width,height,credit_text,credit_license,credit_license_url,source_url").eq("car_id", carId).eq("hidden", false).order("position", { ascending: true })
             .then(function (res) {
                 if (res.error) return [];
                 return (res.data || []).filter(function (r) { return r.public_url || r.storage_path; })
@@ -602,7 +620,7 @@
                             sourceUrl: r.source_url || ""
                         };
                     });
-            }).catch(function () { return []; });
+            }).catch(function () { return []; }); });
     }
 
     function sourceUrl(car) {
@@ -610,24 +628,28 @@
     }
 
     function fetchCar(slug) {
-        return db().from("cars").select("*").eq("slug", slug).limit(1)
-            .then(function (res) {
-                if (res.error) throw new Error(res.error.message);
-                return (res.data && res.data[0]) || null;
-            });
+        return withDb(function (c) {
+            return c.from("cars").select("*").eq("slug", slug).limit(1)
+                .then(function (res) {
+                    if (res.error) throw new Error(res.error.message);
+                    return (res.data && res.data[0]) || null;
+                });
+        });
     }
 
     function fetchCarsBySlugs(slugs) {
         if (!slugs.length) return Promise.resolve([]);
-        return db().from("cars").select(LIST_COLS).in("slug", slugs)
-            .then(function (res) {
-                if (res.error) throw new Error(res.error.message);
-                var rows = res.data || [];
-                return slugs.map(function (s) { return rows.filter(function (r) { return r.slug === s; })[0]; }).filter(Boolean);
-            })
-            // The compare table shows a photo per car, so it needs the same storage link
-            // the browse list gets. Without this every compared car showed "no photo".
-            .then(function (rows) { return attachHeroes(rows); });
+        return withDb(function (c) {
+            return c.from("cars").select(LIST_COLS).in("slug", slugs)
+                .then(function (res) {
+                    if (res.error) throw new Error(res.error.message);
+                    var rows = res.data || [];
+                    return slugs.map(function (s) { return rows.filter(function (r) { return r.slug === s; })[0]; }).filter(Boolean);
+                })
+                // The compare table shows a photo per car, so it needs the same storage link
+                // the browse list gets. Without this every compared car showed "no photo".
+                .then(function (rows) { return attachHeroes(rows); });
+        });
     }
 
     // Load the Supabase library only when there is a reason to: a stored session, a page whose
@@ -894,31 +916,71 @@
     function compareCount() { return compareList().length; }
     function compareHas(slug) { return compareList().indexOf(slug) >= 0; }
 
+    // The browser's list is the truth for the compare; the account copy is a mirror of it.
+    // Every change bumps cmpRev, so a sync that read the list before the change can tell it
+    // is stale and never write its old copy back over the new one.
+    var cmpRev = 0;
+
+    // Every compare write goes through one queue, so a clear always runs after an insert
+    // that was already on its way instead of racing it.
+    var cmpQueue = Promise.resolve();
+    function cmpWrite(fn) { cmpQueue = cmpQueue.then(fn, fn); return cmpQueue; }
+
+    // A clear has to survive a refresh even when the account delete is slow, lost or
+    // refused. The marker is the epoch of a clear whose delete is not confirmed yet: while
+    // it is set the account copy is never written back into this browser, and it is dropped
+    // only when a select proves the account really is empty.
+    var CMP_CLEARED = "ww-cmp-cleared";
+    function cmpMarker() {
+        try { return Number(localStorage.getItem(CMP_CLEARED) || 0) || 0; } catch (e) { return 0; }
+    }
+    function setCmpMarker(v) {
+        try { if (v) localStorage.setItem(CMP_CLEARED, String(v)); else localStorage.removeItem(CMP_CLEARED); } catch (e) { }
+    }
+
     function compareToggle(slug) {
         var list = compareList();
         var i = list.indexOf(slug);
-        if (i >= 0) {
-            list.splice(i, 1);
-            if (state.user) db().from("compare_items").delete().eq("user_id", state.user.id).eq("car_slug", slug).then(function () { });
-        } else {
+        var add = i < 0;
+        if (!add) list.splice(i, 1);
+        else {
             if (list.length >= 3) return { ok: false, full: true };
             list.push(slug);
-            if (state.user) db().from("compare_items").insert({ user_id: state.user.id, car_slug: slug }).then(function () { });
         }
+        cmpRev++;
         writeList(COMPARE_KEY, list);
         renderChrome();
-        return { ok: true, added: i < 0, count: list.length };
+        if (state.user) {
+            var uid = state.user.id;
+            cmpWrite(function () {
+                if (add) return db().from("compare_items").insert({ user_id: uid, car_slug: slug }).then(function () { }, function () { });
+                return db().from("compare_items").delete().eq("user_id", uid).eq("car_slug", slug).then(function () { }, function () { });
+            });
+        }
+        return { ok: true, added: add, count: list.length };
     }
 
-    // A clear has to survive a refresh: the account copy is deleted, and a marker keeps
-    // the next page load from reading the old list back out of the database.
-    var CMP_CLEARED = "ww-cmp-cleared";
     function compareClear() {
+        cmpRev++;
         writeList(COMPARE_KEY, []);
-        try { localStorage.setItem(CMP_CLEARED, String(Date.now())); } catch (e) { }
+        setCmpMarker(Date.now());
         renderChrome();
         if (!state.user) return Promise.resolve();
-        return db().from("compare_items").delete().eq("user_id", state.user.id).then(function () { }, function () { });
+        var uid = state.user.id;
+        return cmpWrite(function () {
+            function empty() { return db().from("compare_items").select("car_slug").eq("user_id", uid); }
+            return db().from("compare_items").delete().eq("user_id", uid).then(empty, function () { return null; })
+                .then(function (res) {
+                    if (!res || res.error) return;                       // delete failed: keep the marker for the next load
+                    if (!((res.data || []).length)) { setCmpMarker(0); return; }
+                    // Something put a row back after the delete (an insert that was in flight).
+                    // Delete once more and confirm, rather than trusting the first answer.
+                    return db().from("compare_items").delete().eq("user_id", uid).then(empty, function () { return null; })
+                        .then(function (again) {
+                            if (again && !again.error && !((again.data || []).length)) setCmpMarker(0);
+                        });
+                });
+        });
     }
 
     function savedList() { return readList(SAVED_KEY); }
@@ -942,33 +1004,50 @@
     var syncHooks = [];
     function onSync(cb) { if (typeof cb === "function") syncHooks.push(cb); }
 
-    // Merge whatever this browser did while signed out into the account, then keep the account copy.
+    // Mirror this browser's list into the account, then keep the account copy - except where
+    // a clear is unconfirmed or the browser changed while the sync was in flight. In those two
+    // cases the browser's list wins, because it is the newer truth.
     function syncAccount() {
         if (!state.user) return Promise.resolve();
         var uid = state.user.id;
+        var rev = cmpRev;
         var localCmp = compareList(), localSaved = savedList();
-        var clearedAt = 0;
-        try { clearedAt = Number(localStorage.getItem(CMP_CLEARED) || 0); } catch (e) { }
-        var justCleared = clearedAt > 0 && (Date.now() - clearedAt) < 120000;
-        if (justCleared) localCmp = [];
+        var cleared = cmpMarker() > 0;
+
         var work = [];
-        // The delete on the compare page can be lost if the tab reloads; repeat it here so
-        // a cleared comparison cannot come back.
-        if (justCleared) work.push(db().from("compare_items").delete().eq("user_id", uid).then(function () { }, function () { }));
-        localCmp.forEach(function (s) { work.push(db().from("compare_items").insert({ user_id: uid, car_slug: s }).then(function () { })); });
-        localSaved.forEach(function (s) { work.push(db().from("saved_cars").insert({ user_id: uid, car_slug: s }).then(function () { })); });
-        return Promise.all(work).catch(function () { }).then(function () {
-            return Promise.all([
-                db().from("compare_items").select("car_slug").eq("user_id", uid),
-                db().from("saved_cars").select("car_slug").eq("user_id", uid)
-            ]);
-        }).then(function (res) {
-            if (res[0] && !res[0].error) {
-                var fromAccount = (res[0].data || []).map(function (r) { return r.car_slug; }).slice(0, 3);
-                if (justCleared && !fromAccount.length) { try { localStorage.removeItem(CMP_CLEARED); } catch (e) { } }
-                writeList(COMPARE_KEY, justCleared ? [] : fromAccount);
+        // Compare first and in order: when a clear left the account copy in doubt, the account
+        // rows go before the local list is mirrored in, so an old car cannot slip back between
+        // the two.
+        work.push(cmpWrite(function () {
+            var chain = cleared
+                ? db().from("compare_items").delete().eq("user_id", uid).then(function () { }, function () { })
+                : Promise.resolve();
+            return chain.then(function () {
+                if (rev !== cmpRev) return null;                       // the browser changed while we queued
+                return Promise.all(localCmp.map(function (s) {
+                    return db().from("compare_items").insert({ user_id: uid, car_slug: s }).then(function () { }, function () { });
+                }));
+            }).then(function () {
+                return db().from("compare_items").select("car_slug").eq("user_id", uid);
+            });
+        }));
+        localSaved.forEach(function (s) { work.push(db().from("saved_cars").insert({ user_id: uid, car_slug: s }).then(function () { }, function () { })); });
+        work.push(db().from("saved_cars").select("car_slug").eq("user_id", uid));
+
+        return Promise.all(work).catch(function () { }).then(function (res) {
+            var cmpRes = res[0], savedRes = res[res.length - 1];
+            if (cmpRes && !cmpRes.error && rev === cmpRev) {
+                var fromAccount = [];
+                (cmpRes.data || []).forEach(function (r) {
+                    if (r && r.car_slug && fromAccount.indexOf(r.car_slug) < 0 && fromAccount.length < 3) fromAccount.push(r.car_slug);
+                });
+                var same = fromAccount.length === localCmp.length && localCmp.every(function (s) { return fromAccount.indexOf(s) >= 0; });
+                if (same || !cmpMarker()) writeList(COMPARE_KEY, fromAccount);
+                // The account copy is now known: empty means the clear is done; equal means it
+                // is just a mirror. Either way the marker has nothing left to guard.
+                if (same) setCmpMarker(0);
             }
-            if (res[1] && !res[1].error) writeList(SAVED_KEY, (res[1].data || []).map(function (r) { return r.car_slug; }));
+            if (savedRes && !savedRes.error) writeList(SAVED_KEY, (savedRes.data || []).map(function (r) { return r.car_slug; }));
             renderChrome();
             for (var i = 0; i < syncHooks.length; i++) { try { syncHooks[i](); } catch (e) { } }
         }).catch(function () { });

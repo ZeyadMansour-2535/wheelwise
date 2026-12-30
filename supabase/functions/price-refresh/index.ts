@@ -747,49 +747,35 @@ async function smtpSend(to, subject, html) {
 
 // changes: [{ carId, oldPrice, newPrice }] for the cars this run actually wrote.
 async function sendPriceAlerts(changes, today, errors) {
+  // One sender only. price-alerts owns every channel (mail, Telegram, browser push)
+  // and the claim that makes a change go out exactly once, so this run does not send
+  // anything itself: it tells the sender what moved and records what it answered.
   const result = { sent: 0, skipped: 0, failed: 0 };
   if (!changes.length) return result;
-  const ids = [...new Set(changes.map((c) => c.carId))];
-  const alerts = await sb(
-    `/rest/v1/price_alerts?select=id,email,unsub_token,car_id&active=eq.true&car_id=in.(${ids.join(",")})&limit=2000`,
-  );
-  if (!alerts || !alerts.length) return result;
-  const cars = await sb(
-    `/rest/v1/cars?select=id,slug,make,model,model_year,trim,price_egp,price_checked_on,price_source_name&id=in.(${ids.join(",")})`,
-  );
-  const byId = new Map((cars || []).map((c) => [c.id, c]));
-  const changeByCar = new Map(changes.map((c) => [c.carId, c]));
-  for (const alert of alerts) {
-    const car = byId.get(alert.car_id);
-    const change = changeByCar.get(alert.car_id);
-    if (!car || !change || change.newPrice === change.oldPrice) {
-      result.skipped++;
-      continue;
-    }
-    const changeId = `${car.id}:${car.price_checked_on || today}:${car.price_egp}`;
-    let claimed = false;
-    try {
-      claimed = (await sb("/rest/v1/rpc/claim_alert_change", {
-        method: "POST",
-        body: JSON.stringify({ p_alert_id: alert.id, p_change_id: changeId }),
-      })) === true;
-    } catch (err) {
+  try {
+    const headers = { "Content-Type": "application/json" };
+    const secret = Deno.env.get("WW_RUN_SECRET") || "";
+    if (secret) headers["x-ww-run"] = secret;
+    const res = await fetch(`${supabaseEnv().url}/functions/v1/price-alerts`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ from: "price-refresh", moved: changes.length, day: today }),
+    });
+    const text = await res.text();
+    if (!res.ok) {
       result.failed++;
-      errors.push(`alert claim ${alert.id}: ${err.message}`);
-      continue;
-    }
-    if (!claimed) {
-      result.skipped++;
-      continue;
+      errors.push(`price-alerts ${res.status} ${text.slice(0, 160)}`);
+      return result;
     }
     try {
-      const subject = `تغيّر سعر ${[car.make, car.model, car.model_year].filter(Boolean).join(" ")} - WheelWise`;
-      await smtpSend(alert.email, subject, alertBody(alert, car, change.oldPrice));
-      result.sent++;
-    } catch (err) {
-      result.failed++;
-      errors.push(`alert send ${alert.id}: ${err.message}`);
-    }
+      const j = JSON.parse(text);
+      result.sent = Number(j.sent) || 0;
+      result.skipped = Number(j.skipped) || 0;
+      result.failed = Number(j.failed) || 0;
+    } catch (_) { /* the call went out; an unreadable body is not a failed send */ }
+  } catch (err) {
+    result.failed++;
+    errors.push(`price-alerts ${String((err && err.message) || err).slice(0, 160)}`);
   }
   return result;
 }

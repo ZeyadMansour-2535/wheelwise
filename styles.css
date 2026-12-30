@@ -1,37 +1,46 @@
 /* WheelWise – showroom design system */
 
 :root {
-    --bg: #08090A;
-    --bg-soft: #0C0D0F;
-    --card: #101113;
-    --card-2: #15171A;
-    --line: rgba(255, 255, 255, 0.09);
-    --text: #F4F4F5;
-    --muted: #9A9CA1;
-    --accent: #8B3A3A;
-    --accent-hover: #702E2E;
-    --accent-deep: #5A2C2C;
-    --accent-text: #C4746F;
-    --accent-soft: rgba(139, 58, 58, 0.18);
+    /* SLATE identity. Charcoal ground, slate action, one warm accent: the copper hub. */
+    --bg: #15171A;
+    --bg-soft: #101215;
+    --card: #1D2025;
+    --card-2: #22262C;
+    --line: rgba(255, 255, 255, 0.11);
+    --text: #EEF1F4;
+    --muted: #A3ABB5;
+    --accent: #A6B6C5;
+    --accent-hover: #BCC9D5;
+    --accent-deep: #8B9AA8;
+    --accent-text: #A6B6C5;
+    --accent-soft: rgba(166, 182, 197, 0.14);
+    --on-accent: #14181C;
+    --copper: #D09A4E;
+    --danger: #E09A94;
+    --ok: #7FBF95;
     --radius: 14px;
-    --font-display: "Inter Tight", "Inter", system-ui, sans-serif;
-    --font-body: "Inter", system-ui, sans-serif;
+    --font-display: "Manrope", "Inter Tight", system-ui, sans-serif;
+    --font-body: "Manrope", "Inter", system-ui, sans-serif;
 }
 
 /* light theme keeps the same structure, inverted ground */
 html[data-theme="light"] {
-    --bg: #F5F5F4;
-    --bg-soft: #EFEEEC;
-    --card: #FFFFFF;
-    --card-2: #FAFAF9;
-    --line: rgba(0, 0, 0, 0.10);
-    --text: #16171A;
-    --muted: #5C5F66;
-    --accent: #8B3A3A;
-    --accent-hover: #702E2E;
-    --accent-deep: #5A2C2C;
-    --accent-text: #8B3A3A;
-    --accent-soft: rgba(139, 58, 58, 0.12);
+    --bg: #F3EFE8;
+    --bg-soft: #EBE6DC;
+    --card: #FFFDF8;
+    --card-2: #F7F2E9;
+    --line: rgba(18, 23, 28, 0.13);
+    --text: #12171C;
+    --muted: #5A6470;
+    --accent: #37424E;
+    --accent-hover: #2A343E;
+    --accent-deep: #1F272F;
+    --accent-text: #37424E;
+    --accent-soft: rgba(55, 66, 78, 0.10);
+    --on-accent: #FBF8F2;
+    --copper: #B8792F;
+    --danger: #8C3B33;
+    --ok: #2F6B45;
 }
 
 * {
@@ -95,18 +104,15 @@ img {
     gap: 10px;
 }
 
-.monogram {
-    display: grid;
-    place-items: center;
-    width: 30px;
-    height: 30px;
-    border-radius: 8px;
-    background: var(--accent);
-    color: #FFFFFF;
-    font-family: var(--font-display);
-    font-weight: 600;
-    font-size: 13px;
-    letter-spacing: -0.02em;
+/* The WheelWise mark: rim, W, copper hub. Drawn in ink so it flips with the theme. */
+.mark {
+    display: block;
+    flex: 0 0 auto;
+    color: var(--text);
+}
+
+.brand .mark {
+    margin-inline-end: -2px;
 }
 
 .wordmark {
@@ -182,6 +188,9 @@ img {
     gap: 8px;
     padding: 12px 20px;
     border-radius: 9px;
+    /* A <button class="btn btn-ghost"> otherwise keeps the browser's grey button face,
+       which showed as a filled grey box in dark mode. */
+    background: transparent;
     border: 1px solid transparent;
     font-family: var(--font-body);
     font-size: 14px;
@@ -192,7 +201,7 @@ img {
 
 .btn-primary {
     background: var(--accent);
-    color: #FFFFFF;
+    color: var(--on-accent);
 }
 
 .btn-primary:hover {
@@ -709,13 +718,13 @@ form#carQuiz {
 #submitBtn {
     display: none;
     background: var(--accent);
-    color: #FFFFFF;
+    color: var(--on-accent);
     border-color: transparent;
     font-weight: 600;
 }
 
 #submitBtn:hover {
-    color: #FFFFFF;
+    color: var(--on-accent);
     background: var(--accent-hover);
 }
 
@@ -755,7 +764,7 @@ form#carQuiz {
     letter-spacing: 0.12em;
     text-transform: uppercase;
     background: var(--accent);
-    color: #FFFFFF;
+    color: var(--on-accent);
     font-weight: 600;
 }
 
@@ -1069,9 +1078,9 @@ label:focus-within {
     width: 100%;
     height: 100%;
     min-height: 150px;
-    background: linear-gradient(150deg, #1b1416 0%, #241a1c 55%, #171112 100%);
-    color: var(--accent-text, #C4746F);
-    border: 1px solid rgba(139, 58, 58, 0.35);
+    background: linear-gradient(150deg, var(--card-2) 0%, var(--card) 55%, var(--bg-soft) 100%);
+    color: var(--accent-text);
+    border: 1px solid var(--line);
     border-radius: inherit;
     text-align: center;
     padding: 12px;
@@ -1085,9 +1094,9 @@ label:focus-within {
 
 /* Car page: the other trims of the same model. */
 .trims-title { font-size: 1.05rem; margin: 28px 0 10px; }
-.trims-list { list-style: none; padding: 0; margin: 0 0 40px; border-top: 1px solid rgba(255,255,255,0.08); }
-.trims-list li { display: flex; gap: 14px; align-items: baseline; padding: 10px 2px; border-bottom: 1px solid rgba(255,255,255,0.08); }
-.trims-list li.current { color: var(--accent-text, #C4746F); }
+.trims-list { list-style: none; padding: 0; margin: 0 0 40px; border-top: 1px solid var(--line); }
+.trims-list li { display: flex; gap: 14px; align-items: baseline; padding: 10px 2px; border-bottom: 1px solid var(--line); }
+.trims-list li.current { color: var(--accent-text); }
 .trims-list a { color: inherit; text-decoration: none; font-weight: 600; }
 .trims-list a:hover { text-decoration: underline; }
 .trim-price { margin-left: auto; font-variant-numeric: tabular-nums; }
@@ -1105,9 +1114,9 @@ label:focus-within {
 }
 .compare-controls input,
 .compare-controls select {
-    background: #141013;
-    color: inherit;
-    border: 1px solid rgba(255,255,255,0.12);
+    background: var(--card-2);
+    color: var(--text);
+    border: 1px solid var(--line);
     border-radius: 10px;
     padding: 9px 12px;
     font: inherit;

@@ -11,22 +11,23 @@
 <meta property="og:title" content="Compare cars – WheelWise">
 <meta property="og:description" content="Two or three cars side by side: price, official list price, body, fuel, gearbox, seats, tech level and best use.">
 <meta property="og:url" content="https://wheelwise.weblet.tech/compare">
-<meta property="og:image" content="https://wheelwise.weblet.tech/img/renault-megane-2026.jpg">
-<meta property="og:image:width" content="1050">
-<meta property="og:image:height" content="607">
+<meta property="og:image" content="https://wheelwise.weblet.tech/img/og-wheelwise.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta property="og:locale" content="en_EG">
 <meta property="og:locale:alternate" content="ar_EG">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Compare cars – WheelWise">
 <meta name="twitter:description" content="Two or three cars side by side: price, official list price, body, fuel, gearbox, seats, tech level and best use.">
-<meta name="twitter:image" content="https://wheelwise.weblet.tech/img/renault-megane-2026.jpg">
-<meta name="theme-color" content="#08090A">
+<meta name="twitter:image" content="https://wheelwise.weblet.tech/img/og-wheelwise.png">
+<meta name="theme-color" content="#15171A">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261227-022">
-<link rel="stylesheet" href="ui.css?v=20261227-022">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=20261230-100">
+<link rel="stylesheet" href="ui.css?v=20261230-100">
 <script>
 try { var l = localStorage.getItem("ww-lang"); if (l !== "ar" && l !== "en") { l = "en"; }
 document.documentElement.setAttribute("lang", l); document.documentElement.setAttribute("dir", l === "ar" ? "rtl" : "ltr"); } catch (e) { }
@@ -52,13 +53,16 @@ gtag('config', 'G-FV39ZT3L50');
   <div id="output"><div class="loading">…</div></div>
 </main>
 <div id="chrome-bottom"></div>
-<script src="supabase-config.js?v=20261227-022"></script>
-<script src="i18n.js?v=20261227-022"></script>
+<script src="supabase-config.js?v=20261230-100"></script>
+<script src="i18n.js?v=20261230-100"></script>
 <script>window.WW_NEEDS_AUTH=1;</script>
-<script src="app.js?v=20261227-022"></script>
+<script src="app.js?v=20261230-100"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
   var W = window.WW;
+  // Kept outside render() so a language change or a late auth re-render does not
+  // collapse the rows the reader just opened.
+  var cmpExpanded = false;
   function render() {
     var slugs = W.compareList();
     var sub = document.getElementById("sub");
@@ -69,7 +73,11 @@ document.addEventListener("DOMContentLoaded", function () {
         '<a class="btn btn-primary" href="cars">' + W.t("home_cta_browse") + ' <span class="arrow">→</span></a></div>';
       return;
     }
+    var want = slugs.join("|");
     W.fetchCarsBySlugs(slugs).then(function (cars) {
+      // The list can change while the cars are loading (a clear, a removal). Painting then
+      // would put a table back on a screen that is already empty, so drop the stale answer.
+      if (W.compareList().join("|") !== want) return;
       sub.textContent = cars.length === 1 ? W.t("cmp_one_more") : W.t("cmp_ready", { cars: W.carsWord(cars.length) });
       var rows = [
         ["", function (c) { return '<div class="cmp-photo">' + W.photo(c, { small: true }) + '</div><div class="cmp-name">' + W.escapeHtml(W.title(c)) + '</div><div class="cmp-price">' + W.fmtEGP(c.price_egp) + "</div>"; }],
@@ -84,15 +92,75 @@ document.addEventListener("DOMContentLoaded", function () {
         [W.t("sp_year"), function (c) { return c.model_year; }],
         ["", function (c) { return '<a class="btn btn-ghost" href="car?slug=' + encodeURIComponent(c.slug) + '">' + W.t("cars_view") + "</a>"; }]
       ];
+      // The seven rows that decide a comparison are always shown; the rest sit behind one
+      // control that says how many it adds, so nothing is buried and nothing is clipped.
+      var DECISIVE = 7;
+      var extra = Math.max(0, rows.length - DECISIVE);
+      var expanded = cmpExpanded;
       var head = '<tr><th></th>' + cars.map(function (c) { return "<th>" + W.escapeHtml(W.shortTitle(c)) + "</th>"; }).join("") + "</tr>";
-      var body = rows.map(function (r) {
-        return "<tr><th>" + W.escapeHtml(r[0]) + "</th>" + cars.map(function (c) { return "<td>" + r[1](c) + "</td>"; }).join("") + "</tr>";
-      }).join("");
-      out.innerHTML = '<div class="cmp-scroll"><table class="cmp-table"><thead>' + head + "</thead><tbody>" + body + "</tbody></table></div>" +
-        '<div class="center" style="margin-bottom:40px"><button type="button" class="btn btn-ghost" id="clearCmp">' + W.t("cmp_clear") + "</button> " +
-        '<a class="btn btn-ghost" href="cars">' + W.t("cmp_add_more") + "</a></div>" +
-        '<p class="foot-note">' + W.t("cmp_note") + "</p>";
-      document.getElementById("clearCmp").addEventListener("click", function () { W.compareClear(); render(); });
+
+      function paint() {
+        var body = rows.map(function (r, i) {
+          var hidden = (i >= DECISIVE && !expanded) ? " hidden" : "";
+          return '<tr class="' + (i >= DECISIVE ? "cmp-extra" : "cmp-core") + '"' + hidden + '><th>' + W.escapeHtml(r[0]) + "</th>" +
+            cars.map(function (c) { return "<td>" + r[1](c) + "</td>"; }).join("") + "</tr>";
+        }).join("");
+        out.innerHTML =
+          '<div class="cmp-stage-wrap">' +
+            '<div class="cmp-stage" id="cmpStage" tabindex="0" role="region" aria-label="' + W.escapeHtml(W.t("cmp_title")) + '">' +
+              '<table class="cmp-table"><thead>' + head + "</thead><tbody>" + body + "</tbody></table>" +
+            "</div>" +
+            '<div class="cmp-fade" id="cmpFade" aria-hidden="true"></div>' +
+            '<div class="cmp-cue" id="cmpCue" aria-hidden="true">' + W.escapeHtml(W.t("cmp_scroll_hint")) + " ↓</div>" +
+          "</div>" +
+          (extra ? '<div class="cmp-more"><button type="button" class="pill-btn" id="cmpMore" aria-expanded="' + expanded + '">' +
+            W.escapeHtml(expanded ? W.t("cmp_fewer") : W.t("cmp_all_diffs", { n: extra })) + "</button></div>" : "") +
+          '<div class="cmp-foot"><div class="cmp-foot-inner">' +
+            '<button type="button" class="btn btn-ghost" id="clearCmp">' + W.t("cmp_clear") + "</button>" +
+            '<a class="btn btn-primary" href="cars">' + W.t("cmp_add_more") + "</a>" +
+          "</div></div>" +
+          '<p class="foot-note">' + W.t("cmp_note") + "</p>";
+        wire();
+      }
+
+      function updateCue() {
+        var st = document.getElementById("cmpStage");
+        if (!st) return;
+        var cue = document.getElementById("cmpCue"), fade = document.getElementById("cmpFade");
+        var scrollable = st.scrollHeight > st.clientHeight + 4;
+        var atBottom = st.scrollTop + st.clientHeight >= st.scrollHeight - 8;
+        var show = scrollable && !atBottom;
+        if (cue) cue.classList.toggle("show", show);
+        if (fade) fade.classList.toggle("show", show);
+      }
+
+      function wire() {
+        var st = document.getElementById("cmpStage");
+        var more = document.getElementById("cmpMore");
+        var clr = document.getElementById("clearCmp");
+        if (st) {
+          st.addEventListener("scroll", updateCue, { passive: true });
+          updateCue();
+          // Photos and fonts settle after first paint and change the scroll height,
+          // so re-check once the page and each image has loaded.
+          var imgs = st.querySelectorAll("img");
+          for (var k = 0; k < imgs.length; k++) imgs[k].addEventListener("load", updateCue);
+          setTimeout(updateCue, 400);
+        }
+        window.addEventListener("load", updateCue, { once: true });
+        if (more) more.addEventListener("click", function () {
+          var keep = st ? st.scrollTop : 0;
+          expanded = !expanded;
+          cmpExpanded = expanded;
+          paint();
+          var st2 = document.getElementById("cmpStage");
+          if (st2) { st2.scrollTop = keep; updateCue(); }
+        });
+        if (clr) clr.addEventListener("click", function () { W.compareClear(); render(); });
+        window.addEventListener("resize", updateCue);
+      }
+
+      paint();
     }).catch(function (err) {
       out.innerHTML = '<div class="notice"><h2>' + W.t("load_failed") + "</h2><p>" + W.escapeHtml(err.message) + "</p></div>";
     });
