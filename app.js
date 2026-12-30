@@ -245,7 +245,7 @@
     // GitHub Pages caches the HTML for ten minutes, so a visitor can sit on an old
     // build after a push. Compare the deployed build once per session and reload
     // once if it moved.
-    var BUILD = "20261231-030";
+    var BUILD = "20261231-040";
     function checkBuild() {
         try {
             // Once per session: a stored answer cannot go stale within a visit, and the
@@ -480,15 +480,17 @@
         if (sbLoading) return sbLoading;
         sbLoading = new Promise(function (resolve, reject) {
             var el = document.createElement("script");
+            var giveUp = setTimeout(function () { sbLoading = null; reject(new Error("Supabase library timed out.")); }, 15000);
             el.src = "vendor/supabase-js.js?v=" + BUILD;
             el.async = true;
             el.onload = function () {
+                clearTimeout(giveUp);
                 var queued = pendingAuthCbs.slice();
                 pendingAuthCbs.length = 0;
                 queued.forEach(function (cb) { try { attachAuth(cb); } catch (e) { } });
                 resolve();
             };
-            el.onerror = function () { sbLoading = null; reject(new Error("Supabase library failed to load.")); };
+            el.onerror = function () { clearTimeout(giveUp); sbLoading = null; reject(new Error("Supabase library failed to load.")); };
             document.head.appendChild(el);
         });
         return sbLoading;
@@ -522,6 +524,22 @@
         return loadSupabase().then(function () { return fn(db()); });
     }
 
+    // Nothing on the way to the first screen may wait forever. A request that never answers
+    // (a stalled connection, a dropped mobile session) used to leave the page on its loading
+    // mark with no error and no way out; every wait below now gives up and takes the next path.
+    function withTimeout(p, ms, label) {
+        return new Promise(function (resolve, reject) {
+            var done = false;
+            var t = setTimeout(function () {
+                if (done) return;
+                done = true;
+                reject(new Error((label || "request") + " timed out"));
+            }, ms);
+            p.then(function (v) { if (!done) { done = true; clearTimeout(t); resolve(v); } },
+                   function (e) { if (!done) { done = true; clearTimeout(t); reject(e); } });
+        });
+    }
+
     // Only the columns a list view needs: the table carries long text fields we do not use here.
     var LIST_COLS = "id,slug,make,model,model_year,trim,price_egp,price_official_egp,price_market_egp,body_type,fuel_type,transmission,seats,image_path,use_cases,tech_level,budget_band,power_hp,summary,price_listing_status,price_source_name";
 
@@ -546,14 +564,14 @@
         // The build writes the same rows to data/cars-list.json, so the page can render from
         // one cached file instead of a database query plus a dozen photo lookups. If that
         // file is missing or stale, the database path below still works exactly as before.
-        carsInFlight = fetch("data/cars-list.json?v=" + BUILD, { cache: "force-cache" })
+        carsInFlight = withTimeout(fetch("data/cars-list.json?v=" + BUILD, { cache: "force-cache" })
             .then(function (r) { if (!r.ok) throw new Error("no static list"); return r.json(); })
             .then(function (rows) {
                 if (!rows || !rows.length) throw new Error("empty static list");
                 try { sessionStorage.setItem(CARS_KEY, JSON.stringify({ at: Date.now(), rows: rows })); } catch (e) { }
                 return rows;
-            })
-            .then(null, function () { return fetchCarsFromDb(); });
+            }), 10000, "car list")
+            .then(null, function () { return withTimeout(fetchCarsFromDb(), 15000, "car list from database"); });
         carsInFlight = carsInFlight.then(function (rows) { carsInFlight = null; return rows; },
             function (err) { carsInFlight = null; throw err; });
         return carsInFlight;
@@ -675,7 +693,7 @@
     }
     function fetchCarWithImages(slug) {
         var embedded = "*,car_images(public_url,storage_path,position,width,height,credit_text,credit_license,credit_license_url,source_url,hidden)";
-        return withDb(function (c) {
+        return withTimeout(withDb(function (c) {
             return c.from("cars").select(embedded).eq("slug", slug).limit(1)
                 .then(function (res) {
                     if (res.error) throw new Error(res.error.message);
@@ -687,10 +705,10 @@
                     delete car.car_images;
                     return { car: car, images: images };
                 });
-        }).then(null, function () {
-            return fetchCar(slug).then(function (car) {
+        }), 12000, "car detail").then(null, function () {
+            return withTimeout(fetchCar(slug), 12000, "car row").then(function (car) {
                 if (!car) return { car: null, images: [] };
-                return fetchImages(car.id).then(function (list) { return { car: car, images: list }; });
+                return withTimeout(fetchImages(car.id), 12000, "car photos").then(function (list) { return { car: car, images: list }; });
             });
         });
     }
@@ -702,7 +720,7 @@
         if (!slugs.length) return Promise.resolve([]);
         var key = slugs.slice().sort().join("|");
         if (slugInFlight[key]) return slugInFlight[key];
-        var p = fetchCarsBySlugsOnce(slugs);
+        var p = withTimeout(fetchCarsBySlugsOnce(slugs), 15000, "compare cars");
         slugInFlight[key] = p.then(function (rows) { delete slugInFlight[key]; return rows; },
             function (err) { delete slugInFlight[key]; throw err; });
         return slugInFlight[key];
