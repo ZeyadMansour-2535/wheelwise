@@ -245,7 +245,7 @@
     // GitHub Pages caches the HTML for ten minutes, so a visitor can sit on an old
     // build after a push. Compare the deployed build once per session and reload
     // once if it moved.
-    var BUILD = "20261231-010";
+    var BUILD = "20261231-030";
     function checkBuild() {
         try {
             // Once per session: a stored answer cannot go stale within a visit, and the
@@ -281,22 +281,30 @@
         } catch (e) { return null; }
     }
     function countVisit() {
-        var v = visitorId();
-        if (!v) return;
-        // One small POST to the same function the library would call, so counting a visit no
-        // longer costs 223KB of library on a page nobody signed in to.
-        try {
-            fetch(window.WW_CONFIG.supabaseUrl + "/rest/v1/rpc/record_visit", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    apikey: window.WW_CONFIG.supabaseAnonKey,
-                    Authorization: "Bearer " + window.WW_CONFIG.supabaseAnonKey
-                },
-                body: JSON.stringify({ p_visitor: v }),
-                keepalive: true
-            }).then(function () { }, function () { });
-        } catch (e) { }
+        // The visit row is not part of the page, so it goes out after the page has loaded and
+        // the first screen has had the connection to itself. Its preflight and its round trip
+        // used to sit in the middle of the first paint.
+        var run = function () {
+            var v = visitorId();
+            if (!v) return;
+            // One small POST to the same function the library would call, so counting a visit no
+            // longer costs 223KB of library on a page nobody signed in to.
+            try {
+                fetch(window.WW_CONFIG.supabaseUrl + "/rest/v1/rpc/record_visit", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        apikey: window.WW_CONFIG.supabaseAnonKey,
+                        Authorization: "Bearer " + window.WW_CONFIG.supabaseAnonKey
+                    },
+                    body: JSON.stringify({ p_visitor: v }),
+                    keepalive: true
+                }).then(function () { }, function () { });
+            } catch (e) { }
+        };
+        var idle = function () { (window.requestIdleCallback || function (f) { setTimeout(f, 1); })(run, { timeout: 2000 }); };
+        if (document.readyState === "complete") idle();
+        else window.addEventListener("load", idle);
     }
 
     /* ---------------- site feedback ---------------- */
@@ -527,13 +535,18 @@
         } catch (e) { return null; }
     }
 
+    // A page can ask for the list more than once while the first answer is still on its way:
+    // the page script, the first paint after auth, and the auth change each call it. They all
+    // share one download now instead of fetching the same file three times in parallel.
+    var carsInFlight = null;
     function fetchCars() {
         var hit = cachedCars();
         if (hit) return Promise.resolve(hit);
+        if (carsInFlight) return carsInFlight;
         // The build writes the same rows to data/cars-list.json, so the page can render from
         // one cached file instead of a database query plus a dozen photo lookups. If that
         // file is missing or stale, the database path below still works exactly as before.
-        return fetch("data/cars-list.json?v=" + BUILD, { cache: "force-cache" })
+        carsInFlight = fetch("data/cars-list.json?v=" + BUILD, { cache: "force-cache" })
             .then(function (r) { if (!r.ok) throw new Error("no static list"); return r.json(); })
             .then(function (rows) {
                 if (!rows || !rows.length) throw new Error("empty static list");
@@ -541,6 +554,9 @@
                 return rows;
             })
             .then(null, function () { return fetchCarsFromDb(); });
+        carsInFlight = carsInFlight.then(function (rows) { carsInFlight = null; return rows; },
+            function (err) { carsInFlight = null; throw err; });
+        return carsInFlight;
     }
 
     function fetchCarsFromDb() {
@@ -563,9 +579,21 @@
     // be loaded, never that the cars have no photo.
     var photosUnavailable = false;
 
+    // The photo for a car does not change between two renders of the same page, so the first
+    // lookup is kept and the next pass costs nothing.
+    var heroCache = {};
     function attachHeroes(rows) {
-        var need = (rows || []).filter(function (r) { return r.id; }).map(function (r) { return r.id; });
-        if (!need.length) return Promise.resolve(rows);
+        var all = (rows || []).filter(function (r) { return r.id; }).map(function (r) { return r.id; });
+        if (!all.length) return Promise.resolve(rows);
+        var need = all.filter(function (id) { return !(id in heroCache); });
+        if (!need.length) {
+            rows.forEach(function (r) {
+                var h = heroCache[r.id];
+                if (h && h.url) r.hero_url = h.url;
+                if (h) r.photo_count = h.count;
+            });
+            return Promise.resolve(rows);
+        }
         // Ask in small batches: a single in(...) with every car id makes too long a URL.
         var batches = [];
         for (var i = 0; i < need.length; i += 80) batches.push(need.slice(i, i + 80));
@@ -589,9 +617,11 @@
                     count[r.car_id] = (count[r.car_id] || 0) + 1;
                 });
             });
+            need.forEach(function (id) { heroCache[id] = { url: map[id] || null, count: count[id] || 0 }; });
             rows.forEach(function (r) {
-                if (map[r.id]) r.hero_url = map[r.id];
-                r.photo_count = count[r.id] || 0;
+                var h = heroCache[r.id];
+                if (h && h.url) r.hero_url = h.url;
+                if (h) r.photo_count = h.count;
             });
             return rows;
         });
@@ -630,8 +660,54 @@
         });
     }
 
+    // The car page used to ask for the car, wait for the answer, then ask for its photos: two
+    // round trips in a row before anything was drawn. PostgREST can return the photos with the
+    // car in the same answer, so the page draws after one. If the embed is ever refused, the
+    // old two-step path runs instead and the page looks exactly the same.
+    function carImageFrom(r) {
+        return {
+            url: r.public_url || r.storage_path,
+            credit: r.credit_text || "",
+            license: r.credit_license || "",
+            licenseUrl: r.credit_license_url || "",
+            sourceUrl: r.source_url || ""
+        };
+    }
+    function fetchCarWithImages(slug) {
+        var embedded = "*,car_images(public_url,storage_path,position,width,height,credit_text,credit_license,credit_license_url,source_url,hidden)";
+        return withDb(function (c) {
+            return c.from("cars").select(embedded).eq("slug", slug).limit(1)
+                .then(function (res) {
+                    if (res.error) throw new Error(res.error.message);
+                    var car = (res.data && res.data[0]) || null;
+                    if (!car) return { car: null, images: [] };
+                    var rows = (car.car_images || []).filter(function (r) { return r.hidden === false && (r.public_url || r.storage_path); });
+                    rows.sort(function (a, b) { return (Number(a.position) || 0) - (Number(b.position) || 0); });
+                    var images = rows.map(carImageFrom);
+                    delete car.car_images;
+                    return { car: car, images: images };
+                });
+        }).then(null, function () {
+            return fetchCar(slug).then(function (car) {
+                if (!car) return { car: null, images: [] };
+                return fetchImages(car.id).then(function (list) { return { car: car, images: list }; });
+            });
+        });
+    }
+
+    // Same idea for the compare page: it renders on load, on auth and on an auth change, and
+    // each pass used to repeat the same two queries for the same cars.
+    var slugInFlight = {};
     function fetchCarsBySlugs(slugs) {
         if (!slugs.length) return Promise.resolve([]);
+        var key = slugs.slice().sort().join("|");
+        if (slugInFlight[key]) return slugInFlight[key];
+        var p = fetchCarsBySlugsOnce(slugs);
+        slugInFlight[key] = p.then(function (rows) { delete slugInFlight[key]; return rows; },
+            function (err) { delete slugInFlight[key]; throw err; });
+        return slugInFlight[key];
+    }
+    function fetchCarsBySlugsOnce(slugs) {
         return withDb(function (c) {
             return c.from("cars").select(LIST_COLS).in("slug", slugs)
                 .then(function (res) {
@@ -1266,7 +1342,7 @@
         title: title, shortTitle: shortTitle, photo: photo, photoFailed: photoFailed, silhouette: silhouette, groupModels: groupModels,
         priceRange: priceRange, listPriceLine: listPriceLine, bandLabel: bandLabel,
         bodyLabel: bodyLabel, isCrossover: isCrossover, fuelLabel: fuelLabel, gearboxLabel: gearboxLabel, usesLabel: usesLabel,
-        db: db, fetchCars: fetchCars, fetchCar: fetchCar, fetchCarsBySlugs: fetchCarsBySlugs, fetchImages: fetchImages, sourceUrl: sourceUrl,
+        db: db, fetchCars: fetchCars, fetchCar: fetchCar, fetchCarWithImages: fetchCarWithImages, fetchCarsBySlugs: fetchCarsBySlugs, fetchImages: fetchImages, sourceUrl: sourceUrl,
         authReady: authReady, signUp: signUp, signIn: signIn, signOut: signOut, resetPassword: resetPassword,
         normalizePhone: normalizePhone, googleEnabled: googleEnabled, signInWithGoogle: signInWithGoogle, displayNameOf: displayNameOf,
         nameParts: nameParts, avatarOf: avatarOf, updateProfile: updateProfile, uploadAvatar: uploadAvatar,
