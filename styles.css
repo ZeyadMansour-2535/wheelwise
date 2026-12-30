@@ -1045,6 +1045,15 @@ td .price-note {
         width: 32px;
         height: 32px;
     }
+}
+
+@media (max-width: 480px) {
+    /* Four controls plus the trial chip and the wordmark do not fit a 390px bar, and the
+       theme toggle was the thing pushed off the edge. The chip is the only one that is
+       information rather than a control, so it steps aside at this width. */
+    .trial-badge {
+        display: none;
+    }
 
     .nav-links {
         gap: 16px;
