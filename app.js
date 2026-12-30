@@ -245,7 +245,7 @@
     // GitHub Pages caches the HTML for ten minutes, so a visitor can sit on an old
     // build after a push. Compare the deployed build once per session and reload
     // once if it moved.
-    var BUILD = "20261230-230";
+    var BUILD = "20261231-010";
     function checkBuild() {
         try {
             // Once per session: a stored answer cannot go stale within a visit, and the
@@ -299,7 +299,7 @@
         } catch (e) { }
     }
 
-    /* ---------------- trial feedback ---------------- */
+    /* ---------------- site feedback ---------------- */
     var FB_KEY = "ww-fb-sent-at";
     var fbTimer = null;
     function fbSentRecently() {
@@ -405,7 +405,6 @@
                 markSvg(28) +
                 '<span class="wordmark">WheelWise</span>' +
                 '</a>' +
-                (showTrialUi() ? '<span class="trial-badge">' + t("trial_badge") + '</span>' : '') +
                 '<button class="menu-btn" type="button" id="menuBtn" aria-expanded="false" aria-controls="navLinks" aria-label="' + t("menu") + '">' +
                 '<span></span><span></span><span></span></button>' +
                 '<nav class="nav-links" id="navLinks">' +
@@ -488,8 +487,8 @@
     }
 
     // A Supabase session in localStorage means this browser is very likely signed in.
-    // Read it synchronously so the trial badge never flashes for the accounts that
-    // were here before the trial; authReady() then confirms or corrects it.
+    // Read it synchronously so the account chrome never flashes signed-out first;
+    // authReady() then confirms or corrects it.
     var LIKELY_SIGNED_IN = (function () {
         try {
             for (var i = 0; i < localStorage.length; i++) {
@@ -499,12 +498,6 @@
         } catch (e) { }
         return false;
     })();
-
-    function showTrialUi() {
-        if (state.user) return false;
-        if (LIKELY_SIGNED_IN && !state.authDone) return false;
-        return true;
-    }
 
     function db() {
         if (!client) {
