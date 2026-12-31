@@ -11,38 +11,33 @@
 <meta property="og:title" content="Your account – WheelWise">
 <meta property="og:description" content="Your email, your saved cars, your compare list and every quiz you have taken.">
 <meta property="og:url" content="https://wheelwise.weblet.tech/account">
-<meta property="og:image" content="https://wheelwise.weblet.tech/img/og-wheelwise.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
+<meta property="og:image" content="https://wheelwise.weblet.tech/img/renault-megane-2026.jpg">
+<meta property="og:image:width" content="1050">
+<meta property="og:image:height" content="607">
 <meta property="og:locale" content="en_EG">
 <meta property="og:locale:alternate" content="ar_EG">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Your account – WheelWise">
 <meta name="twitter:description" content="Your email, your saved cars, your compare list and every quiz you have taken.">
-<meta name="twitter:image" content="https://wheelwise.weblet.tech/img/og-wheelwise.png">
-<meta name="theme-color" content="#15171A">
+<meta name="twitter:image" content="https://wheelwise.weblet.tech/img/renault-megane-2026.jpg">
+<meta name="theme-color" content="#08090A">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-<link rel="stylesheet" href="fonts.css?v=20261231-050">
-<link rel="stylesheet" href="styles.css?v=20261231-050">
-<link rel="stylesheet" href="ui.css?v=20261231-050">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=20261227-022">
+<link rel="stylesheet" href="ui.css?v=20261227-022">
 <script>
 try { var l = localStorage.getItem("ww-lang"); if (l !== "ar" && l !== "en") { l = "en"; }
 document.documentElement.setAttribute("lang", l); document.documentElement.setAttribute("dir", l === "ar" ? "rtl" : "ltr"); } catch (e) { }
 try { var st = localStorage.getItem("ww-theme"), sys = (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) ? "light" : "dark"; document.documentElement.setAttribute("data-theme", (st === "light" || st === "dark") ? st : sys); } catch (e) { }
 </script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-FV39ZT3L50"></script>
 <script>
 window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
 gtag('js', new Date());
 gtag('config', 'G-FV39ZT3L50');
-/* The analytics library is 186KB, which is not what a visitor came for. It is fetched once
-   the page has loaded and gone quiet; everything it needs is already queued in dataLayer. */
-(function () {
-  function go() { var s = document.createElement("script"); s.async = true; s.src = "https://www.googletagmanager.com/gtag/js?id=G-FV39ZT3L50"; document.head.appendChild(s); }
-  function later() { (window.requestIdleCallback || function (f) { setTimeout(f, 1); })(go, { timeout: 2000 }); }
-  if (document.readyState === "complete") later(); else window.addEventListener("load", later);
-})();
 </script>
 </head>
 <body>
@@ -73,20 +68,7 @@ gtag('config', 'G-FV39ZT3L50');
       <p class="set-meta" id="profileMeta"></p>
     </div>
     <button type="button" class="set-edit" id="editBtn" aria-expanded="false" aria-controls="personal" data-i18n="acct_edit_details">Edit details</button>
-    <button type="button" class="btn btn-ghost" id="switchAcct" data-i18n="acct_switch" hidden>التبديل إلى الحساب الآخر</button>
-    <button type="button" class="btn btn-ghost" id="siteDetailsBtn" aria-expanded="false" aria-controls="siteDetails" data-i18n="sd_open" hidden>تفاصيل الموقع</button>
-    <section class="site-details" id="siteDetails" hidden>
-      <h2 class="sd-title" id="siteDetailsTitle" data-i18n="sd_title">تفاصيل الموقع</h2>
-      <div class="visit-stats" id="visitStats" hidden>
-        <div class="vs-cell"><span class="vs-num" id="vsVisitorsTotal">…</span><span class="vs-lbl" id="vsVisitorsTotalLbl"></span></div>
-        <div class="vs-cell"><span class="vs-num" id="vsVisitorsToday">…</span><span class="vs-lbl" id="vsVisitorsTodayLbl"></span></div>
-        <div class="vs-cell"><span class="vs-num" id="vsViewsTotal">…</span><span class="vs-lbl" id="vsViewsTotalLbl"></span></div>
-        <div class="vs-cell"><span class="vs-num" id="vsViewsToday">…</span><span class="vs-lbl" id="vsViewsTodayLbl"></span></div>
-      </div>
-      <a class="btn btn-ghost" id="adminLink" href="admin" data-i18n="admin_link" hidden>حسابات الموقع</a>
-      <h3 class="sd-sub" id="reviewsTitle" data-i18n="sd_reviews">المراجعات</h3>
-      <div id="reviewsList"></div>
-    </section>
+    <a class="btn btn-ghost" id="adminLink" href="admin" data-i18n="admin_link" hidden>حسابات الموقع</a>
     <button type="button" class="btn btn-ghost" id="tgLink" data-i18n="acct_tg_connect" hidden>ربط تلجرام</button>
     <p class="form-msg" id="tgMsg" role="status" hidden></p>
     <input type="file" id="photoInput" accept="image/jpeg,image/png,image/webp" hidden>
@@ -210,10 +192,10 @@ gtag('config', 'G-FV39ZT3L50');
 
 <div id="chrome-bottom"></div>
 
-<script src="supabase-config.js?v=20261231-050"></script>
-<script src="i18n.js?v=20261231-050"></script>
+<script src="supabase-config.js?v=20261227-022"></script>
+<script src="i18n.js?v=20261227-022"></script>
 <script>window.WW_NEEDS_AUTH=1;</script>
-<script src="app.js?v=20261231-050"></script>
+<script src="app.js?v=20261227-022"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
   var W = window.WW;
@@ -312,98 +294,6 @@ document.addEventListener("DOMContentLoaded", function () {
     // depend on the button.
     var OWNERS = ["66a55214-0c7c-4b92-9383-6959918b6480", "209126f5-fa1a-44d2-9f2d-2d22a398fe33"];
     if (adminLink) adminLink.hidden = OWNERS.indexOf(user.id) < 0;
-    // The other owner account, for the switch button. The switch itself is a server-side
-    // function that only these two ids can call; this only decides whether to draw the button.
-    var OTHER_OWNER = {
-      "66a55214-0c7c-4b92-9383-6959918b6480": "209126f5-fa1a-44d2-9f2d-2d22a398fe33",
-      "209126f5-fa1a-44d2-9f2d-2d22a398fe33": "66a55214-0c7c-4b92-9383-6959918b6480"
-    };
-    // The reviews list is drawn from a cached answer, so a language switch redraws it
-    // instead of leaving the words in the language they were fetched in.
-    var rvRows = null, rvFailed = false;
-    function renderReviews() {
-      var list = $("reviewsList");
-      if (!list) return;
-      if (rvFailed) { list.innerHTML = '<p class="muted">' + W.t("reviews_load_failed") + '</p>'; return; }
-      if (rvRows === null) { list.innerHTML = '<p class="muted">…</p>'; return; }
-      if (!rvRows.length) { list.innerHTML = '<p class="muted">' + W.t("reviews_none") + '</p>'; return; }
-      list.innerHTML = '<ul class="reviews-list">' + rvRows.map(function (x) {
-        var when = W.fmtDate(String(x.created_at).slice(0, 10));
-        return '<li><p class="rv-name">' + W.escapeHtml(x.name || (x.email || "—")) + '</p>' +
-          '<p class="rv-text">' + W.escapeHtml(x.message || "") + '</p>' +
-          '<p class="rv-when">' + W.escapeHtml(when) + ' · ' + W.escapeHtml(String(x.page || "")) + '</p></li>';
-      }).join("") + '</ul>';
-    }
-    var rv = $("siteDetailsBtn");
-    if (rv) {
-      rv.hidden = OWNERS.indexOf(user.id) < 0;
-      if (OWNERS.indexOf(user.id) >= 0) {
-        if (W.onLang) W.onLang(function () { renderReviews(); });
-        rv.addEventListener("click", function () {
-          var box = $("siteDetails");
-          if (!box) return;
-          box.hidden = !box.hidden;
-          rv.setAttribute("aria-expanded", box.hidden ? "false" : "true");
-          if (box.hidden) return;
-          renderReviews();
-          if (rvRows !== null || rvFailed) return;
-          W.db().from("feedback").select("name,message,page,email,created_at").order("created_at", { ascending: false }).limit(200)
-            .then(function (r) { rvRows = r.data || []; renderReviews(); },
-                  function () { rvFailed = true; renderReviews(); });
-        });
-      }
-    }
-    // Visitor and page-view counts, from the site's own table. Owners only.
-    var vsBox = $("visitStats");
-    if (vsBox && OWNERS.indexOf(user.id) >= 0) {
-      var vsEn = function () { return document.documentElement.lang === "en"; };
-      var vsLabels = function () {
-        $("vsVisitorsTotalLbl").textContent = vsEn() ? "Visitors, total" : "الزوار، الإجمالي";
-        $("vsVisitorsTodayLbl").textContent = vsEn() ? "Visitors, today" : "الزوار، اليوم";
-        $("vsViewsTotalLbl").textContent = vsEn() ? "Page views, total" : "مشاهدات الصفحات، الإجمالي";
-        $("vsViewsTodayLbl").textContent = vsEn() ? "Page views, today" : "مشاهدات الصفحات، اليوم";
-      };
-      vsLabels();
-      if (W.onLang) W.onLang(vsLabels);   // the four labels follow the language switch too
-      W.db().rpc("site_stats").then(function (r) {
-        var s = r.data || {};
-        $("vsVisitorsTotal").textContent = W.fmtNum(s.visitors_total || 0);
-        $("vsVisitorsToday").textContent = W.fmtNum(s.visitors_today || 0);
-        $("vsViewsTotal").textContent = W.fmtNum(s.views_total || 0);
-        $("vsViewsToday").textContent = W.fmtNum(s.views_today || 0);
-        vsBox.hidden = false;
-      }, function () { vsBox.hidden = true; });
-    }
-
-    var sw = $("switchAcct");
-    if (sw) {
-      var other = OTHER_OWNER[user.id];
-      sw.hidden = !other;
-      sw.textContent = document.documentElement.lang === "en" ? "Switch to the other account" : "التبديل إلى الحساب الآخر";
-      if (other) sw.addEventListener("click", async function () {
-        var en = document.documentElement.lang === "en";
-        var label = en ? "Switch to the other account" : "التبديل إلى الحساب الآخر";
-        sw.disabled = true;
-        sw.textContent = en ? "Switching…" : "جارٍ التبديل…";
-        try {
-          var s0 = await W.db().auth.getSession();
-          var res = await fetch(window.WW_CONFIG.supabaseUrl + "/functions/v1/owner-switch", {
-            method: "POST",
-            headers: { "Content-Type": "application/json", Authorization: "Bearer " + s0.data.session.access_token },
-            body: JSON.stringify({ target: other })
-          });
-          var j = await res.json();
-          if (!j || !j.token_hash) throw new Error((j && j.error) || "switch failed");
-          var v = await W.db().auth.verifyOtp({ token_hash: j.token_hash, type: "magiclink" });
-          if (v && v.error) throw new Error(v.error.message);
-          location.reload();
-        } catch (e) {
-          sw.disabled = false;
-          sw.textContent = label;
-          alert((en ? "Could not switch: " : "تعذّر التبديل: ") + (e && e.message ? e.message : ""));
-        }
-      });
-    }
     attachTelegram(user);
     var bits = [];
     if (user.created_at) bits.push(W.t("acct_joined") + " " + W.fmtDate(String(user.created_at).slice(0, 10)));
