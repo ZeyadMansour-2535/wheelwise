@@ -79,7 +79,9 @@ document.addEventListener("DOMContentLoaded", function () {
     var box = document.getElementById("unsubBox"), txt = document.getElementById("unsubText");
     box.hidden = false;
     txt.textContent = "جارٍ إيقاف التنبيه…";
-    W.db().rpc("unsubscribe_account_alerts", { p_token: token }).then(function (res) {
+    W.authReady().then(function () {
+      return W.db().rpc("unsubscribe_account_alerts", { p_token: token });
+    }).then(function (res) {
       if (res.error) { txt.textContent = "تعذّر إيقاف التنبيه. حاول مرة أخرى، أو أوقفه من صفحة التنبيهات في حسابك."; return; }
       txt.textContent = res.data
         ? "تم إيقاف تنبيهات الأسعار لحسابك: لن تصلك رسائل أخرى عن تغيّر الأسعار، لا على البريد ولا على تليجرام."
