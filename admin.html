@@ -45,6 +45,12 @@
   .admin-kpi span { color: var(--muted); font-size: 0.76rem; }
   .admin-copy { font: inherit; font-size: 0.78rem; padding: 5px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: inherit; cursor: pointer; }
   .admin-copy.done { border-color: var(--ink); }
+  .admin-sub { font-size: 1rem; margin: 22px 0 0; }
+  .reviews-list { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 10px; }
+  .reviews-list li { border: 1px solid var(--line); border-radius: 12px; background: var(--card); padding: 12px 14px; }
+  .reviews-list .rv-name { margin: 0 0 4px; font-weight: 600; font-size: 0.9rem; }
+  .reviews-list .rv-text { margin: 0; font-size: 0.88rem; line-height: 1.75; overflow-wrap: anywhere; }
+  .reviews-list .rv-when { margin: 8px 0 0; color: var(--muted); font-size: 0.76rem; }
   .up { color: #2f8f4e; } .down { color: #b3402f; }
   /* Narrow screens: the tables become stacked rows so no number is cut off. */
   @media (max-width: 760px) {
@@ -163,7 +169,9 @@ document.addEventListener("DOMContentLoaded", function () {
     "ما قبله معروف كلمةً وتاريخًا ولا يُعرف إن كان قد أعاد نتيجة.":
       "earlier searches are known by word and date, but not whether they returned anything.",
     " أقدم بحث مسجّل: ": " Oldest recorded search: ",
-    "شاهد ": "Viewed "
+    "شاهد ": "Viewed ",
+    "الموقع": "Site",
+    "عدد الزيارات لكل صفحة، والمراجعات كما أُرسلت.": "Visit and page-view counts, and the reviews as people sent them."
   };
   function tr(text) {
     if (document.documentElement.getAttribute("lang") !== "en") return text;
@@ -221,6 +229,7 @@ document.addEventListener("DOMContentLoaded", function () {
   var mo = new MutationObserver(function () { localize(document.getElementById("adminBody")); localize(document.getElementById("adminTabs")); });
   var SECTIONS = [
     { id: "accounts", label: "الحسابات", note: "كل حساب سجّل في الموقع، وماذا فعل." },
+    { id: "site", label: "الموقع", note: "عدد الزيارات لكل صفحة، والمراجعات كما أُرسلت." },
     { id: "search", label: "البحث", note: "ما يبحث عنه الناس في الكتالوج." },
     { id: "prices", label: "تغيّر الأسعار", note: "كل سعر تحرّك، بتاريخه وقيمته القديمة والجديدة." },
     { id: "alerts", label: "التنبيهات", note: "من يراقب أي طراز، وبأي بريد، ومنذ متى." },
@@ -257,10 +266,66 @@ document.addEventListener("DOMContentLoaded", function () {
     sub.textContent = tr(sec.note);
     body.innerHTML = '<p class="loading">…</p>';
     if (sec.id === "accounts") accounts();
+    else if (sec.id === "site") site();
     else if (sec.id === "search") search();
     else if (sec.id === "prices") prices();
     else if (sec.id === "alerts") alerts();
     else if (sec.id === "photos") photos();
+  }
+
+  /* 6. site: visitor counts and the reviews people sent. Both reads are owner-only in
+     the database: site_stats raises unless is_owner(), and feedback carries an
+     owner-only read policy. */
+  function site() {
+    var en = document.documentElement.getAttribute("lang") === "en";
+    function L(a, b) { return en ? b : a; }
+    var CELLS = [["visitors_total", "الزوار، الإجمالي", "Visitors, total"],
+                 ["visitors_today", "الزوار، اليوم", "Visitors, today"],
+                 ["views_total", "مشاهدات الصفحات، الإجمالي", "Page views, total"],
+                 ["views_today", "مشاهدات الصفحات، اليوم", "Page views, today"]];
+    body.innerHTML =
+      '<div class="admin-kpis" id="siteStats">' + CELLS.map(function (c) {
+        return '<div class="admin-kpi"><b>…</b><span>' + L(c[1], c[2]) + '</span></div>';
+      }).join("") + '</div>' +
+      '<h2 class="admin-sub">' + L("المراجعات", "Reviews") + '</h2>' +
+      '<div id="reviewsList"><p class="loading">…</p></div>';
+    W.db().rpc("site_stats").then(function (r) {
+      var box = document.getElementById("siteStats");
+      if (!box) return;
+      if (!r || r.error) {
+        box.innerHTML = '<p class="admin-empty">' + L("تعذّر تحميل الأرقام.", "Could not load the counts.") + '</p>';
+        return;
+      }
+      var s = r.data || {};
+      box.innerHTML = CELLS.map(function (c) {
+        return '<div class="admin-kpi"><b>' + money(s[c[0]] || 0) + '</b><span>' + L(c[1], c[2]) + '</span></div>';
+      }).join("");
+    }, function () {
+      var box = document.getElementById("siteStats");
+      if (box) box.innerHTML = '<p class="admin-empty">' + L("تعذّر تحميل الأرقام.", "Could not load the counts.") + '</p>';
+    });
+    function reviewsFailed() {
+      var list = document.getElementById("reviewsList");
+      if (list) list.innerHTML = '<p class="admin-empty">' + L("تعذّر تحميل المراجعات.", "Could not load the reviews.") + '</p>';
+    }
+    W.db().from("feedback").select("name,message,page,email,created_at")
+      .order("created_at", { ascending: false }).limit(200)
+      .then(function (r) {
+        var list = document.getElementById("reviewsList");
+        if (!list) return;
+        if (!r || r.error) { reviewsFailed(); return; }
+        var rows = r.data || [];
+        if (!rows.length) {
+          list.innerHTML = '<p class="admin-empty">' + L("لا مراجعات بعد.", "No reviews yet.") + '</p>';
+          return;
+        }
+        list.innerHTML = '<ul class="reviews-list">' + rows.map(function (x) {
+          var meta = fmt(x.created_at) + (x.page ? " · " + x.page : "");
+          return '<li><p class="rv-name">' + esc(x.name || x.email || "—") + '</p>' +
+            '<p class="rv-text">' + esc(x.message || "") + '</p>' +
+            '<p class="rv-when">' + esc(meta) + '</p></li>';
+        }).join("") + '</ul>';
+      }, reviewsFailed);
   }
 
   /* 1. accounts */
