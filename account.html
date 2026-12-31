@@ -312,9 +312,11 @@ document.addEventListener("DOMContentLoaded", function () {
       var ids = (user.identities || []).map(function (i) { return i.provider; });
       if (!ids.length || ids.indexOf("email") >= 0) return;
       var lead = $("pwLead"), hint = $("pwHint"), btn = $("pwBtn");
-      if (lead) lead.textContent = W.t("acct_google_lead");
+      // Drop the data-i18n attributes first: the page re-applies its dictionary after
+      // this runs, and would put the password wording straight back.
+      if (lead) { lead.removeAttribute("data-i18n"); lead.textContent = W.t("acct_google_lead"); }
       if (hint) hint.textContent = W.t("acct_google_hint");
-      if (btn) { btn.textContent = W.t("acct_google_cta"); btn.setAttribute("href", "reset"); }
+      if (btn) { btn.removeAttribute("data-i18n"); btn.textContent = W.t("acct_google_cta"); btn.setAttribute("href", "reset"); }
     })();
     attachTelegram(user);
     var bits = [];
