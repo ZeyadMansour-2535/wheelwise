@@ -14,18 +14,28 @@
 
     function num(v) { return W.num(v); }
 
+    // Only two answers are gates: the budget he set and seven seats, which is a need rather than
+    // a taste. Body, fuel and gearbox are preferences and are scored instead of enforced - asking
+    // for a sedan and seven seats at once used to leave nothing at all on the page.
     function breaks(car, a) {
         var out = [];
         var ceiling = CEILING[a.q1];
         var price = num(car.price_egp);
         if (ceiling && (price === null || price > ceiling)) out.push("budget");
         if (a.q2 === "s7" && Number(car.seats || 0) < 7) out.push("seats");
-        if (a.q3 && a.q3 !== "any" && car.body_type !== a.q3) out.push("body");
-        if (a.q4 === "ev" && car.fuel_type !== "electric") out.push("fuel");
-        if (a.q4 === "petrol" && car.fuel_type !== "petrol" && car.fuel_type !== "hybrid") out.push("fuel");
-        if (a.q5 === "manual" && car.transmission !== "manual") out.push("gearbox");
-        if (a.q5 === "auto" && !(car.transmission === "automatic" || car.transmission === "dct" || car.transmission === "cvt")) out.push("gearbox");
         return out;
+    }
+
+    function bodyOk(car, a) { return !a.q3 || a.q3 === "any" || car.body_type === a.q3; }
+    function fuelOk(car, a) {
+        if (a.q4 === "ev") return car.fuel_type === "electric";
+        if (a.q4 === "petrol") return car.fuel_type === "petrol" || car.fuel_type === "hybrid";
+        return true;
+    }
+    function gearboxOk(car, a) {
+        if (a.q5 === "manual") return car.transmission === "manual";
+        if (a.q5 === "auto") return car.transmission === "automatic" || car.transmission === "dct" || car.transmission === "cvt";
+        return true;
     }
 
     function breakText(car, key, a) {
@@ -42,12 +52,7 @@
         var parts = [];
         if (CEILING[a.q1]) parts.push(W.t("must_under", { ceiling: budgetLabel(a.q1) }));
         if (a.q2 === "s7") parts.push(W.t("must_seven"));
-        if (a.q3 && a.q3 !== "any") parts.push(W.bodyLabel(a.q3));
-        if (a.q4 === "ev") parts.push(W.t("must_ev"));
-        if (a.q4 === "petrol") parts.push(W.t("must_petrol"));
-        if (a.q5 === "manual") parts.push(W.t("must_manual"));
-        if (a.q5 === "auto") parts.push(W.t("must_auto"));
-        return parts.join(W.lang() === "ar" ? "، " : ", ");
+        return parts.join(W.lang() === "ar" ? "\u060c " : ", ");
     }
 
     function scoreOne(car, a) {
@@ -79,6 +84,21 @@
                 share < 0.3 ? W.t("cv_well_under", { price: W.fmtEGP(price) }) : null);
         } else {
             award(11, 16, W.t("rs_budget_band", { price: W.fmtEGP(price) }), null);
+        }
+
+        // Body, fuel and gearbox rank a car and explain themselves when they disagree with him,
+        // rather than removing it from the list.
+        if (a.q3 && a.q3 !== "any") {
+            var okBody = bodyOk(car, a);
+            award(okBody ? 14 : 0, 14, null, okBody ? null : W.t("brk_body", { body: W.bodyLabel(car.body_type), wanted: W.bodyLabel(a.q3) }));
+        }
+        if (a.q4 === "ev" || a.q4 === "petrol") {
+            var okFuel = fuelOk(car, a);
+            award(okFuel ? 12 : 0, 12, null, okFuel ? null : W.t(a.q4 === "ev" ? "brk_fuel_ev" : "brk_fuel_petrol", { fuel: W.fuelLabel(car.fuel_type) }));
+        }
+        if (a.q5 === "auto" || a.q5 === "manual") {
+            var okGb = gearboxOk(car, a);
+            award(okGb ? 10 : 0, 10, null, okGb ? null : W.t("brk_gearbox", { gb: W.gearboxLabel(car.transmission), wanted: a.q5 === "manual" ? W.t("gb_manual") : W.t("gb_auto") }));
         }
 
         var usePts;
@@ -210,11 +230,6 @@
             if (ceiling && (price === null || price > ceiling)) return false;
             var missing = !car.body_type || !car.fuel_type || !car.transmission || car.seats === null || car.seats === undefined;
             if (!missing) return false;
-            if (a.q3 && a.q3 !== "any" && car.body_type && car.body_type !== a.q3) return false;
-            if (a.q4 === "ev" && car.fuel_type && car.fuel_type !== "electric") return false;
-            if (a.q4 === "petrol" && car.fuel_type && car.fuel_type !== "petrol" && car.fuel_type !== "hybrid") return false;
-            if (a.q5 === "manual" && car.transmission && car.transmission !== "manual") return false;
-            if (a.q5 === "auto" && car.transmission && ["automatic", "dct", "cvt"].indexOf(car.transmission) < 0) return false;
             if (a.q2 === "s7" && car.seats !== null && car.seats !== undefined && Number(car.seats) < 7) return false;
             return true;
         }).length;
