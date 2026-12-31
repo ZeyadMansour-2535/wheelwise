@@ -750,33 +750,59 @@ async function sendPriceAlerts(changes, today, errors) {
   // One sender only. price-alerts owns every channel (mail, Telegram, browser push)
   // and the claim that makes a change go out exactly once, so this run does not send
   // anything itself: it tells the sender what moved and records what it answered.
-  const result = { sent: 0, skipped: 0, failed: 0 };
+  const result = { sent: 0, skipped: 0, failed: 0, attempts: 0 };
   if (!changes.length) return result;
-  try {
-    const headers = { "Content-Type": "application/json" };
-    const secret = Deno.env.get("WW_RUN_SECRET") || "";
-    if (secret) headers["x-ww-run"] = secret;
-    const res = await fetch(`${supabaseEnv().url}/functions/v1/price-alerts`, {
-      method: "POST",
-      headers,
-      body: JSON.stringify({ from: "price-refresh", moved: changes.length, day: today }),
-    });
-    const text = await res.text();
-    if (!res.ok) {
-      result.failed++;
-      errors.push(`price-alerts ${res.status} ${text.slice(0, 160)}`);
-      return result;
-    }
+
+  const { url, key } = supabaseEnv();
+  // The edge gateway answers 401 UNAUTHORIZED_NO_AUTH_HEADER to any call that carries
+  // no Authorization header, before the function's own x-ww-run check can run. So the
+  // call needs both: the project key to reach the function at all, and the run secret
+  // to prove the scheduler sent it.
+  const projectKey = Deno.env.get("SUPABASE_ANON_KEY") || key;
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    apikey: projectKey,
+    Authorization: `Bearer ${projectKey}`,
+  };
+  const secret = Deno.env.get("WW_RUN_SECRET") || "";
+  if (secret) headers["x-ww-run"] = secret;
+
+  const body = JSON.stringify({ from: "price-refresh", moved: changes.length, day: today });
+  const MAX_ATTEMPTS = 3;
+  let lastErr = "";
+
+  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+    result.attempts = attempt;
     try {
-      const j = JSON.parse(text);
-      result.sent = Number(j.sent) || 0;
-      result.skipped = Number(j.skipped) || 0;
-      result.failed = Number(j.failed) || 0;
-    } catch (_) { /* the call went out; an unreadable body is not a failed send */ }
-  } catch (err) {
-    result.failed++;
-    errors.push(`price-alerts ${String((err && err.message) || err).slice(0, 160)}`);
+      const res = await fetch(`${url}/functions/v1/price-alerts`, { method: "POST", headers, body });
+      const text = await res.text();
+      if (res.ok) {
+        try {
+          const j = JSON.parse(text);
+          result.sent = Number(j.sent) || 0;
+          result.skipped = Number(j.skipped) || 0;
+          result.failed = Number(j.failed) || 0;
+        } catch (_) { /* the call went out; an unreadable body is not a failed send */ }
+        return result;
+      }
+      lastErr = `price-alerts ${res.status} ${text.slice(0, 200)}`;
+      // A 401/403/404 is a call that is built wrong or a function that is not there;
+      // another attempt cannot change that. Anything else gets one more try.
+      if (res.status === 401 || res.status === 403 || res.status === 404) break;
+    } catch (err) {
+      lastErr = `price-alerts ${String((err && err.message) || err).slice(0, 200)}`;
+    }
+    if (attempt < MAX_ATTEMPTS) await new Promise((r) => setTimeout(r, 500 * attempt));
   }
+
+  // Never swallowed: the run row carries this line, and the next run re-offers the same
+  // changes because price-alerts claims a change only when it actually sends it.
+  result.failed = Math.max(1, result.failed);
+  errors.push(
+    `alerts NOT SENT after ${result.attempts} attempt(s): ${lastErr} | ` +
+      `${changes.length} change(s) pending: ` +
+      changes.map((c) => `${c.carId}:${c.oldPrice}->${c.newPrice}`).join(", ").slice(0, 800),
+  );
   return result;
 }
 
@@ -940,6 +966,9 @@ async function runRefresh(options) {
         unchanged,
         unmatched: unmatchedCount,
         large_jumps: largeJumpsOut,
+        alerts_sent: alertResult.sent,
+        alerts_skipped: alertResult.skipped,
+        alerts_failed: alertResult.failed,
         errors: errors.length ? errors.join(" | ").slice(0, 4000) : null,
       }),
     });
