@@ -228,8 +228,13 @@
               '<button type="button" class="link-btn welcome-later">' + t("welcome_later") + '</button>' +
             '</div>';
         document.body.appendChild(box);
+        // Give the page room to scroll past the sheet instead of ending underneath it, so the
+        // last row on a phone - the results buttons, the quiz options - can still be reached
+        // without dismissing it first.
+        document.body.style.paddingBottom = (box.offsetHeight + 24) + "px";
         function close() {
             try { sessionStorage.setItem(WELCOME_KEY, "1"); localStorage.setItem(WELCOME_KEY, "1"); } catch (e) { }
+            document.body.style.paddingBottom = "";
             box.remove();
         }
         box.querySelector(".welcome-x").addEventListener("click", close);
@@ -242,28 +247,45 @@
     }
 
     /* ---------------- build check ---------------- */
-    // GitHub Pages caches the HTML for ten minutes, so a visitor can sit on an old
-    // build after a push. Compare the deployed build once per session and reload
-    // once if it moved.
+    // Every page and asset is served with "max-age=0, must-revalidate", so a navigation always
+    // gets the current build. What a navigation cannot fix is a tab left open across a push.
+    // The server's own ETag for this page changes whenever its content changes, so the stamp is
+    // read from the server instead of a constant someone has to remember to bump: remember it,
+    // ask again every few minutes while the tab is visible, and reload once when it moves.
     var BUILD = "20261231-050";
+    var STAMP_KEY = "ww-page-stamp";
+    var STAMP_POLL_MS = 5 * 60 * 1000;
+    function pageStamp() {
+        return fetch(location.pathname, { method: "HEAD", cache: "no-store" })
+            .then(function (r) {
+                if (!r || !r.ok) return null;
+                return r.headers.get("etag") || r.headers.get("last-modified") || null;
+            }, function () { return null; });
+    }
+    function readStamp() { try { return localStorage.getItem(STAMP_KEY); } catch (e) { return null; } }
+    function writeStamp(v) { try { localStorage.setItem(STAMP_KEY, v); } catch (e) { } }
+    // Never pull the page out from under someone who is part-way through the quiz.
+    function safeToReload() {
+        if (location.pathname.indexOf("quiz") < 0) return true;
+        return !document.querySelector('input[type="radio"]:checked');
+    }
     function checkBuild() {
-        try {
-            // Once per session: a stored answer cannot go stale within a visit, and the
-            // page should never wait on a second round trip to decide it is current.
-            var seen = sessionStorage.getItem("ww-build-checked");
-            if (seen === BUILD) return;
-            fetch("version.json?t=" + Date.now(), { cache: "no-store" })
-                .then(function (r) { return r.ok ? r.json() : null; })
-                .then(function (j) {
-                    try { sessionStorage.setItem("ww-build-checked", (j && j.build) || BUILD); } catch (e) { }
-                    if (!j || !j.build || j.build === BUILD) return;
+        pageStamp().then(function (stamp) { if (stamp) writeStamp(stamp); });
+        setInterval(function () {
+            if (document.visibilityState !== "visible") return;
+            pageStamp().then(function (stamp) {
+                if (!stamp) return;
+                var seen = readStamp();
+                if (!seen || seen === stamp) { writeStamp(stamp); return; }
+                if (!safeToReload()) return;
+                try {
                     if (sessionStorage.getItem("ww-reloaded") === "1") return;
                     sessionStorage.setItem("ww-reloaded", "1");
-                    var q = new URLSearchParams(location.search);
-                    q.set("b", j.build);
-                    location.replace(location.pathname + "?" + q.toString() + location.hash);
-                }, function () { });
-        } catch (e) { }
+                } catch (e) { }
+                writeStamp(stamp);
+                location.reload();
+            });
+        }, STAMP_POLL_MS);
     }
 
     /* ---------------- visitor counter ---------------- */
