@@ -53,6 +53,10 @@
   .admin-filter { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 14px 0 0; font-size: 0.84rem; }
   .admin-filter button { font: inherit; font-size: 0.82rem; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: inherit; cursor: pointer; }
   .admin-filter button:hover { border-color: var(--text); }
+  .owner-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 12px 0 0; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); font-size: 0.86rem; }
+  .owner-bar strong { font-weight: 600; }
+  .owner-bar .admin-copy { margin-inline-start: auto; }
+  .admin-copy[data-switch] { margin-inline-start: 8px; }
   .admin-copy { font: inherit; font-size: 0.78rem; padding: 5px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: inherit; cursor: pointer; }
   .admin-copy.done { border-color: var(--text); }
   .admin-sub { font-size: 1rem; margin: 22px 0 0; }
@@ -88,6 +92,10 @@ try { var st = localStorage.getItem("ww-theme"), sys = (window.matchMedia && win
     <h1>لوحة الموقع</h1>
     <button type="button" class="btn-ghost" id="adminLangBtn" style="margin:10px 0 0">EN</button>
     <p id="sub" class="muted"></p>
+    <div id="ownerBar" class="owner-bar" hidden>
+      <span id="ownerBarText"></span>
+      <button type="button" id="ownerSwitchBtn" class="admin-copy" hidden></button>
+    </div>
   </div>
   <div id="adminTabs" class="admin-tabs" hidden></div>
   <div id="adminBody"><p class="loading">…</p></div>
@@ -120,6 +128,51 @@ document.addEventListener("DOMContentLoaded", function () {
   // Owners, the same list the database holds in public.is_owner(). The page only
   // decides what to draw; the rows come back empty for anyone else.
   var OWNERS = ["66a55214-0c7c-4b92-9383-6959918b6480", "209126f5-fa1a-44d2-9f2d-2d22a398fe33"];
+  // The two owner accounts, by id, so the panel can say which one it is in and switch.
+  var OWNER_EMAIL = {
+    "209126f5-fa1a-44d2-9f2d-2d22a398fe33": "wheelwise.eg@gmail.com",
+    "66a55214-0c7c-4b92-9383-6959918b6480": "zeyadmansour125@gmail.com"
+  };
+  var ME = "";
+  // A real session for the other owner account, minted by the owner-switch function.
+  // Only the two owner ids can call it, and only to reach the other one of the two.
+  function switchTo(target, btn) {
+    if (btn) btn.disabled = true;
+    W.db().auth.getSession().then(function (s0) {
+      if (!s0 || !s0.data || !s0.data.session) throw new Error("not signed in");
+      return fetch(window.WW_CONFIG.supabaseUrl + "/functions/v1/owner-switch", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + s0.data.session.access_token },
+        body: JSON.stringify({ target: target })
+      });
+    }).then(function (res) { return res.json(); }).then(function (j) {
+      if (!j || !j.token_hash) throw new Error((j && j.error) || "switch failed");
+      return W.db().auth.verifyOtp({ token_hash: j.token_hash, type: "magiclink" });
+    }).then(function (v) {
+      if (v && v.error) throw new Error(v.error.message);
+      location.reload();
+    }).catch(function (e) {
+      if (btn) btn.disabled = false;
+      alert(Lg("تعذّر التبديل: ", "Could not switch: ") + (e && e.message ? e.message : ""));
+    });
+  }
+  function paintOwnerBar() {
+    var bar = document.getElementById("ownerBar");
+    var txt = document.getElementById("ownerBarText");
+    var btn = document.getElementById("ownerSwitchBtn");
+    if (!bar || !txt || !btn) return;
+    var mine = OWNER_EMAIL[ME] || "";
+    var other = OWNERS.filter(function (x) { return x !== ME; })[0] || "";
+    txt.innerHTML = Lg("أنت الآن داخل حساب: ", "You are in: ") + "<strong>" + esc(mine) + "</strong>";
+    if (other && OWNER_EMAIL[other]) {
+      btn.textContent = Lg("التبديل إلى " + OWNER_EMAIL[other], "Switch to " + OWNER_EMAIL[other]);
+      btn.hidden = false;
+      btn.onclick = function () { switchTo(other, btn); };
+    } else {
+      btn.hidden = true;
+    }
+    bar.hidden = false;
+  }
   var body = document.getElementById("adminBody");
   var tabs = document.getElementById("adminTabs");
   var sub = document.getElementById("sub");
@@ -265,6 +318,8 @@ document.addEventListener("DOMContentLoaded", function () {
       localize(document.body);
       return;
     }
+    ME = u.id;
+    paintOwnerBar();
     tabs.hidden = false;
     mo.observe(document.getElementById("adminBody"), { childList: true, subtree: true });
     localize(document.body);
@@ -392,7 +447,12 @@ document.addEventListener("DOMContentLoaded", function () {
       }
       var head = ["البريد", "التسجيل", "آخر دخول", "آخر نشاط", "مشاهدات", "اختبارات", "محفوظات", "مقارنات"];
       var trs = rows.map(function (r) {
-        return [esc(r.email), fmt(r.signed_up), fmt(r.last_sign_in), fmt(r.last_activity),
+        // One press into the other owner account, right on its row.
+        var otherId = Object.keys(OWNER_EMAIL).filter(function (id) { return OWNER_EMAIL[id] === r.email; })[0];
+        var sw = (otherId && otherId !== ME)
+          ? raw(esc(r.email) + ' <button type="button" class="admin-copy" data-switch="' + esc(otherId) + '">' + Lg("تبديل", "Switch") + '</button>')
+          : esc(r.email);
+        return [sw, fmt(r.signed_up), fmt(r.last_sign_in), fmt(r.last_activity),
                 (r.views || 0), (r.quizzes || 0), (r.saved || 0), (r.compares || 0)];
       });
       body.innerHTML = chip + table(head, trs, { empty: "لا حسابات بعد." }) +
@@ -402,6 +462,12 @@ document.addEventListener("DOMContentLoaded", function () {
       if (lb) lb.addEventListener("click", actionLog);
       var cb = document.getElementById("clearAcctFilter");
       if (cb) cb.addEventListener("click", function () { acctFilter = null; show("accounts"); });
+      Array.prototype.forEach.call(body.querySelectorAll("[data-switch]"), function (b) {
+        b.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          switchTo(b.getAttribute("data-switch"), b);
+        });
+      });
       var trEls = body.querySelectorAll("tbody tr");
       trEls.forEach(function (tr, i) {
         tr.setAttribute("data-email", rows[i].email || "");
