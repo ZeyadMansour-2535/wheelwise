@@ -43,7 +43,11 @@
   .admin-kpi { border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; background: var(--card); min-width: 110px; }
   .admin-kpi b { display: block; font-size: 1.25rem; font-family: "Inter Tight", sans-serif; }
   .admin-kpi span { color: var(--muted); font-size: 0.76rem; }
-  .admin-kpi-btn { display: block; font: inherit; color: inherit; text-align: start; cursor: pointer; transition: border-color .15s ease, background .15s ease; }
+  .admin-kpi-btn { position: relative; display: block; font: inherit; color: inherit; text-align: start; cursor: pointer; padding-inline-end: 30px; transition: border-color .15s ease, background .15s ease; }
+  /* The card is a button, so it carries a mark that says so, and the mark follows the page direction. */
+  .admin-kpi-btn::after { position: absolute; inset-inline-end: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 1rem; line-height: 1; }
+  [dir="rtl"] .admin-kpi-btn::after { content: "\2190"; }
+  [dir="ltr"] .admin-kpi-btn::after { content: "\2192"; }
   .admin-kpi-btn:hover { border-color: var(--text); }
   .admin-kpi-btn:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
   .admin-filter { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 14px 0 0; font-size: 0.84rem; }
