@@ -56,8 +56,8 @@ gtag('config', 'G-FV39ZT3L50');
 </div>
 
 <div id="listBox">
-  <p class="legal-lead lang-ar">هنا تجد الطرازات التي تتابع سعرها. نرسل رسالة واحدة على بريد حسابك كل مرة يتغير فيها السعر لدى المصدر، ولا نرسل أكثر من رسالة واحدة عن التغيير نفسه.</p>
-  <p class="legal-lead lang-en" lang="en" dir="ltr">This page lists the trims whose price you follow. We send one message to your account email each time the source changes the price, and never more than one message for the same change.</p>
+  <p class="legal-lead lang-ar">تنبيهات الأسعار مفعّلة على كل طرازات الموقع: أي تغيّر في سعر أي طراز يصلك على بريد حسابك، وعلى تليجرام إذا ربطته، ورسالة واحدة في كل مرة مهما كان عدد الطرازات التي تغيّر سعرها. لإيقاف كل التنبيهات استخدم رابط الإيقاف في آخر رسالة وصلك.</p>
+  <p class="legal-lead lang-en" lang="en" dir="ltr">Price alerts cover every trim on the site: any price change reaches your account email, and Telegram if you linked it, as one message each time however many trims moved. To stop all of them, use the stop link in the last message you received.</p>
   <div id="alertList"><p class="muted">…</p></div>
   <p class="muted" id="signinHint" hidden><span class="lang-ar"><a href="signin">سجّل الدخول</a> لعرض تنبيهاتك.</span><span class="lang-en" lang="en" dir="ltr"><a href="signin">Sign in</a> to see your alerts.</span></p>
 </div>
@@ -79,11 +79,11 @@ document.addEventListener("DOMContentLoaded", function () {
     var box = document.getElementById("unsubBox"), txt = document.getElementById("unsubText");
     box.hidden = false;
     txt.textContent = "جارٍ إيقاف التنبيه…";
-    W.db().rpc("unsubscribe_price_alert", { p_token: token }).then(function (res) {
+    W.db().rpc("unsubscribe_account_alerts", { p_token: token }).then(function (res) {
       if (res.error) { txt.textContent = "تعذّر إيقاف التنبيه. حاول مرة أخرى، أو أوقفه من صفحة التنبيهات في حسابك."; return; }
       txt.textContent = res.data
-        ? "تم إيقاف التنبيه على " + res.data + ". لن تصلك رسائل أخرى عن هذا الطراز."
-        : "هذا الرابط لم يعد صالحاً: التنبيه موقوف بالفعل أو غير موجود.";
+        ? "تم إيقاف تنبيهات الأسعار لحسابك: لن تصلك رسائل أخرى عن تغيّر الأسعار، لا على البريد ولا على تليجرام."
+        : "هذا الرابط لم يعد صالحاً: التنبيهات موقوفة بالفعل أو الرابط غير معروف.";
     }, function () { txt.textContent = "تعذّر إيقاف التنبيه. حاول مرة أخرى."; });
     return;
   }
@@ -98,15 +98,8 @@ document.addEventListener("DOMContentLoaded", function () {
         var by = {}; cars.forEach(function (c) { by[c.id] = c; });
         box.innerHTML = '<ul class="al-list">' + rows.map(function (r) {
           var c = by[r.car_id]; if (!c) return "";
-          return '<li><a href="car-' + c.slug + '.html">' + W.escapeHtml(W.shortTitle(c)) + "</a> <span class=\"muted\">" + W.fmtEGP(c.price_egp) + "</span> " +
-            '<button class="pill-btn" type="button" data-stop="' + W.escapeHtml(r.id) + '">' + W.t("alert_stop") + '</button></li>';
+          return '<li><a href="car-' + c.slug + '.html">' + W.escapeHtml(W.shortTitle(c)) + "</a> <span class=\"muted\">" + W.fmtEGP(c.price_egp) + "</span></li>";
         }).join("") + "</ul>";
-        box.querySelectorAll("[data-stop]").forEach(function (b) {
-          b.addEventListener("click", function () {
-            b.disabled = true;
-            W.db().from("price_alerts").update({ active: false }).eq("id", b.getAttribute("data-stop")).then(function () { location.reload(); }, function () { b.disabled = false; });
-          });
-        });
       });
     });
   });
