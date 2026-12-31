@@ -26,12 +26,26 @@
   .admin-detail .when { color: var(--muted); font-size: 0.8rem; }
   .admin-mod { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 12px; }
   .admin-mod p { margin: 0 0 8px; font-size: 0.86rem; }
+  .mod-status { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .mod-pill { display: inline-block; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--line); font-size: 0.78rem; }
+  .mod-pill[data-st="active"] { color: var(--ok); border-color: var(--ok); }
+  .mod-pill[data-st="suspended"] { color: var(--copper); border-color: var(--copper); }
+  .mod-pill[data-st="banned"], .mod-pill[data-st="deleted"] { color: var(--danger); border-color: var(--danger); }
   .mod-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-  .mod-actions button { font: inherit; font-size: 0.82rem; padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; cursor: pointer; }
+  /* Three states, each readable on its own: available is a live outline, chosen is filled
+     with the site ink, unavailable is a dashed muted outline that cannot be pressed. */
+  .mod-actions .mod-act { font: inherit; font-size: 0.84rem; padding: 8px 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--text); cursor: pointer; transition: border-color .15s ease, background .15s ease, color .15s ease; }
+  .mod-actions .mod-act:hover:not(:disabled) { border-color: var(--text); }
+  .mod-actions .mod-act[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: var(--bg); }
+  .mod-actions .mod-act:disabled { color: var(--muted); border-style: dashed; background: transparent; cursor: not-allowed; }
   .mod-form { display: grid; gap: 10px; margin-top: 12px; max-width: 420px; }
   .mod-form label { display: grid; gap: 4px; font-size: 0.82rem; color: var(--muted); }
-  .mod-form input { font: inherit; font-size: 0.9rem; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; width: 100%; box-sizing: border-box; }
-  .mod-form button { font: inherit; font-size: 0.86rem; padding: 9px 14px; border: 0; border-radius: 8px; background: #8b2f2f; color: #fff; cursor: pointer; }
+  .mod-form input { font: inherit; font-size: 0.9rem; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; width: 100%; box-sizing: border-box; background: var(--bg-soft); color: var(--text); }
+  .mod-chosen { margin: 0; font-size: 0.84rem; color: var(--text); }
+  /* The serious button: the site ink, solid, never the maroon that was there before. */
+  .mod-form #modGo { font: inherit; font-size: 0.9rem; font-weight: 600; padding: 10px 16px; border: 1px solid var(--text); border-radius: 10px; background: var(--text); color: var(--bg); cursor: pointer; transition: background .15s ease, color .15s ease; }
+  .mod-form #modGo:hover:not(:disabled) { background: transparent; color: var(--text); }
+  .mod-form #modGo:disabled { background: transparent; color: var(--muted); border-color: var(--line); border-style: dashed; cursor: not-allowed; }
   .mod-msg { font-size: 0.82rem; color: var(--muted); margin: 0; }
   .admin-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 18px 0 4px; }
   .admin-tab { font: inherit; font-size: 0.86rem; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: inherit; cursor: pointer; }
@@ -519,21 +533,45 @@ document.addEventListener("DOMContentLoaded", function () {
     }, function () { box.innerHTML = '<p class="admin-empty">تعذّر تحميل النشاط.</p>'; });
   }
 
+  // Which of the four actions can actually be taken on an account in this state. Only
+  // "active" is in use today, and restoring an active account is meaningless, so that one
+  // pill is the one that shows as unavailable.
+  var MOD_ST = {
+    active: ["نشط", "Active"],
+    suspended: ["موقوف", "Suspended"],
+    banned: ["محظور", "Banned"],
+    deleted: ["محذوف", "Deleted"]
+  };
+  var MOD_LABEL = {
+    suspend: ["تعليق", "Suspend"],
+    ban: ["حظر", "Ban"],
+    "delete": ["حذف", "Delete"],
+    restore: ["استعادة", "Restore"]
+  };
   function modBlock(email, acc) {
     if (!acc.user_id) return "";
+    var st = String(acc.status || "active");
+    var stLab = MOD_ST[st] || [st, st];
+    function act(act, off) {
+      var lab = MOD_LABEL[act] || [act, act];
+      return '<button type="button" class="mod-act" data-act="' + act + '" aria-pressed="false"' + (off ? " disabled" : "") + '>' +
+        Lg(lab[0], lab[1]) + '</button>';
+    }
     return '<div class="admin-mod">' +
-      '<p>الحالة: <b>' + esc(acc.status || "active") + '</b></p>' +
+      '<p class="mod-status">' + Lg("الحالة: ", "Status: ") +
+        '<span class="mod-pill" data-st="' + esc(st) + '">' + Lg(stLab[0], stLab[1]) + '</span></p>' +
       '<div class="mod-actions">' +
-        '<button type="button" class="btn-ghost" data-act="suspend">تعليق</button>' +
-        '<button type="button" class="btn-ghost" data-act="ban">حظر</button>' +
-        '<button type="button" class="btn-ghost" data-act="delete">حذف</button>' +
-        '<button type="button" class="btn-ghost" data-act="restore">استعادة</button>' +
+        act("suspend", st !== "active") +
+        act("ban", st !== "active") +
+        act("delete", st === "deleted") +
+        act("restore", st === "active") +
       '</div>' +
       '<div class="mod-form" hidden>' +
-        '<label>السبب <input type="text" id="modReason" maxlength="200"></label>' +
-        '<label>اكتب بريد الحساب للتأكيد <input type="text" id="modEmail" autocomplete="off"></label>' +
-        '<label>عدد الأيام <input type="number" id="modDays" min="1" max="365" value="30"></label>' +
-        '<button type="button" id="modGo">تأكيد الإجراء</button>' +
+        '<p class="mod-chosen" id="modChosen"></p>' +
+        '<label>' + Lg("السبب ", "Reason ") + '<input type="text" id="modReason" maxlength="200"></label>' +
+        '<label>' + Lg("اكتب بريد الحساب للتأكيد ", "Type the account email to confirm ") + '<input type="text" id="modEmail" autocomplete="off"></label>' +
+        '<label>' + Lg("عدد الأيام ", "Days ") + '<input type="number" id="modDays" min="1" max="365" value="30"></label>' +
+        '<button type="button" id="modGo" disabled>' + Lg("تأكيد الإجراء", "Confirm action") + '</button>' +
         '<p class="mod-msg" id="modMsg"></p>' +
       '</div>' +
     '</div>';
@@ -544,16 +582,25 @@ document.addEventListener("DOMContentLoaded", function () {
     if (!wrap) return;
     var form = wrap.querySelector(".mod-form");
     var msg = wrap.querySelector("#modMsg");
+    var chosen = wrap.querySelector("#modChosen");
+    var go = wrap.querySelector("#modGo");
     var act = null;
     wrap.querySelectorAll("[data-act]").forEach(function (b) {
       b.addEventListener("click", function () {
         act = b.getAttribute("data-act");
+        wrap.querySelectorAll("[data-act]").forEach(function (o) {
+          o.setAttribute("aria-pressed", o === b ? "true" : "false");
+        });
+        var lab = MOD_LABEL[act] || [act, act];
+        chosen.textContent = Lg("الإجراء المختار: ", "Chosen action: ") + Lg(lab[0], lab[1]);
         form.hidden = false;
+        go.disabled = false;
         msg.textContent = "";
         wrap.querySelector("#modReason").focus();
       });
     });
-    wrap.querySelector("#modGo").addEventListener("click", function () {
+    go.addEventListener("click", function () {
+      if (!act) { msg.textContent = Lg("اختر إجراءً أولاً.", "Choose an action first."); return; }
       var reason = wrap.querySelector("#modReason").value.trim();
       var typed = wrap.querySelector("#modEmail").value.trim();
       var days = Number(wrap.querySelector("#modDays").value) || 30;
