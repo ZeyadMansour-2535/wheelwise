@@ -74,7 +74,11 @@ gtag('config', 'G-FV39ZT3L50');
 <div class="question" id="q12" data-step="12" style="display:none"><p><span>12.</span> <span data-i18n="q12"></span></p><label><input type="radio" name="q12" value="small" required><span data-i18n="q12_o1"></span></label><label><input type="radio" name="q12" value="medium" required><span data-i18n="q12_o2"></span></label><label><input type="radio" name="q12" value="large" required><span data-i18n="q12_o3"></span></label><button type="button" class="prev-btn" data-prev="11" data-i18n="quiz_back">Back</button></div>
 <div class="question" id="q13" data-step="13" style="display:none"><p><span>13.</span> <span data-i18n="q13"></span></p><label><input type="radio" name="q13" value="tight" required><span data-i18n="q13_o1"></span></label><label><input type="radio" name="q13" value="open" required><span data-i18n="q13_o2"></span></label><button type="button" class="prev-btn" data-prev="12" data-i18n="quiz_back">Back</button></div>
 <div class="question" id="q14" data-step="14" style="display:none"><p><span>14.</span> <span data-i18n="q14"></span></p><label><input type="radio" name="q14" value="latest" required><span data-i18n="q14_o1"></span></label><label><input type="radio" name="q14" value="any" required><span data-i18n="q14_o2"></span></label><button type="button" class="prev-btn" data-prev="13" data-i18n="quiz_back">Back</button></div>
-    <button type="button" id="submitBtn" style="display:none" data-i18n="quiz_submit">See my matches</button>
+    <div class="retake-block quiz-finish">
+      <button type="button" id="submitBtn" style="display:none" data-i18n="quiz_submit">See my matches</button>
+      <a class="btn btn-primary" id="quizRetakeBtn" href="quiz?restart=retake" style="display:none" data-i18n="res_retake">Retake the quiz</a>
+      <a class="btn btn-ghost" id="quizNewBtn" href="quiz?restart=new" style="display:none" data-i18n="res_new_quiz">New quiz</a>
+    </div>
   </form>
 </main>
 <div id="chrome-bottom"></div>
@@ -106,7 +110,13 @@ document.addEventListener("DOMContentLoaded", function () {
   }
   function show(i) {
     questions.forEach(function (q, idx) { q.style.display = (idx + 1 === i) ? "block" : "none"; });
-    document.getElementById("submitBtn").style.display = (i === TOTAL) ? "inline-flex" : "none";
+    // The two ways to run the quiz again sit beside "see my matches" on the last question, so
+    // they are reachable before the result is saved. They are links to a fresh run, never a
+    // submit, so nothing half-answered is ever written.
+    var endRow = (i === TOTAL) ? "inline-flex" : "none";
+    document.getElementById("submitBtn").style.display = endRow;
+    document.getElementById("quizRetakeBtn").style.display = endRow;
+    document.getElementById("quizNewBtn").style.display = endRow;
     update(i);
   }
   questions.forEach(function (q, idx) {
