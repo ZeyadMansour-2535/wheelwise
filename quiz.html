@@ -86,15 +86,14 @@ document.addEventListener("DOMContentLoaded", function () {
   var W = window.WW;
   var questions = [].slice.call(document.querySelectorAll(".question"));
   var TOTAL = questions.length;
-  // Every arrival starts a fresh run at question one with nothing selected. An earlier result is
-  // opened from the account page's Re-open, which goes to results?r=<id>, never through here.
-  // "retake" keeps the row this browser last saved, so the new answers update that row; anything
-  // else - the start-quiz entry point, a bookmark, a reload - drops the row id, so the new run is
-  // saved beside the earlier result instead of overwriting it.
+  // Every arrival starts a fresh run at question one with nothing selected, and the stored
+  // result is left where it is: walking away from a run does not wipe what the results page
+  // shows. An earlier result is opened from the account page's Re-open (results?r=<id>), never
+  // through here. "retake" keeps the row this browser last saved, so the new answers update that
+  // row; any other arrival drops the row id, so a completed run is saved beside the earlier
+  // result instead of overwriting it.
   var restart = W.queryParam ? W.queryParam("restart") : null;
   try {
-    localStorage.removeItem("quizAnswers");
-    localStorage.removeItem("quizBudgetPicked");
     if (restart !== "retake") localStorage.removeItem("quizResultId");
   } catch (e) { }
   var step = 1;
