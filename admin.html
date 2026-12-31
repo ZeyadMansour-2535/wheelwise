@@ -43,7 +43,6 @@
   .admin-kpi { border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; background: var(--card); min-width: 110px; }
   .admin-kpi b { display: block; font-size: 1.25rem; font-family: "Inter Tight", sans-serif; }
   .admin-kpi span { color: var(--muted); font-size: 0.76rem; }
-  .admin-kpi span + span { display: block; margin-top: 2px; }
   .admin-copy { font: inherit; font-size: 0.78rem; padding: 5px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: inherit; cursor: pointer; }
   .admin-copy.done { border-color: var(--text); }
   .admin-sub { font-size: 1rem; margin: 22px 0 0; }
@@ -280,20 +279,16 @@ document.addEventListener("DOMContentLoaded", function () {
   function site() {
     var en = document.documentElement.getAttribute("lang") === "en";
     function L(a, b) { return en ? b : a; }
+    // Every account that exists, Google ones included, and the ones created today on the
+    // same Cairo day the visit counters use.
     var CELLS = [["accounts_total", "عدد الأكونتات", "Accounts"],
+                 ["accounts_today", "أكونتات اليوم", "Accounts today"],
                  ["visitors_total", "الزوار، الإجمالي", "Visitors, total"],
                  ["visitors_today", "الزوار، اليوم", "Visitors, today"],
                  ["views_total", "مشاهدات الصفحات، الإجمالي", "Page views, total"],
                  ["views_today", "مشاهدات الصفحات، اليوم", "Page views, today"]];
-    // The account count carries a second muted line: how many were created today,
-    // counted on the same Cairo day the visit counters use.
     function kpi(c, s) {
-      var out = '<div class="admin-kpi"><b>' + (s ? money(s[c[0]] || 0) : "…") + '</b><span>' + L(c[1], c[2]) + '</span>';
-      if (c[0] === "accounts_total") {
-        var t = s ? (s.accounts_today || 0) : 0;
-        out += '<span>' + (en ? t + " of them today" : "منهم " + t + " اليوم") + '</span>';
-      }
-      return out + '</div>';
+      return '<div class="admin-kpi"><b>' + (s ? money(s[c[0]] || 0) : "…") + '</b><span>' + L(c[1], c[2]) + '</span></div>';
     }
     body.innerHTML =
       '<div class="admin-kpis" id="siteStats">' + CELLS.map(function (c) { return kpi(c, null); }).join("") + '</div>' +
