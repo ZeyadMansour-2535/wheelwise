@@ -147,7 +147,7 @@ gtag('config', 'G-FV39ZT3L50');
       <section class="set-card" id="security">
         <div class="set-card-head">
           <h2 data-i18n="acct_security">Password and security</h2>
-          <p class="set-lead" data-i18n="acct_security_lead">Change your password. You will confirm the current one first.</p>
+          <p class="set-lead" id="pwLead" data-i18n="acct_security_lead">Change your password. You will confirm the current one first.</p>
         </div>
         <div class="set-row-inline">
           <div class="set-row-text">
@@ -304,6 +304,18 @@ document.addEventListener("DOMContentLoaded", function () {
     // depend on the button.
     var OWNERS = ["66a55214-0c7c-4b92-9383-6959918b6480", "209126f5-fa1a-44d2-9f2d-2d22a398fe33"];
     if (adminLink) adminLink.hidden = OWNERS.indexOf(user.id) < 0;
+    // An account that signs in with Google has no password on the site. Say so plainly
+    // instead of eight dots and a Change button that cannot work, and point at the reset
+    // flow, which is the one route that sets a password on such an account. An account
+    // that does have a password keeps the card exactly as it is.
+    (function () {
+      var ids = (user.identities || []).map(function (i) { return i.provider; });
+      if (!ids.length || ids.indexOf("email") >= 0) return;
+      var lead = $("pwLead"), hint = $("pwHint"), btn = $("pwBtn");
+      if (lead) lead.textContent = W.t("acct_google_lead");
+      if (hint) hint.textContent = W.t("acct_google_hint");
+      if (btn) { btn.textContent = W.t("acct_google_cta"); btn.setAttribute("href", "reset"); }
+    })();
     attachTelegram(user);
     var bits = [];
     if (user.created_at) bits.push(W.t("acct_joined") + " " + W.fmtDate(String(user.created_at).slice(0, 10)));
