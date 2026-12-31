@@ -586,7 +586,9 @@
         // The build writes the same rows to data/cars-list.json, so the page can render from
         // one cached file instead of a database query plus a dozen photo lookups. If that
         // file is missing or stale, the database path below still works exactly as before.
-        carsInFlight = withTimeout(fetch("data/cars-list.json?v=" + BUILD, { cache: "force-cache" })
+        // Revalidate rather than trust the browser copy: the file name never changes between
+        // builds, so force-cache would pin whatever list a visitor first downloaded, prices and all.
+        carsInFlight = withTimeout(fetch("data/cars-list.json?v=" + BUILD, { cache: "no-cache" })
             .then(function (r) { if (!r.ok) throw new Error("no static list"); return r.json(); })
             .then(function (rows) {
                 if (!rows || !rows.length) throw new Error("empty static list");
