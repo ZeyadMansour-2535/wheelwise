@@ -750,7 +750,7 @@ async function sendPriceAlerts(changes, today, errors) {
   // One sender only. price-alerts owns every channel (mail, Telegram, browser push)
   // and the claim that makes a change go out exactly once, so this run does not send
   // anything itself: it tells the sender what moved and records what it answered.
-  const result = { sent: 0, skipped: 0, failed: 0, attempts: 0 };
+  const result = { sent: 0, skipped: 0, failed: 0, attempts: 0, accounts: 0 };
   if (!changes.length) return result;
 
   const { url, key } = supabaseEnv();
@@ -767,7 +767,14 @@ async function sendPriceAlerts(changes, today, errors) {
   const secret = Deno.env.get("WW_RUN_SECRET") || "";
   if (secret) headers["x-ww-run"] = secret;
 
-  const body = JSON.stringify({ from: "price-refresh", moved: changes.length, day: today });
+  const body = JSON.stringify({
+    from: "price-refresh",
+    moved: changes.length,
+    day: today,
+    // The sender is told which cars moved, with both prices. It no longer guesses from
+    // price_history: that guess would hand a brand new account a run of historical changes.
+    changes: changes.map((c) => ({ carId: c.carId, oldPrice: c.oldPrice, newPrice: c.newPrice })),
+  });
   const MAX_ATTEMPTS = 3;
   let lastErr = "";
 
@@ -779,9 +786,12 @@ async function sendPriceAlerts(changes, today, errors) {
       if (res.ok) {
         try {
           const j = JSON.parse(text);
-          result.sent = Number(j.sent) || 0;
+          // A retry after a half-finished attempt can report zero because the first attempt
+          // already delivered; keep the larger count so the run row does not read as nothing sent.
+          result.sent = Math.max(result.sent, Number(j.sent) || 0);
           result.skipped = Number(j.skipped) || 0;
           result.failed = Number(j.failed) || 0;
+          result.accounts = Number(j.accounts) || 0;
         } catch (_) { /* the call went out; an unreadable body is not a failed send */ }
         return result;
       }
@@ -795,8 +805,8 @@ async function sendPriceAlerts(changes, today, errors) {
     if (attempt < MAX_ATTEMPTS) await new Promise((r) => setTimeout(r, 500 * attempt));
   }
 
-  // Never swallowed: the run row carries this line, and the next run re-offers the same
-  // changes because price-alerts claims a change only when it actually sends it.
+  // Never swallowed: the run row carries this line, and the sender keeps an undelivered
+  // change in price_notify_log so the next run offers it again instead of losing it.
   result.failed = Math.max(1, result.failed);
   errors.push(
     `alerts NOT SENT after ${result.attempts} attempt(s): ${lastErr} | ` +
