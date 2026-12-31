@@ -1758,6 +1758,13 @@
     function init() {
         watchSearch();
         loadPush();
+        // Registering the worker is what makes the site installable on a phone. sw.js caches
+        // nothing, so this changes no page's behaviour beyond the install offer.
+        try {
+            if ("serviceWorker" in navigator && window.isSecureContext) {
+                navigator.serviceWorker.register("/sw.js").catch(function () { });
+            }
+        } catch (e) { }
         W.authReady().then(function (u) {
             if (!u) return;
             if (window.WW_CAR && window.WW_CAR.slug) logActivity("viewed", { slug: window.WW_CAR.slug });

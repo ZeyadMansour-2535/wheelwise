@@ -8,6 +8,15 @@ self.addEventListener("activate", function (event) {
     event.waitUntil(self.clients.claim());
 });
 
+// A browser will not offer to install a site whose worker has no fetch handler, so this one
+// exists - and does nothing at all. It never calls respondWith, so every request still goes
+// to the network exactly as it would without a worker: no page, no car list and no price can
+// ever be served from a cache here. Caching would be a product decision, not a side effect of
+// being installable, and a stale price is the one thing this site must never show.
+self.addEventListener("fetch", function () {
+    return;
+});
+
 self.addEventListener("push", function (event) {
     var data = {};
     try {

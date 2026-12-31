@@ -1,0 +1,19 @@
+{
+  "name": "WheelWise — دليل السيارات في مصر",
+  "short_name": "WheelWise",
+  "description": "مُختار سيارات يرتّب قبل أن يبيع: 931 طرازًا بأسعار الجنيه المصري، ومصدر كل قراءة وتاريخها.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#15171A",
+  "theme_color": "#15171A",
+  "categories": ["shopping", "lifestyle"],
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
