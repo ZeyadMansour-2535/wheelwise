@@ -86,20 +86,17 @@ document.addEventListener("DOMContentLoaded", function () {
   var W = window.WW;
   var questions = [].slice.call(document.querySelectorAll(".question"));
   var TOTAL = questions.length;
-  var saved = null;
-  try { saved = JSON.parse(localStorage.getItem("quizAnswers") || "null"); } catch (e) { saved = null; }
-  // Arriving from the results screen. Both buttons start at question one with empty answers;
-  // "new" also drops the row the previous run belonged to, so the next save is a separate
-  // result. A retake keeps that row and updates it instead of adding a second one.
+  // Every arrival starts a fresh run at question one with nothing selected. An earlier result is
+  // opened from the account page's Re-open, which goes to results?r=<id>, never through here.
+  // "retake" keeps the row this browser last saved, so the new answers update that row; anything
+  // else - the start-quiz entry point, a bookmark, a reload - drops the row id, so the new run is
+  // saved beside the earlier result instead of overwriting it.
   var restart = W.queryParam ? W.queryParam("restart") : null;
-  if (restart === "retake" || restart === "new") {
-    saved = null;
-    try {
-      localStorage.removeItem("quizAnswers");
-      localStorage.removeItem("quizBudgetPicked");
-      if (restart === "new") localStorage.removeItem("quizResultId");
-    } catch (e) { }
-  }
+  try {
+    localStorage.removeItem("quizAnswers");
+    localStorage.removeItem("quizBudgetPicked");
+    if (restart !== "retake") localStorage.removeItem("quizResultId");
+  } catch (e) { }
   var step = 1;
   function update(i) {
     step = i;
@@ -112,15 +109,6 @@ document.addEventListener("DOMContentLoaded", function () {
     questions.forEach(function (q, idx) { q.style.display = (idx + 1 === i) ? "block" : "none"; });
     document.getElementById("submitBtn").style.display = (i === TOTAL) ? "inline-flex" : "none";
     update(i);
-  }
-  function prefill() {
-    if (!saved) return false;
-    var any = false;
-    Object.keys(saved).forEach(function (k) {
-      var el = document.querySelector('input[name="' + k + '"][value="' + saved[k] + '"]');
-      if (el) { el.checked = true; any = true; }
-    });
-    return any;
   }
   questions.forEach(function (q, idx) {
     q.querySelectorAll('input[type="radio"]').forEach(function (input) {
@@ -141,13 +129,7 @@ document.addEventListener("DOMContentLoaded", function () {
     this.disabled = true;
     location.href = "results.html";
   });
-  var had = prefill();
-  if (had) {
-    document.getElementById("savedNote").innerHTML = '<div class="notice"><p>' + W.t("quiz_saved") + ' <a href="results">' + W.t("quiz_continue") + ' <span class="arrow">→</span></a></p></div>';
-    show(TOTAL);
-  } else {
-    show(1);
-  }
+  show(1);
   W.mount({ render: function () { update(step); } });
 });
 </script>
