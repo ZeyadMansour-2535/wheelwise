@@ -309,15 +309,24 @@ document.addEventListener("DOMContentLoaded", function () {
     // flow, which is the one route that sets a password on such an account. An account
     // that does have a password keeps the card exactly as it is.
     (function () {
+      // An email identity means the account has a password. A Google account may also
+      // have gained one through the reset flow without an email identity, so the only
+      // honest check is the database's own has_password().
       var ids = (user.identities || []).map(function (i) { return i.provider; });
       if (!ids.length || ids.indexOf("email") >= 0) return;
+      W.db().rpc("has_password").then(function (r) {
+        if (!r || r.error || r.data !== false) return;   // it has a password: leave the card as it is
+        showGoogleCard();
+      }, function () { });
+    })();
+    function showGoogleCard() {
       var lead = $("pwLead"), hint = $("pwHint"), btn = $("pwBtn");
       // Drop the data-i18n attributes first: the page re-applies its dictionary after
       // this runs, and would put the password wording straight back.
       if (lead) { lead.removeAttribute("data-i18n"); lead.textContent = W.t("acct_google_lead"); }
       if (hint) hint.textContent = W.t("acct_google_hint");
       if (btn) { btn.removeAttribute("data-i18n"); btn.textContent = W.t("acct_google_cta"); btn.setAttribute("href", "reset"); }
-    })();
+    }
     attachTelegram(user);
     var bits = [];
     if (user.created_at) bits.push(W.t("acct_joined") + " " + W.fmtDate(String(user.created_at).slice(0, 10)));
