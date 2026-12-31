@@ -43,6 +43,12 @@
   .admin-kpi { border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; background: var(--card); min-width: 110px; }
   .admin-kpi b { display: block; font-size: 1.25rem; font-family: "Inter Tight", sans-serif; }
   .admin-kpi span { color: var(--muted); font-size: 0.76rem; }
+  .admin-kpi-btn { display: block; font: inherit; color: inherit; text-align: start; cursor: pointer; transition: border-color .15s ease, background .15s ease; }
+  .admin-kpi-btn:hover { border-color: var(--text); }
+  .admin-kpi-btn:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .admin-filter { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 14px 0 0; font-size: 0.84rem; }
+  .admin-filter button { font: inherit; font-size: 0.82rem; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: inherit; cursor: pointer; }
+  .admin-filter button:hover { border-color: var(--text); }
   .admin-copy { font: inherit; font-size: 0.78rem; padding: 5px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: inherit; cursor: pointer; }
   .admin-copy.done { border-color: var(--text); }
   .admin-sub { font-size: 1rem; margin: 22px 0 0; }
@@ -189,6 +195,15 @@ document.addEventListener("DOMContentLoaded", function () {
     nodes.forEach(function (n) { var t = tr(n.nodeValue); if (t !== n.nodeValue) n.nodeValue = t; });
   }
 
+  // Same choice tr() makes, for text the page builds itself rather than reads from the map.
+  function Lg(ar, en) { return document.documentElement.getAttribute("lang") === "en" ? en : ar; }
+  // A calendar day in Cairo, which is the day the owner counts signups on.
+  function cairoDay(ts) {
+    if (!ts) return "";
+    try {
+      return new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(ts));
+    } catch (e) { return String(ts).slice(0, 10); }
+  }
   function fmt(ts) {
     if (!ts) return "—";
     try { return W.fmtDate(String(ts).slice(0, 10)); } catch (e) { return String(ts).slice(0, 10); }
@@ -253,7 +268,7 @@ document.addEventListener("DOMContentLoaded", function () {
       return '<button type="button" class="admin-tab" data-sec="' + s.id + '" aria-selected="' + (i === 0 ? "true" : "false") + '">' + esc(tr(s.label)) + "</button>";
     }).join("");
     tabs.querySelectorAll(".admin-tab").forEach(function (b) {
-      b.addEventListener("click", function () { show(b.getAttribute("data-sec")); });
+      b.addEventListener("click", function () { acctFilter = null; show(b.getAttribute("data-sec")); });
     });
     show("accounts");
   });
@@ -287,13 +302,30 @@ document.addEventListener("DOMContentLoaded", function () {
                  ["visitors_today", "الزوار، اليوم", "Visitors, today"],
                  ["views_total", "مشاهدات الصفحات، الإجمالي", "Page views, total"],
                  ["views_today", "مشاهدات الصفحات، اليوم", "Page views, today"]];
+    // The two account cards are buttons: they open the accounts list, filtered to today
+    // for one and unfiltered for the other. The four visit counters stay plain numbers.
     function kpi(c, s) {
-      return '<div class="admin-kpi"><b>' + (s ? money(s[c[0]] || 0) : "…") + '</b><span>' + L(c[1], c[2]) + '</span></div>';
+      var body = '<b>' + (s ? money(s[c[0]] || 0) : "…") + '</b><span>' + L(c[1], c[2]) + '</span>';
+      var which = c[0] === "accounts_total" ? "all" : (c[0] === "accounts_today" ? "today" : "");
+      if (!which) return '<div class="admin-kpi">' + body + '</div>';
+      return '<button type="button" class="admin-kpi admin-kpi-btn" data-acct="' + which + '">' + body + '</button>';
+    }
+    function wireCards() {
+      var box = document.getElementById("siteStats");
+      if (!box) return;
+      Array.prototype.forEach.call(box.querySelectorAll("[data-acct]"), function (b) {
+        b.addEventListener("click", function () {
+          acctFilter = b.getAttribute("data-acct") === "today" ? "today" : null;
+          show("accounts");
+        });
+      });
     }
     body.innerHTML =
       '<div class="admin-kpis" id="siteStats">' + CELLS.map(function (c) { return kpi(c, null); }).join("") + '</div>' +
+
       '<h2 class="admin-sub">' + L("المراجعات", "Reviews") + '</h2>' +
       '<div id="reviewsList"><p class="loading">…</p></div>';
+    wireCards();
     W.db().rpc("site_stats").then(function (r) {
       var box = document.getElementById("siteStats");
       if (!box) return;
@@ -303,6 +335,7 @@ document.addEventListener("DOMContentLoaded", function () {
       }
       var s = r.data || {};
       box.innerHTML = CELLS.map(function (c) { return kpi(c, s); }).join("");
+      wireCards();
     }, function () {
       var box = document.getElementById("siteStats");
       if (box) box.innerHTML = '<p class="admin-empty">' + L("تعذّر تحميل الأرقام.", "Could not load the counts.") + '</p>';
@@ -332,22 +365,39 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   /* 1. accounts */
+  var acctFilter = null;   // null: every account; "today": the ones created today, Cairo
   function accounts() {
     W.db().rpc("admin_account_ids").then(function (r) {
       (r.data || []).forEach(function (x) { ACCOUNTS[String(x.email || "").toLowerCase()] = x; });
     });
     rpc("admin_overview").then(function (rows) {
-      if (!rows.length) { body.innerHTML = '<p class="admin-empty">لا حسابات بعد.</p>'; return; }
+      var today = cairoDay(new Date().toISOString());
+      if (acctFilter === "today") {
+        rows = rows.filter(function (r) { return cairoDay(r.signed_up) === today; });
+      }
+      var chip = acctFilter === "today"
+        ? '<div class="admin-filter"><span>' + Lg("أكونتات اليوم", "Accounts created today") + ": " + rows.length + '</span>' +
+          '<button type="button" id="clearAcctFilter">' + Lg("عرض كل الأكونتات", "Show all accounts") + '</button></div>'
+        : "";
+      if (!rows.length) {
+        body.innerHTML = '<p class="admin-empty">' +
+          (acctFilter === "today" ? Lg("لا أكونتات أُنشئت اليوم.", "No accounts created today.") : "لا حسابات بعد.") + '</p>' + chip;
+        var cb0 = document.getElementById("clearAcctFilter");
+        if (cb0) cb0.addEventListener("click", function () { acctFilter = null; show("accounts"); });
+        return;
+      }
       var head = ["البريد", "التسجيل", "آخر دخول", "آخر نشاط", "مشاهدات", "اختبارات", "محفوظات", "مقارنات"];
       var trs = rows.map(function (r) {
         return [esc(r.email), fmt(r.signed_up), fmt(r.last_sign_in), fmt(r.last_activity),
                 (r.views || 0), (r.quizzes || 0), (r.saved || 0), (r.compares || 0)];
       });
-      body.innerHTML = table(head, trs, { empty: "لا حسابات بعد." }) +
+      body.innerHTML = chip + table(head, trs, { empty: "لا حسابات بعد." }) +
         '<p><button type="button" class="btn-ghost" id="logBtn">سجل الإجراءات</button></p>' +
         '<div id="adminDetail" class="admin-detail"></div>';
       var lb = document.getElementById("logBtn");
       if (lb) lb.addEventListener("click", actionLog);
+      var cb = document.getElementById("clearAcctFilter");
+      if (cb) cb.addEventListener("click", function () { acctFilter = null; show("accounts"); });
       var trEls = body.querySelectorAll("tbody tr");
       trEls.forEach(function (tr, i) {
         tr.setAttribute("data-email", rows[i].email || "");
