@@ -252,7 +252,7 @@
     // The server's own ETag for this page changes whenever its content changes, so the stamp is
     // read from the server instead of a constant someone has to remember to bump: remember it,
     // ask again every few minutes while the tab is visible, and reload once when it moves.
-    var BUILD = "20261231-050";
+    var BUILD = "20270101-001";
     var STAMP_KEY = "ww-page-stamp";
     var STAMP_POLL_MS = 5 * 60 * 1000;
     function pageStamp() {
@@ -1205,7 +1205,11 @@
         var src = (USE_LOCAL_PHOTOS && car.image_path) || car.hero_url;
         if (src) {
             // A photo that fails to load is not the same as a car with no photo: say which.
-            return '<img src="' + escapeHtml(src) + '" alt="' + escapeHtml(title(car)) + '" loading="lazy" data-sil="' + escapeHtml(silhouette(car.body_type)) + '" onerror="WW.photoFailed(this)">';
+            // The one photo above the fold is fetched first and decoded off the main thread;
+            // every other card stays lazy so a long page never pulls photos it never shows.
+            return '<img src="' + escapeHtml(src) + '" alt="' + escapeHtml(title(car)) + '" ' +
+                (opts.eager ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"') +
+                ' decoding="async" data-sil="' + escapeHtml(silhouette(car.body_type)) + '" onerror="WW.photoFailed(this)">';
         }
         var note = photosUnavailable ? t("photo_unavailable") : t("no_photo");
         var aria = photosUnavailable ? note : t("no_photo_aria", { car: shortTitle(car) });
