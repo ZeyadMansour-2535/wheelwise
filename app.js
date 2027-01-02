@@ -252,7 +252,7 @@
     // The server's own ETag for this page changes whenever its content changes, so the stamp is
     // read from the server instead of a constant someone has to remember to bump: remember it,
     // ask again every few minutes while the tab is visible, and reload once when it moves.
-    var BUILD = "20270101-001";
+    var BUILD = "20270102-001";
     var STAMP_KEY = "ww-page-stamp";
     var STAMP_POLL_MS = 5 * 60 * 1000;
     function pageStamp() {
@@ -1314,7 +1314,8 @@
     var CROSSOVER_MODELS = [
         "tiggo 4", "tiggo 4 pro", "seltos", "venue", "jolion", "x70", "cityray", "coolray",
         "kicks", "magnite", "juke", "urban cruiser", "kardian", "duster", "2008", "cs35",
-        "js4", "500x", "captiva", "emzoom", "t5 evo", "zs", "ev3", "c5 aircross", "puma", "t-roc"
+        "js4", "500x", "captiva", "emzoom", "t5 evo", "zs", "ev3", "c5 aircross", "puma", "t-roc",
+        "408"
     ];
     function isCrossover(car) {
         if (!car) return false;
